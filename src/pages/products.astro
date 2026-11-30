@@ -24,18 +24,18 @@ const scoreSpecs = [
   ["Setup", "Three environment variables, or one line to your agent: Set up score.kyde.com/skill.md"],
   ["Baseline", "Learned per agent over its first 30 runs and at least 3 days, then frozen and fingerprinted."],
   ["Detectors", "CUSUM for sudden shifts, Jensen-Shannon divergence for slow drift, duplicate calls for loops (needs the parameter hash kyde.args.digest). Plus a task-contract check: a tool never seen for the task. No LLM."],
-  ["Score", "0 to 100 per run. 70 and up normal, 40 to 69 watch, below 40 deviating. Counts the alarms of the last 20 runs, so an agent that settles recovers."],
+  ["Score", "0 to 100 per run. 70 and up normal, 40 to 69 watch, below 40 deviating. Counts the alarms of the last 20 runs, so one that settles recovers."],
   ["Output", "Scores as JSON over the API and the MCP server. Signed webhook on every band change and every rebaseline."],
   ["Data", "Call metadata only. Everything else is dropped before storage. Hosted in the EU. 90 days history."],
-  ["Effect on the agent", "None. Export is asynchronous. If Kyde is down, the agent runs as before."],
+  ["Effect on your AI", "None. Export is asynchronous. If Kyde is down, it runs as before."],
 ];
 
 const controlSpecs = [
-  ["Position", "In the path of the agent. Drop-in, OpenAI-compatible proxy for LLM calls, and an MCP proxy for tools."],
+  ["Position", "In the path of your AI. Drop-in, OpenAI-compatible proxy for LLM calls, and an MCP proxy for tools."],
   ["Setup", "One line in the agent: point its base URL at the gateway. Works with OpenAI, Anthropic, Gemini and local models."],
   ["Decision", "Every call is scored before it runs. Calls that do not fit the baseline are held."],
   ["Rules", "Allow and deny per tool, limits by score, data loss prevention on what goes out."],
-  ["Release", "A held agent goes into quarantine. A human or a rule decides what happens next."],
+  ["Release", "Anything held goes into quarantine. A human or a rule decides what happens next."],
   ["Record", "Every action in a hash-chained ledger. Signed with Ed25519, keys can live in an HSM."],
   ["Deployment", "Runs in your network with Docker. Your data stays with you. Built in Europe."],
   // "Measured" (AgentDojo figure) is out until Juergen confirms it (KYDE-376).
@@ -44,12 +44,12 @@ const controlSpecs = [
 const compare = [
   ["Behavioral score for every agent", true, true],
   ["Alert on hijack, loops and drift", true, true],
-  ["Sees what the agent did", true, true],
+  ["Sees what your AI did", true, true],
   ["Holds an action before it runs", "Pro, through the hook", true],
   ["Quarantine, a human releases", false, true],
   ["Rules per tool and data loss prevention", false, true],
   ["Signed, tamper-evident record", false, true],
-  ["Changes to the agent", "None", "One line"],
+  ["Changes to your AI", "None", "One line"],
   ["Runs", "Hosted, EU", "Your network"],
   ["Price", "€0 Free, €29 Pro, €299 Team", "From €990 a month"],
 ];
@@ -68,17 +68,17 @@ const compare = [
         <div class="brackets hero-brackets p-hero-head">
           <p class="mono label">(Products)</p>
           <h1 class="hero-title">Two products. One behavioral score.</h1>
-          <p class="hero-line">Kyde Score tells you when an agent drifts. Kyde Control, the gateway, stops it before it does damage.</p>
+          <p class="hero-line">Kyde Score tells you when your AI drifts. Kyde Control, the gateway, stops it before it does damage.</p>
         </div>
         <div class="prod-cards">
           <article class="prod-card">
             <p class="mono pc-label">(Kyde Score) Hosted · tells you</p>
             <h2 class="pc-name">Kyde Score</h2>
-            <p class="pc-line">Tells you when an agent stops behaving like itself.</p>
+            <p class="pc-line">Tells you when your AI stops behaving like itself.</p>
             <p class="flow mono"><span>Agent</span><span class="arr">→</span><span>OpenTelemetry</span><span class="arr">→</span><span class="hl">Score</span><span class="arr">→</span><span>Alert to you</span></p>
             <ul class="pc-list">
-              <li>No change to the agent. Three environment variables.</li>
-              <li>A score from 0 to 100 for every run, against the agent's own baseline.</li>
+              <li>No change to your AI. Three environment variables.</li>
+              <li>A score from 0 to 100 for every run, against its own baseline.</li>
               <li>Alerts by email, Slack and webhook when the score changes band. Hosted in the EU.</li>
             </ul>
             <div class="pc-foot">
@@ -100,7 +100,7 @@ const compare = [
             <p class="pc-line">Holds the next action before it runs. A human decides.</p>
             <p class="flow mono"><span>Agent</span><span class="arr">→</span><span class="hl">Gateway + Score</span><span class="arr">→</span><span>Hold</span><span class="arr">→</span><span>Human decides</span></p>
             <ul class="pc-list">
-              <li>A gateway in the path of the agent. One line: its base URL.</li>
+              <li>A gateway in the path of your AI. One line: its base URL.</li>
               <li>Every call scored before it runs. Rules per tool, quarantine.</li>
               <li>Signed, hash-chained record. Runs in your network.</li>
             </ul>
@@ -150,8 +150,8 @@ const compare = [
         <div class="kicker"><span class="num">02</span><span class="mono">Kyde Score</span></div>
         <div class="split">
           <div>
-            <h2 class="h1">Know when an agent stops behaving like itself.</h2>
-            <p class="sub">Kyde learns each agent from its own telemetry and scores every run against it. When the score changes band, you hear from us.</p>
+            <h2 class="h1">Know when your AI stops behaving like itself.</h2>
+            <p class="sub">Kyde learns each one from its own telemetry and scores every run against it. When the score changes band, you hear from us.</p>
             <figure class="plate" aria-label="Kyde Score watching six agents, one deviating">
               <svg id="radar-fig" viewBox="0 0 480 400" role="img" aria-hidden="true">
                 <path d="M12 27 L12 12 L27 12 M453 12 L468 12 L468 27 M12 373 L12 388 L27 388 M468 373 L468 388 L453 388" fill="none" stroke="var(--color-ink)" stroke-opacity=".5" />
@@ -168,7 +168,7 @@ const compare = [
                 <circle cx="240" cy="200" r="4" fill="var(--color-ink)" />
                 <text x="240" y="220" text-anchor="middle" class="svg-mono" fill-opacity=".6">KYDE</text>
               </svg>
-              <figcaption class="mono plate-cap">*Illustrative. Every agent scored against its own baseline. One left its band.</figcaption>
+              <figcaption class="mono plate-cap">*Illustrative. Each one scored against its own baseline. One left its band.</figcaption>
             </figure>
             <div class="ctas">
               <a href="/#setup" class="btn btn-ink">Set up in two minutes →</a>
@@ -191,8 +191,8 @@ const compare = [
         <div class="kicker"><span class="num">03</span><span class="mono">Kyde Control · the gateway</span></div>
         <div class="split">
           <div>
-            <h2 class="h1">When the score falls, the agent stops.</h2>
-            <p class="sub">The full package. Kyde sits in the path of the agent, scores every call before it runs and holds what does not fit. A human stays above the loop and decides only the exception.</p>
+            <h2 class="h1">When the score falls, it stops.</h2>
+            <p class="sub">The full package. Kyde sits in the path of your AI, scores every call before it runs and holds what does not fit. A human stays above the loop and decides only the exception.</p>
             <figure class="plate" aria-label="Actions crossing Kyde Control, one held">
               <svg id="gate-fig" viewBox="0 0 480 300" aria-hidden="true">
                 <path d="M12 27 L12 12 L27 12 M453 12 L468 12 L468 27 M12 273 L12 288 L27 288 M468 273 L468 288 L453 288" fill="none" stroke="var(--color-ink)" stroke-opacity=".5" />
@@ -210,8 +210,8 @@ const compare = [
             </figure>
             <ol class="steps-mini">
               <li><span class="mono">01</span>Observe every call</li>
-              <li><span class="mono">02</span>Score it against the agent's own baseline</li>
-              <li><span class="mono">03</span>Limit what the agent may do by its score</li>
+              <li><span class="mono">02</span>Score it against its own baseline</li>
+              <li><span class="mono">03</span>Limit what it may do by its score</li>
               <li><span class="mono">04</span>Stop and quarantine, a human releases</li>
               <li><span class="mono">05</span>Prove it, in a signed record</li>
             </ol>
@@ -235,7 +235,7 @@ const compare = [
       <div class="wrap sec sec-tight">
         <div class="kicker"><span class="num">04</span><span class="mono">The Control dashboard</span></div>
         <div class="split split-head">
-          <h2 class="h1">Every agent, its score, and what is on hold.</h2>
+          <h2 class="h1">Everything you run, its score, and what is on hold.</h2>
           <p class="sub">One screen for the whole fleet. When Kyde holds an action, it lands here, and a person decides.</p>
         </div>
         <figure class="dash" aria-label="Illustration of the Kyde Control dashboard">
@@ -290,7 +290,7 @@ const compare = [
             <p class="mono label">(Kyde Score) The math</p>
             <dl class="vlist">
               <div><dt class="mono">Deterministic</dt><dd>Plain statistics, no LLM. Same records, same score.</dd></div>
-              <div><dt class="mono">Frozen baseline</dt><dd>Learned once, then fingerprinted. A drifting agent never becomes its own reference.</dd></div>
+              <div><dt class="mono">Frozen baseline</dt><dd>Learned once, then fingerprinted. A drifting system never becomes its own reference.</dd></div>
               <div><dt class="mono">Method version</dt><dd>Every score names the method it was computed with.</dd></div>
               <div><dt class="mono">Open base detectors</dt><dd>CUSUM and Jensen-Shannon divergence are open source. The task-contract check is our own. <a href="https://github.com/kydehq/behavioral-drift-detection" rel="noopener">github.com/kydehq/behavioral-drift-detection →</a></dd></div>
             </dl>
@@ -312,17 +312,17 @@ const compare = [
       <div class="wrap sec">
         <div class="split">
           <div class="brackets">
-            <h2 class="display-2">Point your agent at Kyde.</h2>
+            <h2 class="display-2">Point your AI at Kyde.</h2>
           </div>
           <div class="close-two">
             <div>
               <p class="mono label">(Kyde Score)</p>
-              <p class="body-l">Tell your agent: <code class="inline-code">Set up score.kyde.com/skill.md</code>. It sets up the whole harness, so every session is scored, not one agent.</p>
+              <p class="body-l">Tell your agent: <code class="inline-code">Set up score.kyde.com/skill.md</code>. It sets up the whole harness, so every session is scored, not just one.</p>
               <p class="ctas"><a href="/#setup" class="link-u mono">Or set it up by hand</a></p>
             </div>
             <div>
               <p class="mono label">(Kyde Control) The gateway</p>
-              <p class="body-l">30 minutes, one of your agents. We show you what Kyde sees in its traces.</p>
+              <p class="body-l">30 minutes, one of your automations. We show you what Kyde sees in its traces.</p>
               <p class="ctas"><button type="button" onclick="openModal()" class="btn btn-ink">Contact sales →</button></p>
             </div>
           </div>

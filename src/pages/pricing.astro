@@ -22,11 +22,11 @@ const plans: {
   sub: string; items: Item[]; cta: { label: string; plan?: string; href?: string; event: string };
 }[] = [
   {
-    id: "free", tag: "Free", line1: "Kyde tells you when your agent changes.",
+    id: "free", tag: "Free", line1: "Kyde tells you when your AI changes.",
     price: "€0", per: "no time limit", sub: "No card, no account.",
     items: [
       "Loops, drift, new tools and model changes",
-      "Task contract: an alert when the agent leaves it",
+      "Task contract: an alert when your AI leaves it",
       "One instant alert a month, the rest in the Monday review",
       "Webhook, Slack and dashboard, never held back",
       "90 days history",
@@ -35,7 +35,7 @@ const plans: {
   },
   {
     id: "pro", tag: "Pro", line1: "Kyde holds the call until you decide.",
-    price: "€29", per: "a month", sub: "For one developer and their agents.",
+    price: "€29", per: "a month", sub: "For one developer and their AI.",
     items: [
       "Everything in Free",
       "Every alert instantly",
@@ -47,7 +47,7 @@ const plans: {
   },
   {
     id: "team", tag: "Team", line1: "Kyde reports to your customers.",
-    price: "€299", per: "a month", sub: "For a company that runs agents for others.",
+    price: "€299", per: "a month", sub: "For a company that runs AI systems for others.",
     items: [
       "Everything in Pro",
       "Behavior report to share with your customer",
@@ -58,8 +58,8 @@ const plans: {
     cta: { label: "Get Team →", plan: "Team", event: "plan-open-team" },
   },
   {
-    id: "control", tag: "Control", line1: "Kyde stops the agent in your network.",
-    price: "€990", per: "a month", from: true, sub: "For agents you need to stop, not just hold.",
+    id: "control", tag: "Control", line1: "Kyde stops it in your network.",
+    price: "€990", per: "a month", from: true, sub: "For AI you need to stop, not just hold.",
     items: [
       "The Kyde Gateway, in your network",
       "Stop and quarantine, a human releases",
@@ -89,7 +89,7 @@ const matrix: [string, Cell, Cell, Cell, Cell][] = [
 ];
 
 const limits = [
-  { key: "daily-records", v: "100,000", what: "records a day per key", how: "Over quota, records are dropped and the score is marked degraded. Your agent never sees an error." },
+  { key: "daily-records", v: "100,000", what: "records a day per key", how: "Over quota, records are dropped and the score is marked degraded. Your AI never sees an error." },
   { key: "ingest-rpm", v: "60", what: "ingest requests a minute", how: "Bursts get a retryable 429. OTLP exporters smooth that out on their own." },
   { key: "max-body", v: "4 MB", what: "per request", how: "Batch below that and you will not notice it." },
   { key: "delete", v: "1", what: "request to delete everything", how: "DELETE on your key, and every record under it is gone at once." },
@@ -98,9 +98,9 @@ const limits = [
 const faq = [
   { q: "What does hold mean?", a: "Your agent writes down its task contract and you confirm it. On Pro, the Kyde hook in Claude Code checks every call against that contract on your machine. A call outside it waits, and you get one email: approve once, approve and widen the contract, or deny. Free measures the same contract and alerts, it does not hold." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own and Kyde scores it on its own baseline." },
-  { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and says so: the score is marked degraded. It never turns your agent's export into an error." },
+  { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and says so: the score is marked degraded. It never turns your export into an error." },
   { q: "Why is nothing billed yet?", a: "We bill once our company is registered and payments are set up. Until then you can ask for Pro or Team and we switch your key. We tell you before we charge anything." },
-  { q: "How is Kyde Control priced?", a: "From €990 a month, depending on fleet size and where it runs. Tell us how many agents you run and what they touch, and you get a number in the first call." },
+  { q: "How is Kyde Control priced?", a: "From €990 a month, depending on fleet size and where it runs. Tell us how many AI systems you run and what they touch, and you get a number in the first call." },
   { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only. It drops everything else before storage. Kyde Control runs in your network, so nothing leaves it." },
 ];
 
@@ -120,7 +120,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <div class="brackets">
           <p class="mono label">(Pricing)</p>
           <h1 class="p-title">Start free. Hold when you need to.</h1>
-          <p class="hero-line">Free measures every agent. Pro holds a call outside the agent's contract until you decide. Kyde Control stops agents in your network.</p>
+          <p class="hero-line">Free measures every agent. Pro holds a call outside its contract until you decide. Kyde Control stops your AI in your network.</p>
         </div>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
@@ -215,7 +215,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     <!-- ══════════ CLOSE ══════════ -->
     <section class="surface-rose">
       <div class="wrap sec p-close">
-        <h2 class="h1">Point your agent at Kyde.</h2>
+        <h2 class="h1">Point your AI at Kyde.</h2>
         <div class="p-close-cta">
           <a href="/#setup" class="btn btn-ink">Get a free key →</a>
           <button type="button" onclick="openModal()" class="btn p-ghost">Contact sales →</button>

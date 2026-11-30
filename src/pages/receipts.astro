@@ -9,8 +9,8 @@ const binds = ["Principal", "Agent", "Authorization", "Action"];
 
 // The four properties, in the order the boundary produces them.
 const properties = [
-  { name: "Wire-level evidence",     line: "Taken from what actually crossed the boundary, not from what the agent reports afterwards." },
-  { name: "External signing",        line: "Signed outside the agent's process, by a key the agent cannot reach." },
+  { name: "Wire-level evidence",     line: "Taken from what actually crossed the boundary, not from what the AI reports afterwards." },
+  { name: "External signing",        line: "Signed outside its process, by a key it cannot reach." },
   { name: "Tamper-evident history",  line: "Each receipt links to the one before it, so a silent edit breaks the chain." },
   { name: "Independent verification", line: "Checked by the recipient alone, offline, with no account and no access to your systems." },
 ];
@@ -18,7 +18,7 @@ const properties = [
 const cases = [
   {
     name: "AI commerce",
-    line: "Give every agent purchase a verifiable receipt.",
+    line: "Give every AI purchase a verifiable receipt.",
     body: "The merchant can confirm the authorization, the action and the sequence without relying on the buyer's internal logs.",
   },
   {
@@ -33,7 +33,7 @@ const cases = [
   },
   {
     name: "Regulated AI",
-    line: "Turn agent activity into signed evidence for auditors, customers and counterparties.",
+    line: "Turn AI activity into signed evidence for auditors, customers and counterparties.",
     body: "Evidence of controls, actions, blocks, budgets and authorization, without claiming that a receipt by itself proves real-world truth.",
   },
 ];
@@ -107,7 +107,7 @@ const slots = SLOT_ANGLES.map((a, i) => ({
             AI agents make decisions, call tools, move money, sign documents and change records. The system that takes the action usually also controls the record of what happened.
           </p>
           <p class="text-lg text-white/70 leading-relaxed max-w-2xl mb-6">
-            Kyde Receipts creates an independent, cryptographically signed receipt for consequential AI actions, at the execution boundary and outside the agent's control.
+            Kyde Receipts creates an independent, cryptographically signed receipt for consequential AI actions, at the execution boundary and outside its control.
           </p>
           <p class="font-mono text-[10px] md:text-[11px] text-white/45 uppercase tracking-[0.18em] mb-10">
             {binds.map((b, i) => (
@@ -140,16 +140,16 @@ const slots = SLOT_ANGLES.map((a, i) => ({
             </div>
             <div class="flex flex-1 flex-col justify-center py-10">
               <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.03] text-ink-0 mb-6">
-                The agent should not write its own evidence.
+                The AI should not write its own evidence.
               </h2>
               <p class="text-lg text-ink-1 leading-relaxed mb-5">
                 Logs are useful for debugging. They are weaker as evidence when the same system that acted also controls the record. Kyde Receipts separates the two.
               </p>
               <p class="text-lg text-ink-1 leading-relaxed mb-8">
-                Every receipt binds principal, agent, authorization and action. It is signed outside the agent's process and linked into a tamper-evident chain.
+                Every receipt binds principal, agent, authorization and action. It is signed outside its process and linked into a tamper-evident chain.
               </p>
               <ul class="border-t border-line-0">
-                <li class="border-b border-line-0 py-3 text-base md:text-lg text-ink-0 leading-snug">An agent can correct an action.</li>
+                <li class="border-b border-line-0 py-3 text-base md:text-lg text-ink-0 leading-snug">Your AI can correct an action.</li>
                 <li class="border-b border-line-0 py-3 text-base md:text-lg text-ink-0 leading-snug">It cannot silently rewrite the history.</li>
               </ul>
             </div>
@@ -221,7 +221,7 @@ const slots = SLOT_ANGLES.map((a, i) => ({
               </svg>
             </div>
             <div class="border-t border-line-0 pt-3">
-              <p class="font-mono text-[10px] text-ink-2 leading-relaxed">FIG.1 · Everything the agent sends outward crosses the shell, and the receipt is written on the far surface. The agent can reach the boundary. It cannot reach through it.</p>
+              <p class="font-mono text-[10px] text-ink-2 leading-relaxed">FIG.1 · Everything the AI sends outward crosses the shell, and the receipt is written on the far surface. It can reach the boundary. It cannot reach through it.</p>
             </div>
           </div>
 
@@ -294,7 +294,7 @@ const slots = SLOT_ANGLES.map((a, i) => ({
               <ul class="border-t border-line-0">
                 <li class="border-b border-line-0 py-3 text-base text-ink-1 leading-snug">No Kyde account.</li>
                 <li class="border-b border-line-0 py-3 text-base text-ink-1 leading-snug">No access to the company's systems.</li>
-                <li class="border-b border-line-0 py-3 text-base text-ink-1 leading-snug">No need to trust the agent.</li>
+                <li class="border-b border-line-0 py-3 text-base text-ink-1 leading-snug">No need to trust the AI.</li>
               </ul>
             </div>
           </div>
@@ -315,7 +315,7 @@ const slots = SLOT_ANGLES.map((a, i) => ({
           Built at the execution boundary.
         </h2>
         <p class="text-lg text-ink-1 leading-relaxed max-w-3xl mb-12">
-          A receipt is not produced by asking the agent to report what it did. It is created where the action crosses a controlled execution boundary, so the evidence can represent what was actually transmitted rather than what the agent later says happened.
+          A receipt is not produced by asking the AI to report what it did. It is created where the action crosses a controlled execution boundary, so the evidence can represent what was actually transmitted rather than what the AI later says happened.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-line-0">
           {properties.map(({ name, line }) => (

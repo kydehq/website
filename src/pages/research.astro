@@ -54,7 +54,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
         <div class="brackets">
           <p class="mono label">(Kyde Research)</p>
           <h1 class="m-title">Measuring how AI agents behave.</h1>
-          <p class="hero-line">Empirical research on agent behavior. We study how agents change, using execution records from public agent benchmarks and real Claude Code sessions.</p>
+          <p class="hero-line">Empirical research on AI behavior. We study how they change, using execution records from public agent benchmarks and real Claude Code sessions.</p>
           <p class="m-topics mono">Model changes · Run length · Reward hacking · Behavioral stability</p>
         </div>
         <dl class="m-kpis">
@@ -131,7 +131,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
             <h3>What Does Content Access Buy? Pricing the Observability Ladder for Behavioral Drift Detection</h3>
             <ul class="r-points">
               <li>Measures what each step up in observation buys: call records, call parameters, tool outputs, reasoning text. Same corpora, same splits, deterministic detectors throughout.</li>
-              <li>On real Claude Code sessions: every user's agent has its own fingerprint, and a frozen baseline ages within weeks.</li>
+              <li>On real Claude Code sessions: every user's setup has its own fingerprint, and a frozen baseline ages within weeks.</li>
             </ul>
             <p class="r-links mono"><a href={LADDER} rel="noopener">Read →</a><a href={LADDER_PDF} rel="noopener">PDF</a></p>
           </article>
@@ -149,7 +149,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
           <div>
             <p class="mono label">(Detectors)</p>
             <dl class="r-dl">
-              <div><dt class="mono">Frozen baseline</dt><dd>Learned from an agent's first runs, then fingerprinted. A drifting agent never becomes its own reference.</dd></div>
+              <div><dt class="mono">Frozen baseline</dt><dd>Learned from the first runs, then fingerprinted. A drifting system never becomes its own reference.</dd></div>
               <div><dt class="mono">Gradual drift</dt><dd>Jensen-Shannon divergence over a window, smoothed with an exponential moving average.</dd></div>
               <div><dt class="mono">Abrupt shifts</dt><dd>CUSUM on the surprisal of each event against the baseline.</dd></div>
               <div><dt class="mono">Deterministic</dt><dd>Plain statistics, Python standard library only. No language model in the verdict: same record, same result.</dd></div>
@@ -160,7 +160,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
             <dl class="r-dl">
               <div><dt class="mono">L0 Call records</dt><dd>Tool name, hashed parameters, status, timing. Never content. What Kyde Score stores.</dd></div>
               <div><dt class="mono">L1 Parameters</dt><dd>The plain parameters of each call, for example command lines.</dd></div>
-              <div><dt class="mono">L2 Tool outputs</dt><dd>What the tools returned to the agent. Where injected instructions arrive.</dd></div>
+              <div><dt class="mono">L2 Tool outputs</dt><dd>What the tools returned. Where injected instructions arrive.</dd></div>
               <div><dt class="mono">L3 Reasoning</dt><dd>The agent's own reasoning text.</dd></div>
             </dl>
           </div>
@@ -187,11 +187,11 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
     <section class="surface-rose">
       <div class="wrap sec m-close">
         <div>
-          <p class="mono label">(Measure your agent)</p>
-          <p class="m-cta-line">Public benchmarks describe agents in general. Not yours.</p>
+          <p class="mono label">(Measure your AI)</p>
+          <p class="m-cta-line">Public benchmarks describe AI in general. Not yours.</p>
         </div>
         <div>
-          <p class="m-close-p">They cannot tell you how your own agent behaves in production. Kyde Score learns your agent's normal behavior from its own runs and scores every run against it, with the same detectors.</p>
+          <p class="m-close-p">They cannot tell you how your own AI behaves in production. Kyde Score learns its normal behavior from its own runs and scores every run against it, with the same detectors.</p>
           <div class="m-cta">
             <a href="/products/#score" class="btn btn-ink">Explore Kyde Score →</a>
             <a href="/drift/" class="mono m-json">Drift table</a>

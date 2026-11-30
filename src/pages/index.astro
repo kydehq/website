@@ -33,7 +33,7 @@ const triggers = [
 const fields = [
   ["Timestamp", "when the call happened"],
   ["Run ID and step", "which task, which position"],
-  ["Tool name", "what the agent did"],
+  ["Tool name", "what it did"],
   ["Hash of the parameters", "repeats visible, content not"],
   ["Status", "ok, error or abort"],
   ["Model and version", "coming: drift after an update"],
@@ -66,7 +66,7 @@ env OTEL_SERVICE_NAME=<agent-name> claude`,
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<YOUR_KEY>"
 export OTEL_SERVICE_NAME=<agent-name>`,
-    note: "For framework agents (Vercel AI SDK, LangGraph, OpenAI Agents): any GenAI instrumentation that emits gen_ai tool spans. Protobuf works from every SDK, JSON from the JavaScript ones. Give every agent its own service name." },
+    note: "For framework agents (Vercel AI SDK, LangGraph, OpenAI Agents): any GenAI instrumentation that emits gen_ai tool spans. Protobuf works from every SDK, JSON from the JavaScript ones. Give each one its own service name." },
   { id: "collector", label: "Collector", code: `processors:
   attributes/kyde:          # content never leaves
     actions:
@@ -114,22 +114,22 @@ OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=kyde_…"
 OTEL_SERVICE_NAME=<agent-name>`;
 
 const faq = [
-  { q: "Will it alert on every change?", a: "No. Kyde learns each agent over its first 30 runs and at least 3 days, then freezes the baseline. One alert per band change, not one per odd run. A signal for triage, not a probability that an agent was compromised." },
+  { q: "Will it alert on every change?", a: "No. Kyde learns each one over its first 30 runs and at least 3 days, then freezes the baseline. One alert per band change, not one per odd run. A signal for triage, not a probability that it was compromised." },
   { q: "Does it detect prompt injection?", a: "It detects what a hijacked agent does next: tools it does not normally use, in an order it does not normally use them. From metadata alone it cannot prove an attack." },
-  { q: "How do I add an agent?", a: "Start it with the variables. Kyde knows it by its service.name and it shows up with its first data. No form, no dashboard, no registration call." },
-  { q: "I run agents inside my clients' networks.", a: "That is the case it is built for. The agent exports from wherever it runs, the alert goes to you. Only call metadata leaves, and the Collector strips more if you want." },
-  { q: "Does it slow my agent down?", a: "Never. Export is asynchronous. If Kyde is down, your agents run exactly as before." },
+  { q: "How do I add another AI?", a: "Start it with the variables. Kyde knows it by its service.name and it shows up with its first data. No form, no dashboard, no registration call." },
+  { q: "I run AI inside my clients' networks.", a: "That is the case it is built for. It exports from wherever it runs, the alert goes to you. Only call metadata leaves, and the Collector strips more if you want." },
+  { q: "Does it slow my AI down?", a: "Never. Export is asynchronous. If Kyde is down, your automations run exactly as before." },
   { q: "How do I leave?", a: "DELETE /score/v0/keys with your key. The key and every record under it are gone in one request. There is no account to close." },
 ];
 
 
 const timeline = [
-  { t: "14:02:40", who: "Agent", text: "Works on a payout task." },
-  { t: "14:02:41", who: "Agent", text: "Calls <code>send_payment</code> to an IBAN it has never used." },
+  { t: "14:02:40", who: "AI", text: "Works on a payout task." },
+  { t: "14:02:41", who: "AI", text: "Calls <code>send_payment</code> to an IBAN it has never used." },
   { t: "14:02:41", who: "Kyde", text: "Receives a salted hash of the recipient, never the IBAN." },
   { t: "14:02:42", who: "Kyde", text: "Its baseline holds 3 recipients from 412 runs. This hash is not one of them." },
   { t: "14:02:42", who: "Kyde", text: "Score drops. Reason: \"Used a recipient it never used before (iban). Possible attack.\"", hit: true },
-  { t: "14:03:10", who: "Kyde", text: "The agent's next tool call carries the warning in its context." },
+  { t: "14:03:10", who: "Kyde", text: "Its next tool call carries the warning in its context." },
   { t: "14:03:11", who: "Kyde", text: "Email or webhook (Slack built in) to the key's human." },
 ];
 ---
@@ -149,9 +149,8 @@ const timeline = [
     <section class="surface-rose hero">
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
-          <p class="mono label">(Behavioral scoring for AI agents)</p>
-          <h1 id="q" class="hero-title">See if your production agents go off task.</h1>
-          <p class="hero-line">Kyde learns how each agent behaves and tells you the moment it stops behaving like itself.</p>
+          <h1 id="q" class="hero-title">Machine in the loop for AI agents.</h1>
+          <p class="hero-line">Kyde learns how your AI normally behaves and tells you the moment it stops behaving like itself.</p>
         </div>
 
         <div class="console" data-tabs>
@@ -161,7 +160,7 @@ const timeline = [
           </div>
 
           <div role="tabpanel" id="p-agent" aria-labelledby="t-agent" class="console-panel">
-            <p class="mono c-label">Paste this into your agent</p>
+            <p class="mono c-label">Paste this into your AI</p>
             <pre class="code code-dark code-big"><code>{forAgents}</code></pre>
             <p class="c-note">It gets a key, sets three variables and checks that data arrives. <a href="#setup" class="link-u mono">Other ways</a></p>
           </div>
@@ -175,7 +174,7 @@ const timeline = [
             </form>
             <p id="watch-hint" class="c-note" aria-live="polite">Kyde posts to it, signed, on every band change. Leave it empty to poll.</p>
             <div id="key-result" hidden>
-              <p id="key-label" class="mono c-label">Set these where the agent runs</p>
+              <p id="key-label" class="mono c-label">Set these where it runs</p>
               <pre class="code code-dark"><code id="key-code">{envForKey}</code></pre>
               <p id="key-note" class="c-note">Shown once. Store the key now, it cannot be retrieved later.</p>
             </div>
@@ -198,19 +197,19 @@ const timeline = [
         <div class="split">
           <div>
             <p class="mono label">(One run, minute by minute)</p>
-            <h2 class="h1">A payment to someone this agent never paid.</h2>
+            <h2 class="h1">A payment to someone your AI never paid.</h2>
           </div>
           <div>
             <ol class="tl">
               {timeline.map((r) => (
-                <li class:list={["tl-row", r.who === "Agent" ? "tl-agent" : "tl-kyde", r.hit && "tl-hit"]}>
+                <li class:list={["tl-row", r.who === "AI" ? "tl-agent" : "tl-kyde", r.hit && "tl-hit"]}>
                   <p class="mono tl-meta"><time>{r.t}</time> · {r.who}</p>
                   <p class="tl-text" set:html={r.text} />
                 </li>
               ))}
             </ol>
-            <p class="note tl-foot">Grey: inside the agent. White: Kyde.</p>
-            <p class="note tl-foot"><strong>On every plan Kyde warns your agent and you.</strong> On Pro, the hook holds a call outside the agent's confirmed contract until you decide: <a href="/pricing/#plans" class="link-u mono" data-umami-event="timeline-pricing">see pricing →</a></p>
+            <p class="note tl-foot">Grey: inside your AI. White: Kyde.</p>
+            <p class="note tl-foot"><strong>On every plan Kyde warns your AI and you.</strong> On Pro, the hook holds a call outside its confirmed contract until you decide: <a href="/pricing/#plans" class="link-u mono" data-umami-event="timeline-pricing">see pricing →</a></p>
             <p class="note tl-foot">Example run, times invented. <a href="/industries/agentic-commerce/" class="link-u mono">The recipient check →</a></p>
           </div>
         </div>
@@ -224,7 +223,7 @@ const timeline = [
         <div class="split">
           <div>
             <h2 class="h1">One line for your agent. Four for you.</h2>
-            <p class="sub">No SDK, no code changes. Kyde reads the OpenTelemetry your agent can already send.</p>
+            <p class="sub">No SDK, no code changes. Kyde reads the OpenTelemetry your AI can already send.</p>
           </div>
           <div class="tabbed" data-tabs>
             <div class="tabs mono" role="tablist" aria-label="Setup">
@@ -239,7 +238,7 @@ const timeline = [
               </div>
             ))}
             <details class="more">
-              <summary class="mono">No agent at hand? The same with curl</summary>
+              <summary class="mono">No AI at hand? The same with curl</summary>
               <pre class="code"><code>{curlByHand}</code></pre>
             </details>
           </div>
@@ -288,7 +287,7 @@ const timeline = [
     <section class="surface-paper" id="research">
       <div class="wrap sec sec-tight">
         <div class="kicker"><span class="num">04</span><span class="mono">Kyde Research</span></div>
-        <h2 class="h1">Agents change. The logs rarely say so.</h2>
+        <h2 class="h1">Machines change. The logs rarely say so.</h2>
         <ol class="rows">
           {studies.filter((m) => !m.hidden && ["model-switch", "trace-blind-spot", "injections"].includes(m.id)).map((m) => (
             <li class="row">
@@ -346,7 +345,7 @@ const timeline = [
           <li><span class="mono label">(Free)</span><span class="pl-price">€0</span><span class="note">Loops, drift and task contract alerts, 200 agents per key, 90 days</span></li>
           <li><span class="mono label">(Pro)</span><span class="pl-price">€29</span><span class="note">Every alert instantly. The hook holds a call outside the contract, you decide</span></li>
           <li><span class="mono label">(Team)</span><span class="pl-price">€299</span><span class="note">Behavior report for your customers. More users coming</span></li>
-          <li class="pl-dark"><span class="mono label">(Control)</span><span class="pl-price">from €990</span><span class="note">The gateway in your network. Stops the agent</span></li>
+          <li class="pl-dark"><span class="mono label">(Control)</span><span class="pl-price">from €990</span><span class="note">The gateway in your network. Stops it</span></li>
         </ul>
         <div class="ctas">
           <a href="/pricing/" class="btn btn-ink">See pricing →</a>
@@ -359,7 +358,7 @@ const timeline = [
 
   <Footer
     links={footerLinks}
-    tagline="Kyde learns how your agent behaves and tells you when that changes. OpenTelemetry in, score out. Hosted in the EU."
+    tagline="Kyde learns how your AI behaves and tells you when that changes. OpenTelemetry in, score out. Hosted in the EU."
     cta={{ label: "Contact sales →", href: "/company/" }}
   />
 
@@ -445,7 +444,7 @@ const timeline = [
         const data = await res.json();
         if (!data.key) throw new Error("no key");
         hint.textContent = v ? "Alerts go to " + v : "Poll-only key. Add a webhook any time.";
-        label.textContent = "Set these where the agent runs";
+        label.textContent = "Set these where it runs";
         code.textContent = envFor(data.key);
         note.textContent = "Shown once. Store the key now, it cannot be retrieved later.";
       } catch (e) {
