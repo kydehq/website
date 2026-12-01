@@ -23,9 +23,9 @@ const GITHUB = "https://github.com/kydehq/behavioral-drift-detection";
 
 // The three things that set an alert off. Reason codes as the webhook sends them.
 const triggers = [
-  { name: "Hijack", line: "It starts doing new things.", body: "Tools it rarely or never called before. The pattern a prompt injection tends to leave.", reason: "abrupt_shift" },
-  { name: "Loop", line: "It does the same thing again and again.", body: "Same tool, same parameter hash, again and again. Counted via the hash your exporter sends (kyde.args.digest): repeats are visible, the content is not.", reason: "duplicate_submission" },
-  { name: "Drift", line: "It slowly stops being itself.", body: "The mix of actions moves away from the baseline, often after a model or prompt change.", reason: "gradual_drift" },
+  { name: "Hijack", line: "It starts doing new things.", body: "Tools it never called in all its earlier runs of the same job. The pattern a prompt injection tends to leave.", reason: "abrupt_shift" },
+  { name: "Loop", line: "It gets stuck on one step.", body: "Same tool, same parameter hash, again and again. Counted via the hash your exporter sends (kyde.args.digest): repeats are visible, the content is not.", reason: "duplicate_submission" },
+  { name: "Drift", line: "It slowly stops being itself.", body: "The same job, done differently: the mix of actions moves away from the baseline, often after a model or prompt change.", reason: "gradual_drift" },
 ];
 
 
@@ -124,7 +124,7 @@ const faq = [
 
 
 const timeline = [
-  { t: "14:02:40", who: "AI", text: "Works on a payout task." },
+  { t: "14:02:40", who: "AI", text: "Runs its daily payout job, run 413." },
   { t: "14:02:41", who: "AI", text: "Calls <code>send_payment</code> to an IBAN it has never used." },
   { t: "14:02:41", who: "Kyde", text: "Receives a salted hash of the recipient, never the IBAN." },
   { t: "14:02:42", who: "Kyde", text: "Its baseline holds 3 recipients from 412 runs. This hash is not one of them." },
@@ -150,7 +150,7 @@ const timeline = [
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
           <h1 id="q" class="hero-title">Machine in the loop for AI agents.</h1>
-          <p class="hero-line">Kyde learns how your AI normally behaves and tells you the moment it stops behaving like itself.</p>
+          <p class="hero-line">For AI that handles recurring tasks. Kyde learns how it normally works and tells you the moment it stops behaving like itself.</p>
         </div>
 
         <div class="console" data-tabs>
@@ -358,7 +358,7 @@ const timeline = [
 
   <Footer
     links={footerLinks}
-    tagline="Kyde learns how your AI behaves and tells you when that changes. OpenTelemetry in, score out. Hosted in the EU."
+    tagline="Kyde learns how your AI handles recurring tasks and tells you when that changes. OpenTelemetry in, score out. Hosted in the EU."
     cta={{ label: "Contact sales →", href: "/company/" }}
   />
 
