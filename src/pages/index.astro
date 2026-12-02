@@ -119,11 +119,11 @@ OTEL_SERVICE_NAME=<agent-name>`;
 
 const faq = [
   { q: "Will it alert on every change?", a: "No. Kyde learns each one over its first 30 runs and at least 3 days, then freezes the baseline. One alert per band change, not one per odd run. A signal for triage, not a probability that it was compromised." },
-  { q: "Does it detect prompt injection?", a: "It detects what a hijacked agent does next: tools it does not normally use, in an order it does not normally use them. From metadata alone it cannot prove an attack." },
-  { q: "How do I add another AI?", a: "Start it with the variables. Kyde knows it by its service.name and it shows up with its first data. No form, no dashboard, no registration call." },
+  { q: "Does it detect prompt injection?", a: "It detects what a hijacked agent does next, like calling a tool it never used or paying a recipient it never paid, without reading your prompts. From metadata alone it cannot prove an attack." },
+  { q: "How do I add another AI?", a: "Give each agent its own OpenTelemetry service.name. Kyde builds a separate baseline for each." },
   { q: "I run AI inside my clients' networks.", a: "That is the case it is built for. It exports from wherever it runs, the alert goes to you. Only call metadata leaves, and the Collector strips more if you want." },
-  { q: "Does it slow my AI down?", a: "Never. Export is asynchronous. If Kyde is down, your automations run exactly as before." },
-  { q: "How do I leave?", a: "DELETE /score/v0/keys with your key. The key and every record under it are gone in one request. There is no account to close." },
+  { q: "Does it slow my AI down?", a: "No. Telemetry is exported asynchronously. Only the Kyde hook pauses a call, and only when it falls outside the confirmed task contract." },
+  { q: "How do I leave?", a: "Remove the four variables and send DELETE /score/v0/keys with your key. The key and every record under it are gone in one request." },
 ];
 
 
@@ -153,14 +153,14 @@ const timeline = [
     <section class="surface-rose hero">
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
-          <h1 id="q" class="hero-title">Machine in the loop for AI agents.</h1>
-          <p class="hero-line">For AI that handles recurring tasks. Kyde learns how it normally works and tells you the moment it stops behaving like itself.</p>
+          <h1 id="q" class="hero-title">Know the second your AI goes off-script.</h1>
+          <p class="hero-line">Deterministic behavioral monitoring for recurring AI agents. Kyde reads your OpenTelemetry, learns how your agent normally works, and alerts, or pauses, on loops, drift, and signs of a hijack. No LLM. Flat pricing.</p>
         </div>
 
         <div class="console" data-tabs>
           <div class="console-tabs mono" role="tablist" aria-label="How to start">
             <button type="button" role="tab" id="t-agent" aria-controls="p-agent" aria-selected="true">Your agent</button>
-            <button type="button" role="tab" id="t-hook" aria-controls="p-hook" aria-selected="false" tabindex="-1">Webhook</button>
+            <button type="button" role="tab" id="t-hook" aria-controls="p-hook" aria-selected="false" tabindex="-1">By hand</button>
           </div>
 
           <div role="tabpanel" id="p-agent" aria-labelledby="t-agent" class="console-panel">
@@ -177,7 +177,7 @@ const timeline = [
               <input id="watch-input" type="text" inputmode="url" spellcheck="false" placeholder="https://your.app/hooks/kyde" />
               <button type="submit" class="btn btn-paper" data-umami-event="get-key-form">Get a key →</button>
             </form>
-            <p id="watch-hint" class="c-note" aria-live="polite">Kyde posts to it, signed, on every band change. Leave it empty to poll.</p>
+            <p id="watch-hint" class="c-note" aria-live="polite">Gets a key and shows the four variables. No SDK. The webhook is optional: Kyde posts to it, signed, on every band change.</p>
             <div id="key-result" hidden>
               <p id="key-label" class="mono c-label">Set these where it runs</p>
               <pre class="code code-dark"><code id="key-code">{envForKey}</code></pre>
@@ -185,7 +185,7 @@ const timeline = [
             </div>
           </div>
 
-          <p class="console-foot mono">Free · No account · Metadata only · No LLM</p>
+          <p class="console-foot mono">Free · No account · Metadata only · No LLM · Hosted in the EU</p>
         </div>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
@@ -202,7 +202,7 @@ const timeline = [
         <div class="split">
           <div>
             <p class="mono label">(One run, minute by minute)</p>
-            <h2 class="h1">A payment to someone your AI never paid.</h2>
+            <h2 class="h1">Your logs look fine. Your agent just tried to pay a stranger.</h2>
           </div>
           <div>
             <ol class="tl">
@@ -214,7 +214,7 @@ const timeline = [
               ))}
             </ol>
             <p class="note tl-foot">Grey: inside your AI. White: Kyde.</p>
-            <p class="note tl-foot"><strong>On every plan Kyde warns your AI and you.</strong> On Pro, the hook holds a call outside its confirmed contract until you decide: <a href="/pricing/#plans" class="link-u mono" data-umami-event="timeline-pricing">see pricing →</a></p>
+            <p class="note tl-foot"><strong>Detect on Free. Pause on Pro.</strong> On every plan, Kyde warns both your AI and you. On Pro, the Claude Code hook holds any call outside its confirmed task contract until you approve or deny it. <a href="/pricing/#plans" class="link-u mono" data-umami-event="timeline-pricing">See pricing →</a></p>
             <p class="note tl-foot">Example run, times invented. <a href="/industries/agentic-commerce/" class="link-u mono">The recipient check →</a></p>
           </div>
         </div>
@@ -259,7 +259,7 @@ const timeline = [
         <div class="kicker"><span class="num">03</span><span class="mono">What you get</span></div>
         <div class="split">
           <div>
-            <h2 class="h1">One alert when the band changes. Nothing in between.</h2>
+            <h2 class="h1">One alert when the band changes. Silence in between.</h2>
             <p class="bands mono"><span class="band band-normal">70–100 normal</span><span class="band band-watch">40–69 watch</span><span class="band band-deviating">0–39 deviating</span></p>
           </div>
           <figure class="alert-card" aria-label="Sample alert">
@@ -277,7 +277,8 @@ const timeline = [
           </figure>
         </div>
         <p class="note foot">Email, Slack or webhook. What each plan includes: <a href="/pricing/#plans" class="link-u mono" data-umami-event="alert-pricing">see pricing →</a></p>
-        <ul class="triggers">
+        <h3 class="t-head">The three failures Kyde catches</h3>
+        <ul class="triggers triggers-after-head">
           {triggers.map((t) => (
             <li>
               <p class="mono label">({t.name})</p>
@@ -305,6 +306,7 @@ const timeline = [
           ))}
         </ol>
         <p class="ctas"><a href="/research/" class="link-u mono">All studies →</a></p>
+        <h2 class="h1 method-head">Pure math, not an LLM.</h2>
         <ul class="triggers method">
           <li>
             <p class="mono label">(No LLM)</p>
@@ -318,7 +320,7 @@ const timeline = [
           </li>
           <li>
             <p class="mono label">(Metadata only)</p>
-            <p class="t-line">We score call metadata.</p>
+            <p class="t-line">We score call structure and salted hashes, never your prompts, arguments or results.</p>
             <details class="more">
               <summary class="mono">What leaves the network</summary>
               <dl class="fields">
@@ -326,6 +328,11 @@ const timeline = [
               </dl>
               <p class="note">The score uses only the fields above. Anything else your exporter sends is dropped by a deny-by-default allowlist before storage. Hosted in the EU.</p>
             </details>
+          </li>
+          <li>
+            <p class="mono label">(Flat pricing)</p>
+            <p class="t-line">No per-trace tax.</p>
+            <p class="note">Kyde runs no model per score, so there is nothing to bill you per trace. One flat monthly price per key. <a href="/pricing/" class="link-u mono" data-umami-event="why-pricing">See pricing →</a></p>
           </li>
         </ul>
         <p class="ctas"><a href={GITHUB} rel="noopener" class="link-u mono">Base detectors, paper and results on GitHub</a></p>
