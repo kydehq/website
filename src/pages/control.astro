@@ -1,14 +1,14 @@
 ---
-// Products page: Kyde Score and Kyde Control, the gateway (names: Joerg
-// 2026-11-03; "gateway" next to Control: Joerg 2026-11-09). The two products
-// come first, as two cards, then the side-by-side, then each product with its
-// specs, the dashboard, verification and one close.
-//
-// The story is the one the live home tells: banks score every card swipe,
-// Kyde scores every agent action. Score tells you; Control acts.
-// Facts: Score from kydehq/score (README, skill, landing). Control is the Kyde
-// Gateway (company/gateway README). Benchmark from the Kyde one-pager
-// (kyde-drift.pdf, 2026-11).
+// /control: Kyde Control only (Joerg 02.12.2026, option A). Replaces /products
+// and /platform, both redirect here. The home is Kyde Score, so Score is not
+// explained again: one paragraph for the difference (out of band vs. in the
+// data path), then the gateway, the dashboard, verification, deployment.
+// No prices, no comparison table: one link to /pricing.
+// Facts only from what is live and documented: kydehq/gateway README and
+// docs (base URL, MCP allow/deny and DLP before the call, hash-chained ledger,
+// `kyde ledger verify`, evidence export, Ed25519 in the enterprise edition,
+// Docker Compose in your network). Stop and quarantine: public-claims 4 (D-073).
+// Left out until live and documented: shadow AI discovery, replay.
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
@@ -17,183 +17,81 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
-const SKILL_URL = "https://score.kyde.com/skill.md";
+const baseUrl = `# OpenAI-style clients
+export OPENAI_BASE_URL=https://gateway.your-company.internal/v1
 
-const scoreSpecs = [
-  ["Input", "OpenTelemetry over OTLP/HTTP, JSON or protobuf. Claude Code, Grok CLI, or any framework with GenAI tool spans."],
-  ["Setup", "Three environment variables, or one line to your agent: Set up score.kyde.com/skill.md"],
-  ["Baseline", "Learned per agent over its first 30 runs and at least 3 days, then frozen and fingerprinted."],
-  ["Detectors", "CUSUM for sudden shifts, Jensen-Shannon divergence for slow drift, duplicate calls for loops (needs the parameter hash kyde.args.digest). Plus a task-contract check: a tool never seen for the task. No LLM."],
-  ["Score", "0 to 100 per run. 70 and up normal, 40 to 69 watch, below 40 deviating. Counts the alarms of the last 20 runs, so one that settles recovers."],
-  ["Output", "Scores as JSON over the API and the MCP server. Signed webhook on every band change and every rebaseline."],
-  ["Data", "Call metadata only. Everything else is dropped before storage. Hosted in the EU. 90 days history."],
-  ["Effect on your AI", "None. Export is asynchronous. If Kyde is down, it runs as before."],
-];
+# Anthropic-style clients (Claude Code, Claude SDK)
+export ANTHROPIC_BASE_URL=https://gateway.your-company.internal`;
 
 const controlSpecs = [
-  ["Position", "In the path of your AI. Drop-in, OpenAI-compatible proxy for LLM calls, and an MCP proxy for tools."],
-  ["Setup", "One line in the agent: point its base URL at the gateway. Works with OpenAI, Anthropic, Gemini and local models."],
-  ["Decision", "Every call is scored before it runs. Calls that do not fit the baseline are held."],
-  ["Rules", "Allow and deny per tool, limits by score, data loss prevention on what goes out."],
-  ["Release", "Anything held goes into quarantine. A human or a rule decides what happens next."],
-  ["Record", "Every action in a hash-chained ledger. Signed with Ed25519, keys can live in an HSM."],
-  ["Deployment", "Runs in your network with Docker. Your data stays with you. Built in Europe."],
-  // "Measured" (AgentDojo figure) is out until Juergen confirms it (KYDE-376).
+  ["Position", "In the data path of your AI. An OpenAI-compatible proxy for model calls and an MCP proxy for tools."],
+  ["Setup", "One line in the agent: point its base URL at the gateway. Works with OpenAI, Anthropic, Gemini, Copilot and local models."],
+  ["Rules", "Checked before a call runs: MCP tools allowed or denied, data loss prevention on what goes out. A call outside the rules never reaches the provider."],
+  ["Stop", "Stop and quarantine, a human releases."],
+  ["Record", "Every request in a hash-chained ledger, with its tool calls, token counts and findings."],
+  ["Start", "Observe first: log everything, block nothing. Enforce per rule when you are ready."],
 ];
 
-const compare = [
-  ["Behavioral score for every agent", true, true],
-  ["Alert on hijack, loops and drift", true, true],
-  ["Sees what your AI did", true, true],
-  ["Holds an action before it runs", "Pro, through the hook", true],
-  ["Quarantine, a human releases", false, true],
-  ["Rules per tool and data loss prevention", false, true],
-  ["Signed, tamper-evident record", false, true],
-  ["Changes to your AI", "None", "One line"],
-  ["Runs", "Hosted, EU", "Your network"],
-  ["Price", "€0 Free, €29 Pro, €299 Team", "From €990 a month"],
+const deploy = [
+  ["Where", "In your network, with Docker Compose. Your data stays with you. Built in Europe."],
+  ["Providers", "OpenAI, Anthropic, Gemini, Copilot and any local model behind the same gateway."],
+  ["Starter", "The public edition: proxy, dashboard, hash-chained ledger, data loss prevention in observe mode."],
+  ["Enterprise", "Adds Ed25519 signing of the ledger, with keys in your HSM, and enterprise support."],
 ];
 ---
 
 <Base
-  title="Products: Kyde Score and Kyde Control, the gateway"
-  description="Behavioral scoring for AI agents at runtime. Kyde Score tells you when an agent drifts. Kyde Control, the gateway, stops it before it does damage."
+  title="Kyde Control: the gateway in your network"
+  description="Kyde Control is the gateway in the data path of your AI. One line, its base URL. Rules before a call runs, stop and quarantine, a hash-chained record your auditor checks without us. Runs in your network."
 >
-  <LabNav active="products" />
+  <LabNav active="control" />
 
   <main class="kx">
-    <!-- ══════════ HERO: the two products, side by side ══════════ -->
+    <!-- ══════════ HERO ══════════ -->
     <section class="surface-rose hero">
       <div class="wrap p-hero">
         <div class="brackets hero-brackets p-hero-head">
-          <p class="mono label">(Products)</p>
-          <h1 class="hero-title">Two products. One behavioral score.</h1>
-          <p class="hero-line">Kyde Score tells you when AI that handles recurring tasks starts doing them differently. Kyde Control, the gateway, stops it before it does damage.</p>
+          <p class="mono label">(Kyde Control) The gateway</p>
+          <h1 class="hero-title">Stop it in your own network.</h1>
+          <p class="hero-line">Kyde Control sits in the data path of your AI. Every call crosses it, the rules are checked before it runs, and what does not fit stops at the line, not inside your systems.</p>
+          <div class="ctas">
+            <button type="button" onclick="openModal()" class="btn btn-ink" data-umami-event="contact-open-control">Contact sales →</button>
+            <a href="/pricing/" class="link-u mono">See pricing</a>
+            <a href="/docs/control/" class="link-u mono">Kyde Control docs</a>
+          </div>
         </div>
-        <div class="prod-cards">
-          <article class="prod-card">
-            <p class="mono pc-label">(Kyde Score) Hosted · tells you</p>
-            <h2 class="pc-name">Kyde Score</h2>
-            <p class="pc-line">Tells you when a pipeline or payment agent stops behaving like itself.</p>
-            <p class="flow mono"><span>Agent</span><span class="arr">→</span><span>OpenTelemetry</span><span class="arr">→</span><span class="hl">Score</span><span class="arr">→</span><span>Alert to you</span></p>
-            <ul class="pc-list">
-              <li>No change to your AI. Three environment variables.</li>
-              <li>A score from 0 to 100 for every run, against its own baseline.</li>
-              <li>Alerts by email, Slack and webhook when the score changes band. Hosted in the EU.</li>
-            </ul>
-            <div class="pc-foot">
-              <ul class="pc-tiers">
-                <li><span class="mono pc-tier">Free</span><span class="pc-price">€0</span></li>
-                <li><span class="mono pc-tier">Pro</span><span class="pc-price">€29</span></li>
-                <li><span class="mono pc-tier">Team</span><span class="pc-price">€299</span></li>
-                <li class="pc-tiers-per mono">a month · <a href="/pricing/" class="link-u">compare plans</a></li>
-              </ul>
-              <div class="ctas">
-                <a href="/#setup" class="btn btn-ink" data-umami-event="products-get-key">Get a key →</a>
-                <a href="#score" class="link-u mono">Details</a>
-              </div>
-            </div>
-          </article>
-          <article class="prod-card prod-card-dark">
-            <p class="mono pc-label">(Kyde Control) The gateway · stops it</p>
-            <h2 class="pc-name">Kyde Control</h2>
-            <p class="pc-line">Holds the next action before it runs. A human decides.</p>
-            <p class="flow mono"><span>Agent</span><span class="arr">→</span><span class="hl">Gateway + Score</span><span class="arr">→</span><span>Hold</span><span class="arr">→</span><span>Human decides</span></p>
-            <ul class="pc-list">
-              <li>A gateway in the path of your AI. One line: its base URL.</li>
-              <li>Every call scored before it runs. Rules per tool, quarantine.</li>
-              <li>Signed, hash-chained record. Runs in your network.</li>
-            </ul>
-            <div class="pc-foot">
-              <ul class="pc-tiers">
-                <li><span class="mono pc-tier">Control</span><span class="pc-price">From €990</span></li>
-                <li class="pc-tiers-per mono">a month</li>
-              </ul>
-              <div class="ctas">
-                <button type="button" onclick="openModal()" class="btn btn-neon" data-umami-event="contact-open-control">Contact sales →</button>
-                <a href="#control" class="link-u mono">Details</a>
-              </div>
-            </div>
-          </article>
-        </div>
-        <p class="note p-hero-note">*Same detectors, same score in both. Start with Kyde Score, add the gateway when you want a falling score to stop something.</p>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
     </section>
 
-    <!-- ══════════ 01 COMPARE ══════════ -->
-    <section class="surface-paper">
+    <!-- ══════════ 01 OUT OF BAND VS IN THE PATH ══════════ -->
+    <section class="surface-paper" id="path">
       <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">01</span><span class="mono">Side by side</span></div>
-        <div class="table-wrap">
-          <table class="cmp">
-            <thead>
-              <tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Kyde Score</th><th scope="col" class="col-dark">Kyde Control <span class="cmp-sub">(gateway)</span></th></tr>
-            </thead>
-            <tbody>
-              {compare.map(([k, a, b]) => (
-                <tr>
-                  <th scope="row">{k}</th>
-                  <td>{a === true ? <span class="yes"><span aria-hidden="true">●</span><span class="sr-only">Yes</span></span> : a === false ? <span class="no"><span aria-hidden="true">–</span><span class="sr-only">No</span></span> : <span class="mono">{a}</span>}</td>
-                  <td class="col-dark">{b === true ? <span class="yes"><span aria-hidden="true">●</span><span class="sr-only">Yes</span></span> : <span class="mono">{b}</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ 02 KYDE SCORE ══════════ -->
-    <section class="surface-paper" id="score">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">02</span><span class="mono">Kyde Score</span></div>
+        <div class="kicker"><span class="num">01</span><span class="mono">Beside the path or in it</span></div>
         <div class="split">
           <div>
-            <h2 class="h1">Know when your AI stops behaving like itself.</h2>
-            <p class="sub">Kyde learns each one from the runs it repeats and scores every new run against them. When the score changes band, you hear from us.</p>
-            <figure class="plate" aria-label="Kyde Score watching six agents, one deviating">
-              <svg id="radar-fig" viewBox="0 0 480 400" role="img" aria-hidden="true">
-                <path d="M12 27 L12 12 L27 12 M453 12 L468 12 L468 27 M12 373 L12 388 L27 388 M468 373 L468 388 L453 388" fill="none" stroke="var(--color-ink)" stroke-opacity=".5" />
-                <circle cx="240" cy="200" r="180" fill="none" stroke="var(--color-ink)" stroke-opacity=".22" />
-                <circle cx="240" cy="200" r="120" fill="none" stroke="var(--color-ink)" stroke-opacity=".15" stroke-dasharray="2 5" />
-                <circle cx="240" cy="200" r="60" fill="none" stroke="var(--color-ink)" stroke-opacity=".2" />
-                <line x1="240" y1="14" x2="240" y2="386" stroke="var(--color-ink)" stroke-opacity=".1" />
-                <line x1="54" y1="200" x2="426" y2="200" stroke="var(--color-ink)" stroke-opacity=".1" />
-                <g id="radar-sweep">
-                  <path d="M240 200 L240 20 A180 180 0 0 0 182 29 Z" fill="var(--color-ink)" fill-opacity=".05" />
-                  <line x1="240" y1="200" x2="240" y2="20" stroke="var(--color-ink)" stroke-opacity=".5" />
-                </g>
-                <g id="radar-blips"></g>
-                <circle cx="240" cy="200" r="4" fill="var(--color-ink)" />
-                <text x="240" y="220" text-anchor="middle" class="svg-mono" fill-opacity=".6">KYDE</text>
-              </svg>
-              <figcaption class="mono plate-cap">*Illustrative. Each one scored against its own baseline. One left its band.</figcaption>
-            </figure>
-            <div class="ctas">
-              <a href="/#setup" class="btn btn-ink">Set up in two minutes →</a>
-              <a href={SKILL_URL} class="link-u mono">The agent skill</a>
-            </div>
+            <h2 class="h1">Kyde Score watches. Kyde Control is in the way.</h2>
+            <p class="sub">Kyde Score reads the OpenTelemetry your AI already sends, from the side, and tells you when it leaves its job. Kyde Control is the gateway every call passes through, so it can stop a call before it reaches a model, a tool or your systems.</p>
+            <p class="ctas"><a href="/" class="link-u mono">Kyde Score →</a></p>
           </div>
           <div>
-            <p class="mono label">(Specs)</p>
-            <dl class="specs">
-              {scoreSpecs.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}
-            </dl>
+            <p class="mono label">(One line) Point the base URL at the gateway</p>
+            <pre class="code"><code>{baseUrl}</code></pre>
+            <p class="note">No SDK, no change to the agent's logic. The provider behind the gateway stays the same.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ══════════ 03 KYDE CONTROL ══════════ -->
+    <!-- ══════════ 02 THE GATEWAY ══════════ -->
     <section class="surface-paper" id="control">
       <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">03</span><span class="mono">Kyde Control · the gateway</span></div>
+        <div class="kicker"><span class="num">02</span><span class="mono">The gateway</span></div>
         <div class="split">
           <div>
-            <h2 class="h1">When the score falls, it stops.</h2>
-            <p class="sub">The full package. Kyde sits in the path of your AI, scores every call before it runs and holds what does not fit. A human stays above the loop and decides only the exception.</p>
-            <figure class="plate" aria-label="Actions crossing Kyde Control, one held">
+            <h2 class="h1">Checked before it runs.</h2>
+            <p class="sub">The gateway sees every call before the provider does. It checks the rules, stops what does not fit and writes the record as the call passes. A human stays above the loop and decides only the exception.</p>
+            <figure class="plate" aria-label="Actions crossing Kyde Control, one stopped">
               <svg id="gate-fig" viewBox="0 0 480 300" aria-hidden="true">
                 <path d="M12 27 L12 12 L27 12 M453 12 L468 12 L468 27 M12 273 L12 288 L27 288 M468 273 L468 288 L453 288" fill="none" stroke="var(--color-ink)" stroke-opacity=".5" />
                 <text x="30" y="48" class="svg-mono" fill-opacity=".6">Agent actions</text>
@@ -206,19 +104,14 @@ const compare = [
                 <line x1="392" y1="72" x2="392" y2="228" stroke="var(--color-ink)" stroke-opacity=".25" />
                 <g id="gate-actions"></g>
               </svg>
-              <figcaption class="mono plate-cap">*Illustrative. The held action stops at the line, not inside your systems.</figcaption>
+              <figcaption class="mono plate-cap">*Illustrative. The stopped action ends at the line, not inside your systems.</figcaption>
             </figure>
             <ol class="steps-mini">
               <li><span class="mono">01</span>Observe every call</li>
-              <li><span class="mono">02</span>Score it against its own baseline</li>
-              <li><span class="mono">03</span>Limit what it may do by its score</li>
-              <li><span class="mono">04</span>Stop and quarantine, a human releases</li>
-              <li><span class="mono">05</span>Prove it, in a signed record</li>
+              <li><span class="mono">02</span>Check the rules before it runs</li>
+              <li><span class="mono">03</span>Stop and quarantine, a human releases</li>
+              <li><span class="mono">04</span>Prove it, in a hash-chained record</li>
             </ol>
-            <div class="ctas">
-              <button type="button" onclick="openModal()" class="btn btn-ink">Contact sales →</button>
-              <a href="/docs/control/" class="link-u mono">Kyde Control docs</a>
-            </div>
           </div>
           <div>
             <p class="mono label">(Specs)</p>
@@ -230,13 +123,13 @@ const compare = [
       </div>
     </section>
 
-    <!-- ══════════ 04 DASHBOARD (abstract, from the gateway frontend) ══════════ -->
+    <!-- ══════════ 03 DASHBOARD (abstract, from the gateway frontend) ══════════ -->
     <section class="surface-paper" id="dashboard">
       <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">04</span><span class="mono">The Control dashboard</span></div>
+        <div class="kicker"><span class="num">03</span><span class="mono">The Control dashboard</span></div>
         <div class="split split-head">
-          <h2 class="h1">Everything you run, its score, and what is on hold.</h2>
-          <p class="sub">One screen for the whole fleet. When Kyde holds an action, it lands here, and a person decides.</p>
+          <h2 class="h1">Everything you run, and what is stopped.</h2>
+          <p class="sub">One screen for the whole fleet. When Kyde stops an action, it lands here, and a person decides: release it or keep it stopped.</p>
         </div>
         <figure class="dash" aria-label="Illustration of the Kyde Control dashboard">
           <div class="dash-bar mono"><span class="dash-dots"><i></i><i></i><i></i></span><span>control.kyde · Workforce status</span><span class="dash-chain">● chain verified</span></div>
@@ -253,12 +146,12 @@ const compare = [
               <div class="dash-metrics">
                 <div><p class="mono">Active agents</p><p class="dm-v">12</p></div>
                 <div><p class="mono">Open alerts</p><p class="dm-v">2</p></div>
-                <div><p class="mono">Held now</p><p class="dm-v dm-held">1</p></div>
+                <div><p class="mono">Stopped now</p><p class="dm-v dm-held">1</p></div>
                 <div><p class="mono">Fleet score</p><p class="dm-v">84</p></div>
               </div>
               <div class="dash-held">
                 <div>
-                  <p class="mono dh-label"><span class="dot"></span>Held · invoice-reconciler-07 · score 38</p>
+                  <p class="mono dh-label"><span class="dot"></span>Stopped · invoice-reconciler-07 · score 38</p>
                   <p class="dh-what">Wants to call <code>payments.transfer</code> for the 4th time in one run. Baseline: once.</p>
                 </div>
                 <div class="dh-actions mono"><span class="dh-btn">Release</span><span class="dh-btn dh-btn-ink">Keep stopped</span></div>
@@ -279,28 +172,45 @@ const compare = [
       </div>
     </section>
 
-    <!-- ══════════ 05 VERIFICATION (violet, as on /platform: one per page) ══════════ -->
+    <!-- ══════════ 04 VERIFICATION ══════════ -->
     <section class="surface-violet" id="verify">
       <div class="wrap sec">
-        <div class="kicker kicker-violet"><span class="num">05</span><span class="mono">Independent verification</span></div>
-        <h2 class="h1">Built for independent verification.</h2>
-        <p class="sub">Evidence you cannot check yourself is a claim. The detectors behind the score are open, and the record is hash-chained. Both can be checked by someone outside Kyde.</p>
+        <div class="kicker kicker-violet"><span class="num">04</span><span class="mono">Independent verification</span></div>
+        <h2 class="h1">Evidence the other side can check without you.</h2>
+        <p class="sub">The record is written at the boundary, before anything reaches a provider, and held outside the reach of the thing being recorded. Somebody outside Kyde, and outside your company, can arrive at the same answer without asking either of us.</p>
         <div class="verify">
           <div>
-            <p class="mono label">(Kyde Score) The math</p>
+            <p class="mono label">(The chain)</p>
             <dl class="vlist">
-              <div><dt class="mono">Deterministic</dt><dd>Plain statistics, no LLM. Same records, same score.</dd></div>
-              <div><dt class="mono">Frozen baseline</dt><dd>Learned once, then fingerprinted. A drifting system never becomes its own reference.</dd></div>
-              <div><dt class="mono">Method version</dt><dd>Every score names the method it was computed with.</dd></div>
-              <div><dt class="mono">Open base detectors</dt><dd>CUSUM and Jensen-Shannon divergence are open source. The task-contract check is our own. <a href="https://github.com/kydehq/behavioral-drift-detection" rel="noopener">github.com/kydehq/behavioral-drift-detection →</a></dd></div>
+              <div><dt class="mono">Hash chain</dt><dd>Each entry carries the hash of the one before. Change one, and every link after it breaks.</dd></div>
+              <div><dt class="mono">Append-only</dt><dd>Entries are written as the call passes, not reconstructed afterwards from provider logs.</dd></div>
+              <div><dt class="mono">Offline recomputation</dt><dd>An auditor checks the chain from the export, on their own machine, without us.</dd></div>
             </dl>
           </div>
           <div>
-            <p class="mono label">(Kyde Control) The record</p>
+            <p class="mono label">(The signature)</p>
             <dl class="vlist">
-              <div><dt class="mono">Hash chain</dt><dd>Each entry carries the hash of the one before. Change one, and every link after it breaks.</dd></div>
-              <div><dt class="mono">Offline recomputation</dt><dd>An auditor checks the chain from the export, on their own machine, without us.</dd></div>
-              <div><dt class="mono">Ed25519 signing</dt><dd>Proves who wrote each entry. Your keys, in your environment or your HSM. An Enterprise capability.</dd></div>
+              <div><dt class="mono">Ed25519 signing</dt><dd>Proves who wrote each entry. An Enterprise capability.</dd></div>
+              <div><dt class="mono">Your keys</dt><dd>Signing keys stay in your environment or your HSM. A record we could sign for you is a record we could also alter.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 05 DEPLOYMENT ══════════ -->
+    <section class="surface-paper" id="deploy">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">05</span><span class="mono">Deployment</span></div>
+        <div class="split">
+          <div>
+            <h2 class="h1">Runs in your network.</h2>
+            <p class="sub">Kyde Control runs where your AI runs. Nothing has to leave your network for the gateway to work.</p>
+            <p class="ctas"><a href="/docs/deployment/" class="link-u mono">Deployment guide →</a></p>
+          </div>
+          <div>
+            <dl class="specs">
+              {deploy.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}
             </dl>
           </div>
         </div>
@@ -312,19 +222,14 @@ const compare = [
       <div class="wrap sec">
         <div class="split">
           <div class="brackets">
-            <h2 class="display-2">Point your AI at Kyde.</h2>
+            <h2 class="display-2">Put Kyde in the path.</h2>
           </div>
-          <div class="close-two">
-            <div>
-              <p class="mono label">(Kyde Score)</p>
-              <p class="body-l">Tell your agent: <code class="inline-code">Set up score.kyde.com/skill.md</code>. It sets up the whole harness, so every session is scored, not just one.</p>
-              <p class="ctas"><a href="/#setup" class="link-u mono">Or set it up by hand</a></p>
-            </div>
-            <div>
-              <p class="mono label">(Kyde Control) The gateway</p>
-              <p class="body-l">30 minutes, one of your automations. We show you what Kyde sees in its traces.</p>
-              <p class="ctas"><button type="button" onclick="openModal()" class="btn btn-ink">Contact sales →</button></p>
-            </div>
+          <div>
+            <p class="body-l">30 minutes, one of your automations. We show you what the gateway sees and where it would stop.</p>
+            <p class="ctas">
+              <button type="button" onclick="openModal()" class="btn btn-ink">Contact sales →</button>
+              <a href="/pricing/" class="link-u mono">See pricing</a>
+            </p>
           </div>
         </div>
       </div>
@@ -333,12 +238,12 @@ const compare = [
 
   <Footer
     links={labFooterLinks}
-    tagline="Kyde Score tells you when an agent stops behaving like itself. Kyde Control, the gateway, stops it. Built in Europe."
+    tagline="Kyde Control, the gateway in your network, stops your AI before a call reaches your systems. Built in Europe."
     cta={{ label: "Contact sales →", href: "/company/" }}
   />
 
   <script is:inline>
-    // Figures after /platform (radar-fig, gate-fig), redrawn for a white page.
+    // Figures (radar-fig, gate-fig) drawn for a white page; only gate-fig is on /control.
     // Paused off screen; one still frame under reduced motion.
     (() => {
       const NS = "http://www.w3.org/2000/svg";
@@ -535,7 +440,7 @@ const compare = [
     .tr-held td { background: color-mix(in srgb, var(--color-blush) 45%, transparent); }
     .tr-held .spark polyline { stroke: #C2410C; }
 
-    /* Verification, violet like /platform */
+    /* Verification, violet */
     .surface-violet { background: var(--color-violet); color: #fff; }
     .surface-violet .h1 { color: #fff; }
     .surface-violet .sub { color: rgba(255,255,255,.72); max-width: 58ch; }

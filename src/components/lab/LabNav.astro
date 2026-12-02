@@ -1,22 +1,22 @@
 ---
 // Nav of the new pages (home, products, pricing, research). Like Stripe
-// or Linear: logo and products (Research, Products, Pricing, Docs)
+// or Linear: logo and pages (Control, Pricing, Research, Docs; Joerg 2026-12-02)
 // together on the left, the gap is the divider; right: "Sign in"
 // (the dashboard on score.kyde.com, which shows the email login) as a text link
 // and "Start free" as the one button (Joerg, 2026-11-12; label 2026-12-02). No "Contact
 // sales" here: people get a key before they write to us, and Kyde Control
 // has its button on /pricing and in the footer. GitHub lives in the docs header (astro.config.mjs, social). It takes the color of the section
 // under it: rosé over a .hero or .surface-rose, white elsewhere (DESIGN.md).
-// active: "research", "products" or "pricing" underlines the page you are on.
-const { active } = Astro.props as { active?: "research" | "products" | "pricing" };
+// active: "control", "pricing" or "research" underlines the page you are on.
+const { active } = Astro.props as { active?: "control" | "pricing" | "research" };
 ---
 <header class="lab-nav">
   <div class="wrap nav-row">
     <a href="/" class="logo"><img src="/kyde-logo.svg" alt="Kyde" /></a>
     <nav aria-label="Main" class="nav-main mono">
-      <a href="/research/" aria-current={active === "research" ? "page" : undefined}>Research</a>
-      <a href="/products/" aria-current={active === "products" ? "page" : undefined}>Products</a>
+      <a href="/control/" aria-current={active === "control" ? "page" : undefined}>Control</a>
       <a href="/pricing/" aria-current={active === "pricing" ? "page" : undefined}>Pricing</a>
+      <a href="/research/" aria-current={active === "research" ? "page" : undefined}>Research</a>
       <a href="/docs/">Docs</a>
     </nav>
     <div class="nav-side mono">
@@ -29,9 +29,9 @@ const { active } = Astro.props as { active?: "research" | "products" | "pricing"
   </div>
   <!-- Below 860px the links above are hidden; this panel carries them. -->
   <nav id="lab-nav-menu" class="nav-menu" aria-label="Main (mobile)" hidden>
-    <a href="/research/" aria-current={active === "research" ? "page" : undefined}>Research</a>
-    <a href="/products/" aria-current={active === "products" ? "page" : undefined}>Products</a>
+    <a href="/control/" aria-current={active === "control" ? "page" : undefined}>Control</a>
     <a href="/pricing/" aria-current={active === "pricing" ? "page" : undefined}>Pricing</a>
+    <a href="/research/" aria-current={active === "research" ? "page" : undefined}>Research</a>
     <a href="/docs/">Docs</a>
     <a href="/#q" class="btn btn-ink btn-s nav-menu-key" data-umami-event="nav-get-key">Start free →</a>
     <a href="https://score.kyde.com/dashboard" class="mono" data-umami-event="nav-sign-in">Sign in</a>

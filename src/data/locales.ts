@@ -36,7 +36,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "qualified-electronic-ledger",
     de: "de/wissen/qualifiziertes-elektronisches-journal",
-    sourceHash: "ccac918c5aa4395b",
+    sourceHash: "1c616d90fdad55ed",
     note: "Nicht übersetzt, sondern eigenständig geschrieben: die deutsche Fassung ist eine Bestandsaufnahme mit eigener Auswertung der Vertrauenslisten, die englische eine Referenz zum Rechtsakt. Der Hash steht trotzdem, weil beide Seiten dieselben Rechtsaussagen tragen und nicht auseinanderlaufen dürfen.",
   },
   {
@@ -84,13 +84,13 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "agent-prompt-injection-detection",
     de: "de/wissen/prompt-injection-erkennen",
-    sourceHash: "ff6b4f05fa88ca35",
+    sourceHash: "0f6ddfa0abfade1f",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Hängt an OWASP und an der Erkennungslogik von Kyde Score, beides in beiden Sprachen gleich, deshalb der Hash.",
   },
   {
     en: "agent-loop-detection",
     de: "de/wissen/agent-endlosschleife-erkennen",
-    sourceHash: "1aa4349862206270",
+    sourceHash: "7d75f18f80a1eb7c",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde Score (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
   },
   {

@@ -8,6 +8,14 @@ import { SERVICES } from './src/data/features.ts';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://kyde.com',
+  // /products and /platform became /control on 2026-12-02 (Joerg, option A):
+  // Kyde Score is the home page, Kyde Control has its own page. GitHub Pages
+  // serves static files only, so Astro emits a meta refresh page with a
+  // canonical link for each, not an HTTP 301.
+  redirects: {
+    '/products': '/control/',
+    '/platform': '/control/',
+  },
   integrations: [
     starlight({
       title: 'Kyde Docs',
@@ -59,11 +67,6 @@ export default defineConfig({
         },
       ],
     }),
-    // /platform argued the old positioning end to end and was deleted rather
-    // than rewritten, which would have produced a third story. Its material
-    // lives on in the zero trust sections, so it has a natural heir and gets a
-    // redirect instead of a bare 404. Static output, so this emits a meta
-    // refresh page with a canonical, not a 301.
     sitemap({
       // Ad-test landing pages (noindex), the /sandbox redirect stub, and
       // password-gated investor decks (noindex) stay out, and so do the

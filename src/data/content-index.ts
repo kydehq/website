@@ -409,9 +409,9 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Platform",
-    title: "The Kyde Platform",
-    summary: "The layer under the score. Identity, policy, data boundaries and limits checked at the moment of action, a flight recorder for every call, and a record anyone can verify afterwards, in your own environment.",
-    href: "/platform/",
+    title: "Kyde Control: the gateway in your network",
+    summary: "The gateway in the data path of your AI. One line, its base URL. Rules checked before a call runs, stop and quarantine with a human release, and a hash-chained record an auditor verifies without us. Runs in your network.",
+    href: "/control/",
   },
   {
     category: "Platform",
