@@ -46,9 +46,13 @@ const SKILL_URL = "https://score.kyde.com/skill.md";
 const SKILL_REPO = "https://github.com/kydehq/kyde-score-skill";
 const forAgents = "Set up score.kyde.com/skill.md";
 
-const setupTabs = [
+const setupTabs: { id: string; label: string; code: string; note: string; extra?: { label: string; code: string } }[] = [
   { id: "agent", label: "Your agent", code: forAgents,
-    note: "Paste into Claude Code, Codex, OpenCode or your own agent. It reads the skill, gets a key, sets the variables and checks that data arrives." },
+    note: "Paste into Claude Code, Codex, OpenCode or your own agent. It reads the skill, gets a key, sets the variables and checks that data arrives.",
+    extra: { label: "Or set these four yourself, with a key from above. Claude Code uses its own tab.", code: `export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<YOUR_KEY>"
+export OTEL_SERVICE_NAME=<agent-name>` } },
   { id: "plugin", label: "Plugin", code: `claude plugin marketplace add kydehq/kyde-score-skill
 claude plugin install kyde-score@kyde-score-skill`,
     note: "Installs the skill for good, so every new Claude Code session knows it. Reading a URL once installs nothing." },
@@ -162,7 +166,8 @@ const timeline = [
           <div role="tabpanel" id="p-agent" aria-labelledby="t-agent" class="console-panel">
             <p class="mono c-label">Paste this into your AI</p>
             <pre class="code code-dark code-big"><code>{forAgents}</code></pre>
-            <p class="c-note">It gets a key, sets three variables and checks that data arrives. <a href="#setup" class="link-u mono">Other ways</a></p>
+            <p class="c-note">It gets a key, sets the variables and checks that data arrives. <a href={SKILL_URL} class="link-u mono" data-umami-event="hero-inspect-skill">Inspect skill.md →</a> <a href={SKILL_REPO} class="link-u mono">Source on GitHub</a> <a href="#setup" class="link-u mono">Other ways</a></p>
+            <p class="c-note"><button type="button" class="link-u mono btn-reset c-alt" data-goto-tab="t-hook" data-umami-event="hero-key-by-hand">No agent at hand? Get a key yourself →</button></p>
           </div>
 
           <div role="tabpanel" id="p-hook" aria-labelledby="t-hook" class="console-panel" hidden>
@@ -235,6 +240,8 @@ const timeline = [
               <div role="tabpanel" id={`sp-${t.id}`} aria-labelledby={`st-${t.id}`} hidden={i !== 0}>
                 <pre class="code"><code>{t.code}</code></pre>
                 <p class="note">{t.note}</p>
+                {t.extra && <p class="note setup-extra">{t.extra.label}</p>}
+                {t.extra && <pre class="code"><code>{t.extra.code}</code></pre>}
               </div>
             ))}
             <details class="more">
@@ -256,7 +263,7 @@ const timeline = [
             <p class="bands mono"><span class="band band-normal">70–100 normal</span><span class="band band-watch">40–69 watch</span><span class="band band-deviating">0–39 deviating</span></p>
           </div>
           <figure class="alert-card" aria-label="Sample alert">
-            <p class="mono a-head"><span class="dot" aria-hidden="true"></span>Kyde · support-agent <span class="mono a-tag">coming soon</span></p>
+            <p class="mono a-head"><span class="dot" aria-hidden="true"></span>Kyde · support-agent</p>
             <p class="a-title">support-agent stopped behaving like itself.</p>
             <dl class="a-facts">
               <div><dt class="mono">Score</dt><dd>35, from normal to deviating</dd></div>
@@ -264,12 +271,12 @@ const timeline = [
               <div><dt class="mono">Since</dt><dd>run 412, right after a model version change</dd></div>
             </dl>
             <details class="more">
-              <summary class="mono">As JSON on your webhook, live in every plan</summary>
+              <summary class="mono">The same as JSON on your webhook</summary>
               <pre class="code"><code>{webhookExample}</code></pre>
             </details>
           </figure>
         </div>
-        <p class="note foot">*Alerts by email, Slack and webhook are live on every plan. Free mails one instant alert a month, the rest come in the Monday review.</p>
+        <p class="note foot">Email, Slack or webhook. What each plan includes: <a href="/pricing/#plans" class="link-u mono" data-umami-event="alert-pricing">see pricing →</a></p>
         <ul class="triggers">
           {triggers.map((t) => (
             <li>
@@ -382,6 +389,11 @@ const timeline = [
           n.focus();
         });
       });
+    });
+
+    // "No agent at hand?": switch the hero console to the key form.
+    document.querySelectorAll("[data-goto-tab]").forEach((b) => {
+      b.addEventListener("click", () => document.getElementById(b.dataset.gotoTab || "")?.click());
     });
 
     // Copy icon on every code block.
