@@ -295,12 +295,13 @@ const timeline = [
       <div class="wrap sec sec-tight">
         <div class="kicker"><span class="num">04</span><span class="mono">Kyde Research</span></div>
         <h2 class="h1">Machines change. The logs rarely say so.</h2>
-        <ol class="rows">
+        <ol class="study-rows">
           {studies.filter((m) => !m.hidden && ["model-switch", "trace-blind-spot", "injections"].includes(m.id)).map((m) => (
-            <li class="row">
-              <span class="mono no">{m.name}</span>
-              <a href={`/research#${m.id}`} class="ftitle">{m.finding}</a>
-              <span class="mono date">{m.corpus.split(",")[0]}</span>
+            <li>
+              <a href={`/research#${m.id}`} class="study-link" data-umami-event="home-study">
+                <span class="study-title">{m.name} →</span>
+                <span class="study-meta">{m.finding} · {m.corpus.split(",")[0]}</span>
+              </a>
             </li>
           ))}
         </ol>
