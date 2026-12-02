@@ -154,7 +154,7 @@ const timeline = [
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
           <h1 id="q" class="hero-title">Know the second your AI goes off-script.</h1>
-          <p class="hero-line">Deterministic behavioral monitoring for recurring AI agents. Kyde reads your OpenTelemetry, learns how your agent normally works, and alerts, or pauses, on loops, drift, and signs of a hijack. No LLM. Flat pricing.</p>
+          <p class="hero-line">Kyde learns your agent's normal job and alerts, or pauses, when it loops, drifts or shows signs of a hijack.</p>
         </div>
 
         <div class="console" data-tabs>
@@ -166,8 +166,7 @@ const timeline = [
           <div role="tabpanel" id="p-agent" aria-labelledby="t-agent" class="console-panel">
             <p class="mono c-label">Paste this into your AI</p>
             <pre class="code code-dark code-big"><code>{forAgents}</code></pre>
-            <p class="c-note">It gets a key, sets the variables and checks that data arrives. <a href={SKILL_URL} class="link-u mono" data-umami-event="hero-inspect-skill">Inspect skill.md →</a> <a href={SKILL_REPO} class="link-u mono">Source on GitHub</a> <a href="#setup" class="link-u mono">Other ways</a></p>
-            <p class="c-note"><button type="button" class="link-u mono btn-reset c-alt" data-goto-tab="t-hook" data-umami-event="hero-key-by-hand">No agent at hand? Get a key yourself →</button></p>
+            <p class="c-note c-inspect"><a href={SKILL_URL} class="link-u mono" data-umami-event="hero-inspect-skill">Inspect skill.md →</a></p>
           </div>
 
           <div role="tabpanel" id="p-hook" aria-labelledby="t-hook" class="console-panel" hidden>
@@ -185,7 +184,7 @@ const timeline = [
             </div>
           </div>
 
-          <p class="console-foot mono">Free · No account · Metadata only · No LLM · Hosted in the EU</p>
+          <p class="console-foot mono">Free · No account · Metadata · No LLM · EU</p>
         </div>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
@@ -396,11 +395,6 @@ const timeline = [
           n.focus();
         });
       });
-    });
-
-    // "No agent at hand?": switch the hero console to the key form.
-    document.querySelectorAll("[data-goto-tab]").forEach((b) => {
-      b.addEventListener("click", () => document.getElementById(b.dataset.gotoTab || "")?.click());
     });
 
     // Copy icon on every code block.
