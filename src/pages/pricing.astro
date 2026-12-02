@@ -1,13 +1,13 @@
 ---
-// Pricing (D-071, Joerg 2026-11-21, KYDE-509): Free 0, Pro 29, Team 299,
-// Control from 990 a month. Included means live on score.kyde.com today
-// (checked against kydehq/score v0.11.23, llms.txt and /score/v0/limits);
-// everything else carries "coming". Holding a call (Claude Code hook,
-// declared contract, a human decides) is live from Pro, the gateway only in
-// Control. Task contract alarms are on every plan (D-070). No waitlist.
-// Nothing is billed until the GmbH and Stripe exist (KYDE-377), so Pro and
-// Team are a plan request, lead_source website_plan_<plan>.
-// Limits follow what score.kyde.com enforces.
+// Pricing: Joerg's copy of 02.12.2026 (04_marketing/website/2026-12-02-pricing-copy-joerg.md),
+// taken word for word. Deviations, each listed at the end of that file:
+// Friday review (KYDE-524), mail brake instead of "unlimited" (scoring._brake,
+// public-claims 15), no priority support, no claim about other tools.
+// Plans D-071; flat price per key, the same limits on every hosted plan
+// (limits.DAILY_RECORD_QUOTA, MAX_SERVICES_PER_KEY, public-claims 21).
+// Holding a call: Claude Code hook from Pro (public-claims 4, D-073).
+// Nothing is billed yet (KYDE-377): Pro and Team are a plan request,
+// lead_source website_plan_<plan>. No competitor names on this page.
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
@@ -16,92 +16,90 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
-type Item = string | { t: string; coming: true };
 const plans: {
-  id: string; tag: string; line1: string; price: string; per: string; from?: boolean;
-  sub: string; items: Item[]; cta: { label: string; plan?: string; href?: string; event: string };
+  id: string; tag: string; line1: string; price: string; from?: boolean;
+  sub: string; items: string[]; note?: string; cta: { label: string; plan?: string; href?: string; event: string };
 }[] = [
   {
-    id: "free", tag: "Free", line1: "Kyde tells you when your AI changes.",
-    price: "€0", per: "no time limit", sub: "No card, no account.",
+    id: "free", tag: "Free", line1: "Detect & alert when your AI changes.",
+    price: "€0", sub: "No card, no account.",
     items: [
-      "Loops, drift, new tools and model changes",
-      "Task contract: an alert when your AI leaves it",
-      "One instant alert a month, the rest in the Monday review",
-      "Webhook, Slack and dashboard, never held back",
+      "Up to 100,000 records/day · 200 agents per key",
+      "Loops, drift, new tools, and model changes",
+      "Task contract alerts",
+      "1 instant alert/month + weekly Friday review",
+      "Webhook, Slack, dashboard, API, and MCP",
       "90 days history",
     ],
     cta: { label: "Get a free key →", href: "/#setup", event: "pricing-free-key" },
   },
   {
-    id: "pro", tag: "Pro", line1: "Kyde holds the call until you decide.",
-    price: "€29", per: "a month", sub: "For one developer and their AI.",
+    id: "pro", tag: "Pro", line1: "Pause & ask before a risky call runs.",
+    price: "€29", sub: "For one developer and their AI.",
     items: [
       "Everything in Free",
-      "Every alert instantly",
-      "The hook holds a call outside the contract before it runs",
-      "You approve or deny with one click",
+      "Every alert instantly. Mail is capped per agent a day, the webhook never",
+      "Hold calls outside the contract (via Claude Code hook)",
+      "One-click approve, widen contract, or deny",
       "90 days history",
     ],
-    cta: { label: "Get Pro →", plan: "Pro", event: "plan-open-pro" },
+    cta: { label: "Request Pro access →", plan: "Pro", event: "plan-open-pro" },
   },
   {
-    id: "team", tag: "Team", line1: "Kyde reports to your customers.",
-    price: "€299", per: "a month", sub: "For a company that runs AI systems for others.",
+    id: "team", tag: "Team", line1: "Report agent behavior to your customers.",
+    price: "€299", sub: "For teams running AI systems for clients.",
     items: [
       "Everything in Pro",
-      "Behavior report to share with your customer",
-      { t: "Several users", coming: true },
-      { t: "PagerDuty", coming: true },
-      { t: "One year history and export as evidence", coming: true },
+      "Client-ready behavior reports",
     ],
-    cta: { label: "Get Team →", plan: "Team", event: "plan-open-team" },
+    note: "Included as they ship: multi-user access, PagerDuty, 1-year history, and EU AI Act Art. 12 evidence export",
+    cta: { label: "Request Team access →", plan: "Team", event: "plan-open-team" },
   },
   {
-    id: "control", tag: "Control", line1: "Kyde stops it in your network.",
-    price: "€990", per: "a month", from: true, sub: "For AI you need to stop, not just hold.",
+    id: "control", tag: "Control", line1: "Stop & quarantine inside your own network.",
+    price: "€990", from: true, sub: "For AI you must stop, not just hold.",
     items: [
-      "The Kyde Gateway, in your network",
-      "Stop and quarantine, a human releases",
-      "Signed, hash-chained record of every action",
+      "Self-hosted Kyde Gateway in your network",
+      "Hard stop & quarantine until a human releases",
+      "Signed, hash-chained audit record of every action",
+      "Unlimited fleet size & custom retention",
     ],
     cta: { label: "Contact sales →", event: "contact-open-control" },
   },
 ];
 
 type Cell = string | true | "";
-const C = "Coming";
 const cols = ["Free", "Pro", "Team", "Control"];
 const matrix: [string, Cell, Cell, Cell, Cell][] = [
+  ["Volume", "100k records/day", "100k records/day", "100k records/day", "Unlimited (self-hosted)"],
+  ["Agents", "200 per key", "200 per key", "200 per key", "Your fleet"],
   ["Loops, drift, new tools, model changes", true, true, true, true],
   ["Task contract alerts", true, true, true, true],
-  ["Instant alerts", "1 a month", "All", "All", "All"],
-  ["Webhook, Slack, dashboard, API and MCP", true, true, true, true],
-  ["Agents", "200 per key", "200 per key", "200 per key", "Your fleet"],
-  ["History", "90 days", "90 days", "90 days, 1 year coming", "Yours"],
-  ["Hold a call, a human decides", "", true, true, true],
-  ["Behavior report for your customer", "", "", true, true],
-  ["Several users", "", "", C, C],
-  ["PagerDuty", "", "", C, C],
-  ["Export as evidence (EU AI Act Art. 12)", "", "", C, C],
-  ["Gateway: stop and quarantine", "", "", "", true],
-  ["Runs", "Hosted, EU", "Hosted, EU", "Hosted, EU", "Your network"],
+  ["Instant alerts", "1 / month", "All, mail capped daily", "All, mail capped daily", "Unlimited"],
+  ["Webhook, Slack, dashboard, API & MCP", true, true, true, true],
+  ["History", "90 days", "90 days", "90 days (1 yr coming)", "Yours"],
+  ["Hold a call until a human decides", "", "Yes (Claude Code)", "Yes (Claude Code)", true],
+  ["Client-ready behavior reports", "", "", true, true],
+  ["Multi-user, PagerDuty, EU AI Act export", "", "", "Roadmap", "Roadmap"],
+  ["Gateway: hard stop & quarantine", "", "", "", true],
+  ["Deployment", "Hosted (EU)", "Hosted (EU)", "Hosted (EU)", "Your network"],
 ];
 
 const limits = [
-  { key: "daily-records", v: "100,000", what: "records a day per key", how: "Over quota, records are dropped and the score is marked degraded. Your AI never sees an error." },
-  { key: "ingest-rpm", v: "60", what: "ingest requests a minute", how: "Bursts get a retryable 429. OTLP exporters smooth that out on their own." },
-  { key: "max-body", v: "4 MB", what: "per request", how: "Batch below that and you will not notice it." },
-  { key: "delete", v: "1", what: "request to delete everything", how: "DELETE on your key, and every record under it is gone at once." },
+  { key: "daily-records", v: "100,000", what: "records / day per key (~3M / month)", how: "Over quota, extra records are dropped and the score is marked degraded. Your AI never sees an error." },
+  { key: "ingest-rpm", v: "60", what: "ingest requests / minute", how: "Bursts get a retryable 429. Standard OTLP exporters smooth that out automatically." },
+  { key: "max-body", v: "4 MB", what: "/ request", how: "Batch below that and you will not notice it." },
+  { key: "delete", v: "1", what: "request to delete everything", how: "Send a DELETE on your key and every record under it is wiped immediately." },
 ];
 
 const faq = [
-  { q: "What does hold mean?", a: "Your agent writes down its task contract and you confirm it. On Pro, the Kyde hook in Claude Code checks every call against that contract on your machine. A call outside it waits, and you get one email: approve once, approve and widen the contract, or deny. Free measures the same contract and alerts, it does not hold." },
-  { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own and Kyde scores it on its own baseline." },
-  { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and says so: the score is marked degraded. It never turns your export into an error." },
-  { q: "Why is nothing billed yet?", a: "We bill once our company is registered and payments are set up. Until then you can ask for Pro or Team and we switch your key. We tell you before we charge anything." },
-  { q: "How is Kyde Control priced?", a: "From €990 a month, depending on fleet size and where it runs. Tell us how many AI systems you run and what they touch, and you get a number in the first call." },
-  { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only. It drops everything else before storage. Kyde Control runs in your network, so nothing leaves it." },
+  { q: "Why flat pricing instead of per-trace?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
+  { q: "What does \"hold\" mean?", a: "Your agent writes down its task contract and you confirm it. On Pro, the Kyde hook in Claude Code checks every call against that contract on your machine. A call outside it pauses, and you get an alert to approve once, approve and widen the contract, or deny. Free detects and alerts on the same contract, but does not pause execution." },
+  { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
+  { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
+  { q: "Why is nothing billed yet?", a: "Kyde is currently in Early Access. You can request Pro or Team features today and we will unlock your key at no cost. We will give you advance notice before billing starts. No surprise charges." },
+  { q: "How is Kyde Control priced?", a: "From €990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
+  { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
 ];
 
 const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
@@ -109,18 +107,18 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 
 <Base
   title="Pricing: Kyde Score and Kyde Control"
-  description="Kyde Score is free. Pro holds a call outside the agent's contract until you decide, €29 a month. Team €299 a month. Kyde Control runs in your network, from €990 a month."
+  description="Flat pricing, no per-trace tax. Start free with up to 100,000 records a day. Pro €29 and Team €299 a month, Kyde Control from €990 a month."
 >
   <LabNav active="pricing" />
 
   <main class="kx">
-    <!-- ══════════ HERO + PLANS ══════════ -->
+    <!-- ══════════ HERO ══════════ -->
     <section class="surface-rose">
       <div class="wrap p-hero">
         <div class="brackets">
           <p class="mono label">(Pricing)</p>
-          <h1 class="p-title">Start free. Hold when you need to.</h1>
-          <p class="hero-line">Free measures every agent. Pro holds a call outside its contract until you decide. Kyde Control stops your AI in your network.</p>
+          <h1 class="p-title">Flat pricing. No per-trace tax.</h1>
+          <p class="hero-line">Start free with up to 100,000 records a day. Pay only when you want Kyde to pause, report, or block your agents.</p>
         </div>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
@@ -133,13 +131,12 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
           <article class:list={["plan", `plan-${p.id}`, p.id === "control" && "plan-dark"]}>
             <p class="mono plan-tag">{p.tag}</p>
             <p class="plan-line1">{p.line1}</p>
-            <p class="plan-price">{p.from && <span class="plan-from">from</span>}{p.price}<span class="plan-per">{p.per}</span></p>
+            <p class="plan-price">{p.from && <span class="plan-from">From</span>}{p.price}<span class="plan-per">/ month</span></p>
             <p class="plan-sub">{p.sub}</p>
             <ul class="plan-list">
-              {p.items.map((it) => typeof it === "string"
-                ? <li>{it}</li>
-                : <li class="planned">{it.t} <span class="mono tag-planned">coming</span></li>)}
+              {p.items.map((it) => <li>{it}</li>)}
             </ul>
+            {p.note && <p class="plan-note">{p.note}</p>}
             {p.cta.href
               ? <a href={p.cta.href} class="btn btn-ink plan-cta" data-umami-event={p.cta.event}>{p.cta.label}</a>
               : p.cta.plan
@@ -148,7 +145,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
           </article>
         ))}
       </div>
-      <div class="wrap"><p class="mono p-draft">Prices a month, excl. VAT. Nothing is billed today. Hold works through the Kyde hook in Claude Code.</p></div>
+      <div class="wrap"><p class="mono p-draft">All prices per month, excl. VAT. Hosted plans run in the EU. Nothing is billed during Early Access.</p></div>
     </section>
 
     <!-- ══════════ 01 PLANS IN DETAIL ══════════ -->
@@ -184,7 +181,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <div class="kicker"><span class="num">02</span><span class="mono">Limits on hosted plans</span></div>
         <div class="split p-split">
           <h2 class="h1">The limits the service enforces.</h2>
-          <p class="sub">Not a marketing table. Every limit degrades instead of breaking.</p>
+          <p class="sub">Not a marketing table. Every limit degrades gracefully instead of breaking your agent.</p>
         </div>
         <dl class="p-lims">
           {limits.map((l) => (
@@ -215,7 +212,10 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     <!-- ══════════ CLOSE ══════════ -->
     <section class="surface-rose">
       <div class="wrap sec p-close">
-        <h2 class="h1">Point your AI at Kyde.</h2>
+        <div>
+          <h2 class="h1">Point your AI at Kyde.</h2>
+          <p class="p-close-sub">No account. No credit card. Just OpenTelemetry in, score out.</p>
+        </div>
         <div class="p-close-cta">
           <a href="/#setup" class="btn btn-ink">Get a free key →</a>
           <button type="button" onclick="openModal()" class="btn p-ghost">Contact sales →</button>
@@ -254,7 +254,9 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .plan-dark .plan-list li { border-top-color: #3a3a3a; }
     .plan-dark .plan-list li::before { background: var(--color-neon); }
     .plan-cta { align-self: flex-start; font-size: 0.875rem; padding: 12px 16px; }
-    .plan-note { margin-top: 10px; font-size: 0.75rem; color: var(--color-ink-2); }
+    .plan-list:has(+ .plan-note) { flex: 0 0 auto; }
+    .plan-note { flex: 1; margin: -12px 0 28px; padding-top: 12px; border-top: 1px solid var(--color-line-0); font-size: 0.8125rem; font-style: italic; color: var(--color-ink-2); line-height: 1.4; }
+    .p-close-sub { margin: 12px 0 0; color: var(--color-ink-2); }
     .btn-neon { background: var(--color-neon); color: var(--color-ink); }
     .btn-neon:hover { background: #fff; }
     .p-ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
