@@ -54,7 +54,7 @@ const tools: Tool[] = [
     quote: { text: "Evaluate, improve, and trace your AI agents with offline experimentation and production observability in one platform.", src: 0 },
     reads: "Traces that “can also include input and output, latency, privacy issues, errors, and more”.",
     finds: "Automated evaluators and human review; the product page says this helps “catch drift earlier”.",
-    pause: "Not on the pages listed.",
+    pause: "LLM Observability itself: not on the pages listed. Datadog offers a separate product, AI Guard, which “evaluates the prompts, model responses, and tool calls in your AI applications and agents in real time, and blocks calls that carry an attack or expose sensitive data”.",
     otel: "Yes, OpenTelemetry traces with the GenAI semantic conventions 1.37 or later.",
     pricing: "Free tier with a span limit, then a monthly fee with included LLM spans and further spans billed by volume.",
     stronger: ["Agent traces correlated with Datadog APM, in the platform many teams already run.", "Judges the quality of answers with evaluators and experiments, which Kyde does not."],
@@ -64,6 +64,7 @@ const tools: Tool[] = [
       { label: "Docs: LLM Observability", url: "https://docs.datadoghq.com/llm_observability/" },
       { label: "Docs: OpenTelemetry instrumentation", url: "https://docs.datadoghq.com/llm_observability/instrumentation/otel_instrumentation/" },
       { label: "datadoghq.com/pricing (LLM Observability)", url: "https://www.datadoghq.com/pricing/?product=llm-observability" },
+      { label: "Docs: AI Guard", url: "https://docs.datadoghq.com/security/ai_guard/" },
     ],
   },
   {
@@ -71,9 +72,9 @@ const tools: Tool[] = [
     what: "A behavior score for each agent. Kyde learns what an agent normally does from its own runs and alerts when that changes: a loop, a new tool, a new recipient, a different flow.",
     reads: "Only OpenTelemetry metadata. No prompts, arguments or results; recipients only as a salted hash.",
     finds: "Statistics on each agent's own runs, no LLM. Loops from the first run; the first score after 30 runs over at least 3 days.",
-    pause: "Yes. The Claude Code hook holds a call outside the agent's confirmed task contract until a person decides. Kyde Control stops and quarantines in your own network.",
+    pause: "Yes. The Claude Code hook holds a call outside the agent's confirmed task contract until a person decides. Kyde Control stops and quarantines in your own network (on request).",
     otel: "Yes, OpenTelemetry in. Setup: tell your agent “Set up score.kyde.com/skill.md”.",
-    pricing: "Flat monthly price per key, no per-trace pricing.",
+    pricing: "Flat monthly price per key, within fixed limits per key. No per-trace pricing.",
     stronger: [],
     bestFor: "Teams that want an alert when an agent changes what it does, without sending prompts or outputs out.",
     sources: [
@@ -105,23 +106,24 @@ const tools: Tool[] = [
     quote: { text: "Know what your agents are really doing", src: 0 },
     reads: "Full traces with inputs and outputs.",
     finds: "Online LLM-as-judge and code evals, “Tool and agent trajectory monitoring”, Insights that cluster traces into failure modes, and threshold-based alerts on metrics such as run count, cost and feedback scores over 5 or 15 minutes.",
-    pause: "Not on the pages listed.",
+    pause: "LangSmith itself: not on the pages listed. In the agent code, LangGraph can pause a run for human approval: it “waits indefinitely until you resume execution”.",
     otel: "Yes, an OTLP endpoint at /otel.",
     pricing: "Per seat, plus traces beyond an included volume, pay as you go.",
-    stronger: ["Made by the team behind LangChain and LangGraph.", "Clusters failure modes from the content of traces, which Kyde does not read."],
+    stronger: ["Online LLM-as-judge and code evals on production traces.", "Clusters failure modes from the content of traces, which Kyde does not read."],
     bestFor: "Teams building with LangChain or LangGraph.",
     sources: [
       { label: "langchain.com/langsmith", url: "https://www.langchain.com/langsmith" },
       { label: "Docs: alerts", url: "https://docs.langchain.com/langsmith/alerts" },
       { label: "Docs: trace with OpenTelemetry", url: "https://docs.langchain.com/langsmith/trace-with-opentelemetry" },
       { label: "langchain.com/pricing", url: "https://www.langchain.com/pricing" },
+      { label: "LangGraph docs: interrupts", url: "https://docs.langchain.com/oss/python/langgraph/interrupts" },
     ],
   },
   {
     id: "raindrop", name: "Raindrop",
     what: "Monitoring for agents in production that reads conversations and traces, groups failures into issues and tests changes before release.",
     quote: { text: "catches the silent failures that never throw an error (wrong answers, forgotten context, tool loops, frustrated users)", src: 0 },
-    reads: "Conversations and traces (“Raindrop reads the conversations and traces to find those”), with PII redaction at ingestion.",
+    reads: "Conversations and traces (“Raindrop reads the conversations and traces to find those”), with PII redaction at ingestion (PII Guard, a paid add-on).",
     finds: "Forecasts per metric (“When live traffic pulls away from its forecast, it starts an investigation”), and Signals: a classifier drafted from a behavior you describe.",
     pause: "No. “Your model calls still go straight to your model provider; Raindrop records them, it does not proxy them.”",
     otel: "Yes, OTLP over HTTP, plus SDKs.",
@@ -142,7 +144,7 @@ const faq = [
   { q: "Which tools find wrong answers?", a: "Tools that read prompts and outputs: Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop, mostly with evals, LLM-as-judge or classifiers. Kyde does not read content and does not see a wrong answer inside the same flow." },
   { q: "Can I use Kyde together with one of the others?", a: "Yes. They all take OpenTelemetry, so one OpenTelemetry Collector can send the same traces to both. Kyde only uses the metadata." },
   { q: "Does Kyde read my prompts?", a: "No. Kyde reads only OpenTelemetry metadata: no prompts, arguments or results. Recipients arrive only as a salted hash." },
-  { q: "How do the pricing models differ?", a: "Most tools here bill by volume beyond an included amount: events, traces, spans, units or processed data, and LangSmith also per seat. Kyde charges a flat monthly price per key. Amounts change, so see each vendor's pricing page." },
+  { q: "How do the pricing models differ?", a: "Most tools here bill by volume beyond an included amount: events, traces, spans, units or processed data, and LangSmith also per seat. Kyde charges a flat monthly price per key, within fixed limits per key. Amounts change, so see each vendor's pricing page." },
 ];
 
 const breadcrumb = {
@@ -282,7 +284,7 @@ service:
         <div class="sf-faq">
           {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
         </div>
-        <p class="note sf-fix">Found something outdated or wrong about a tool? Write to <a href="mailto:hello@kyde.com">hello@kyde.com</a> and we correct it within a week. We re-check every source at least every three months.</p>
+        <p class="note sf-fix">Found something outdated or wrong about a tool? Write to <a href="mailto:hello@kyde.com">hello@kyde.com</a> and we correct it promptly. We re-check every source at least every three months.</p>
       </div>
     </section>
 
