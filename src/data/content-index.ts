@@ -415,6 +415,12 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Platform",
+    title: "Integrations",
+    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, Codex, OpenCode, LangChain, Grok CLI and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
+    href: "/integrations/",
+  },
+  {
+    category: "Platform",
     title: "Tools to detect silent failures in AI agents",
     summary: "Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked December 2026: what each reads, whether it can pause, pricing model and best for. Content tools judge answers; Kyde alerts on behavior change.",
     href: "/silent-failure-detection-tools/",

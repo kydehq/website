@@ -16,6 +16,7 @@ export const labFooterLinks = {
   ],
   Developers: [
     { label: "Docs", href: "/docs/" },
+    { label: "Integrations", href: "/integrations/" },
     { label: "Agent skill", href: SKILL_URL },
     { label: "Claude Code plugin", href: SKILL_REPO },
     { label: "Open-source detectors", href: GITHUB },

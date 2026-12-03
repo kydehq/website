@@ -1,0 +1,117 @@
+---
+// /integrations/: three honest levels (Joerg 2026-12-03, research B5).
+// Tested: public-claims 14 (Claude Code, Cowork plugin). Works via
+// OpenTelemetry: setups documented in /docs/score/ but without a dated test
+// of ours, plus agentgateway from its own attribute reference (checked
+// 2026-12-03, evidence in 01-kyde-company/02_market/competition/evidence/).
+// Not supported: Claude chat (claim 14), voice platform webhooks (claim 23).
+// No sub-pages until an entry is Tested (no scaled template pages). Moving an
+// entry up needs a proof and a public-claims entry.
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import { labFooterLinks } from "../data/lab-footer";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/lab.css";
+
+const CHECKED = "3 December 2026";
+const QS = "/docs/score/quickstart/";
+
+type Entry = { name: string; what: string; how: string; link?: { label: string; href: string } };
+
+const tested: Entry[] = [
+  { name: "Claude Code", what: "Terminal, IDE and the code tab of the desktop app. Kyde scores each agent by its service name, and the hook can hold a call outside the agent's confirmed task contract until a person decides.", how: "Tell Claude Code “Set up score.kyde.com/skill.md”, or set the variables yourself.", link: { label: "Quickstart, Claude Code tab", href: QS } },
+  { name: "Cowork", what: "Claude's Cowork mode in the desktop app, through the Kyde plugin: hook, setup skill and MCP server in one.", how: "Install the plugin kyde-score-cowork, then store your key in its kyde_key setting.", link: { label: "Setup skill", href: "https://score.kyde.com/skill.md" } },
+];
+
+const otel: Entry[] = [
+  { name: "Any OpenTelemetry SDK", what: "Your own agent code. Kyde reads OTLP over HTTP, protobuf or JSON.", how: "Four environment variables: endpoint, protocol, key header, service name.", link: { label: "Quickstart, Any OTel SDK", href: QS } },
+  { name: "OpenTelemetry Collector", what: "When telemetry has to be filtered before it leaves your network. You can drop or hash attributes first; Kyde still scores.", how: "One more exporter in the Collector.", link: { label: "Quickstart, OTel Collector", href: QS } },
+  { name: "Codex", what: "OpenAI's coding agent.", how: "The four variables.", link: { label: "Quickstart", href: QS } },
+  { name: "OpenCode", what: "The open source coding agent.", how: "The four variables.", link: { label: "Quickstart", href: QS } },
+  { name: "LangChain and other frameworks", what: "Works when a GenAI instrumentation emits gen_ai tool spans. Other spans are ignored.", how: "The four variables plus the framework's OpenTelemetry instrumentation.", link: { label: "Quickstart", href: QS } },
+  { name: "Grok CLI", what: "Needs its own opt-in. It always reports the service name grok-cli, so all Grok CLI agents under one key score as one agent.", how: "Its opt-in variable plus the exporter variables.", link: { label: "Quickstart, Grok CLI tab", href: QS } },
+  { name: "agentgateway", what: "The open source gateway for LLM and MCP traffic. Its trace export carries the tool name (gen_ai.tool.name) and the MCP session (mcp.session.id), the fields Kyde scores on. We have not run it against Kyde ourselves.", how: "Its OTLP trace export, pointed at Kyde with the key header.", link: { label: `agentgateway: trace attributes (as of ${CHECKED})`, href: "https://agentgateway.dev/docs/standalone/latest/documentation/observability/traces/attribute-reference/" } },
+];
+
+const unsupported: Entry[] = [
+  { name: "The normal Claude chat", what: "Conversations in the Claude chat send no telemetry Kyde can read, so they cannot be scored. Only Claude Code and Cowork are visible.", how: "" },
+  { name: "ElevenLabs, Vapi, Retell", what: "Kyde does not read the webhooks of voice agent platforms. A voice agent is visible only if its own code sends OpenTelemetry tool spans.", how: "" },
+];
+
+const levels = [
+  { id: "tested", title: "Tested", note: "We have seen real runs, and the setup is in our docs and the setup skill.", items: tested },
+  { id: "otel", title: "Works via OpenTelemetry", note: "Documented, sends OpenTelemetry Kyde can read, but without a dated test of ours. Tell us if something breaks.", items: otel },
+  { id: "unsupported", title: "Not supported", note: "Said plainly, so you do not have to find out.", items: unsupported },
+];
+---
+
+<Base
+  title="Integrations: where Kyde works, and where it doesn't | Kyde"
+  description="Kyde reads OpenTelemetry. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, Codex, OpenCode, LangChain, agentgateway. Not supported: voice webhooks."
+>
+  <LabNav />
+
+  <main class="kx ig">
+    <section class="surface-rose">
+      <div class="wrap ig-hero">
+        <p class="mono label">(Integrations) Checked {CHECKED}</p>
+        <h1 class="ig-title">Where Kyde works, and where it doesn't.</h1>
+        <p class="ig-lead">Kyde reads OpenTelemetry, so anything that sends OpenTelemetry tool spans can be scored. Every entry below carries one of three labels: tested, works via OpenTelemetry, or not supported.</p>
+      </div>
+      <div class="dots-band" aria-hidden="true"></div>
+    </section>
+
+    {levels.map((l, i) => (
+      <section class="surface-paper" id={l.id}>
+        <div class="wrap sec sec-tight">
+          <div class="kicker"><span class="num">{String(i + 1).padStart(2, "0")}</span><span class="mono">{l.title}</span></div>
+          <p class="ig-note">{l.note}</p>
+          <ul class="ig-list">
+            {l.items.map((e) => (
+              <li>
+                <h2 class="ig-name">{e.name} <span class:list={["mono", "ig-tag", `ig-tag-${l.id}`]}>{l.title}</span></h2>
+                <p>{e.what}</p>
+                {e.how && <p class="ig-how"><span class="mono">Connect:</span> {e.how}</p>}
+                {e.link && <p class="mono ig-link"><a href={e.link.href}>{e.link.label} →</a></p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+
+    <section class="surface-rose">
+      <div class="wrap sec ig-close">
+        <h2 class="h1">Missing yours?</h2>
+        <p class="ig-lead">Write to <a href="mailto:hello@kyde.com">hello@kyde.com</a> with the framework and how it sends telemetry. We move an entry to Tested only after we have seen real runs.</p>
+        <p class="ctas">
+          <a href="/#q" class="btn btn-ink" data-umami-event="integrations-start-free">Start free →</a>
+          <a href={QS} class="link-u mono">Quickstart</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer links={labFooterLinks} />
+</Base>
+
+<style>
+  .ig-hero { padding-block: clamp(56px, 8vw, 112px) clamp(40px, 6vw, 80px); }
+  .ig-title { font-size: clamp(2.4rem, 5.4vw, 4.6rem); font-weight: 400; line-height: 1; letter-spacing: -0.045em; margin: 0; max-width: 16ch; text-wrap: balance; }
+  .ig-lead { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; margin: 1.4rem 0 0; max-width: 60ch; }
+  .ig-lead a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .ig-note { color: var(--color-ink-2); font-size: 1.02rem; line-height: 1.5; margin: 0 0 1.4rem; max-width: 60ch; }
+  .ig-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 32px; }
+  .ig-list li { border-top: 1px solid var(--color-ink); padding: 20px 0 28px; }
+  .ig-name { font-size: 1.35rem; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+  .ig-tag { display: inline-block; vertical-align: middle; margin-left: 6px; font-size: 0.68rem; letter-spacing: 0; border: 1px solid currentColor; padding: 0 5px; }
+  .ig-tag-tested { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
+  .ig-tag-unsupported { color: var(--color-ink-2); }
+  .ig-list p { margin: 0 0 0.5rem; line-height: 1.5; font-size: 0.98rem; }
+  .ig-how { color: var(--color-ink-2); }
+  .ig-how .mono, .ig-link { font-size: 0.8rem; }
+  .ig-link a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .ig-close .ctas { margin-top: 1.4rem; }
+</style>
