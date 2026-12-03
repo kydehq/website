@@ -72,7 +72,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "ai-agent-governance",
     de: "de/wissen/ki-agenten-governance",
-    sourceHash: "97b772304684f5bd",
+    sourceHash: "d8a7c995b4a42316",
     note: "Gekürzte Übertragung als Fließtext. Leitfaden zu AI Act, DORA, DRCF und NIST, für deutsche Banken, Versicherer und KRITIS-Betreiber geschrieben.",
   },
   {

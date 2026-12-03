@@ -70,8 +70,10 @@ export default defineConfig({
     sitemap({
       // Ad-test landing pages (noindex), the /sandbox redirect stub, and
       // password-gated investor decks (noindex) stay out, and so do the
-      // lab-draft pages (noindex) until they replace the live ones
-      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts') && !page.includes('/lab-draft'),
+      // lab-draft pages (noindex) until they replace the live ones, and the
+      // nine old /compare/ pages (noindex since 2026-12-03, Joerg: claims not in
+      // public-claims, competitor facts unchecked since July; 301 to the list page later)
+      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts') && !page.includes('/lab-draft') && !page.includes('/compare/'),
     }),
   ],
   vite: {
