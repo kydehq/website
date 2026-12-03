@@ -15,6 +15,17 @@ export default defineConfig({
   redirects: {
     '/products': '/control/',
     '/platform': '/control/',
+    // The nine July 2026 comparisons (claims not in public-claims, competitor
+    // facts unchecked since July) point to the honest category list (Joerg 2026-12-03).
+    '/compare/kyde-vs-alinia': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-geordie': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-kyvvu': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-lakera': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-microsoft-agent-365': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-noma-security': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-vanta': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-witnessai': '/silent-failure-detection-tools/',
+    '/compare/kyde-vs-zenity': '/silent-failure-detection-tools/',
   },
   integrations: [
     starlight({
@@ -70,10 +81,8 @@ export default defineConfig({
     sitemap({
       // Ad-test landing pages (noindex), the /sandbox redirect stub, and
       // password-gated investor decks (noindex) stay out, and so do the
-      // lab-draft pages (noindex) until they replace the live ones, and the
-      // nine old /compare/ pages (noindex since 2026-12-03, Joerg: claims not in
-      // public-claims, competitor facts unchecked since July; 301 to the list page later)
-      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts') && !page.includes('/lab-draft') && !page.includes('/compare/'),
+      // lab-draft pages (noindex) until they replace the live ones
+      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts') && !page.includes('/lab-draft'),
     }),
   ],
   vite: {

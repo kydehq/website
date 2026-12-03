@@ -1,0 +1,343 @@
+---
+// Category list (Joerg 2026-12-03): one honest list instead of "Kyde vs X"
+// pages, because LLMs cite lists far more often than comparisons
+// (02_market/competition/2026-12-03-compare-pages-research.md, B2).
+// Rules (research B3, UWG §6): same purpose only (finding failures in running
+// agents); every statement about another tool links that tool's own page and
+// carries the check date; pricing as a model, no amounts; no logos, no
+// ranking, alphabetical; where the other tool is stronger, say it. Kyde
+// statements only from public-claims (1, 3, 4, 5, 9, 11, 21, 24, 25).
+// Source snapshots: 01-kyde-company/02_market/competition/evidence/2026-12-03/.
+// Change CHECKED only after a real re-check of every source.
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import { labFooterLinks } from "../data/lab-footer";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/lab.css";
+
+const CHECKED = "3 December 2026";
+const CHECKED_ISO = "2026-12-03";
+const PATH = "/silent-failure-detection-tools/";
+
+type Src = { label: string; url: string };
+type Tool = {
+  id: string; name: string; maker?: string; ours?: boolean;
+  what: string; quote?: { text: string; src: number };
+  reads: string; finds: string; pause: string; otel: string; pricing: string;
+  stronger: string[]; bestFor: string; sources: Src[];
+};
+
+// Alphabetical. Kyde is ours and says so.
+const tools: Tool[] = [
+  {
+    id: "braintrust", name: "Braintrust",
+    what: "Evals and observability for AI products: traces of prompts, responses and tool calls, and outputs scored with LLMs, code or people.",
+    quote: { text: "Score outputs with LLMs, code, or humans", src: 0 },
+    reads: "Prompts, responses and tool calls (“Inspect prompts, responses, and tool calls in real time”).",
+    finds: "Scores on outputs, written by you or by an LLM. “AI drifts and regresses” is the problem it names.",
+    pause: "Before a release: “Block bad releases before they hit production”. Holding an action at runtime: not on the pages listed.",
+    otel: "Yes, OpenTelemetry traces and logs.",
+    pricing: "Free tier, then a monthly fee plus processed data and scores billed by volume.",
+    stronger: ["Evals before a release, so a bad change can be stopped before it ships.", "Judges the quality of an answer, which Kyde does not."],
+    bestFor: "Teams that test every agent change against evals before it ships.",
+    sources: [
+      { label: "braintrust.dev (home page)", url: "https://www.braintrust.dev/" },
+      { label: "braintrust.dev/pricing", url: "https://www.braintrust.dev/pricing" },
+      { label: "Docs: send OpenTelemetry traces", url: "https://www.braintrust.dev/docs/integrations/sdk-integrations/opentelemetry" },
+    ],
+  },
+  {
+    id: "datadog", name: "Datadog LLM Observability", maker: "Datadog, now also called Agent Observability",
+    what: "Agent and LLM traces inside the Datadog platform, with evaluations, experiments and a link to APM.",
+    quote: { text: "Evaluate, improve, and trace your AI agents with offline experimentation and production observability in one platform.", src: 0 },
+    reads: "Traces that “can also include input and output, latency, privacy issues, errors, and more”.",
+    finds: "Automated evaluators and human review; the product page says this helps “catch drift earlier”.",
+    pause: "Not on the pages listed.",
+    otel: "Yes, OpenTelemetry traces with the GenAI semantic conventions 1.37 or later.",
+    pricing: "Free tier with a span limit, then a monthly fee with included LLM spans and further spans billed by volume.",
+    stronger: ["Agent traces correlated with Datadog APM, in the platform many teams already run.", "Judges the quality of answers with evaluators and experiments, which Kyde does not."],
+    bestFor: "Teams that already run on Datadog.",
+    sources: [
+      { label: "datadoghq.com/product/llm-observability", url: "https://www.datadoghq.com/product/llm-observability/" },
+      { label: "Docs: LLM Observability", url: "https://docs.datadoghq.com/llm_observability/" },
+      { label: "Docs: OpenTelemetry instrumentation", url: "https://docs.datadoghq.com/llm_observability/instrumentation/otel_instrumentation/" },
+      { label: "datadoghq.com/pricing (LLM Observability)", url: "https://www.datadoghq.com/pricing/?product=llm-observability" },
+    ],
+  },
+  {
+    id: "kyde", name: "Kyde", maker: "Our product", ours: true,
+    what: "A behavior score for each agent. Kyde learns what an agent normally does from its own runs and alerts when that changes: a loop, a new tool, a new recipient, a different flow.",
+    reads: "Only OpenTelemetry metadata. No prompts, arguments or results; recipients only as a salted hash.",
+    finds: "Statistics on each agent's own runs, no LLM. Loops from the first run; the first score after 30 runs over at least 3 days.",
+    pause: "Yes. The Claude Code hook holds a call outside the agent's confirmed task contract until a person decides. Kyde Control stops and quarantines in your own network.",
+    otel: "Yes, OpenTelemetry in. Setup: tell your agent “Set up score.kyde.com/skill.md”.",
+    pricing: "Flat monthly price per key, no per-trace pricing.",
+    stronger: [],
+    bestFor: "Teams that want an alert when an agent changes what it does, without sending prompts or outputs out.",
+    sources: [
+      { label: "Pricing", url: "/pricing/" },
+      { label: "Docs: quickstart", url: "/docs/score/quickstart/" },
+      { label: "How the score works", url: "/agent-drift-detection/" },
+    ],
+  },
+  {
+    id: "langfuse", name: "Langfuse",
+    what: "Open source tracing, evals and prompt management for LLM applications and agents, in the cloud or self-hosted.",
+    quote: { text: "Langfuse is one open platform for every AI call your company makes and every agent your teams build.", src: 0 },
+    reads: "Every LLM call, tool invocation and retrieval step, with inputs and outputs.",
+    finds: "Evals by “LLM-as-a-judge, heuristic functions, or human review”, plus dashboards and alerts.",
+    pause: "Through its AI Gateway (beta): “Block, redact, or log PII, secrets, prompt injection, and custom patterns on requests and responses”.",
+    otel: "Yes, SDKs or OpenTelemetry.",
+    pricing: "Free tier with included units, paid plans with a monthly fee, included units and further units billed by volume; self-hosting available.",
+    stronger: ["Open source under the MIT license, self-hosted with Docker Compose or Kubernetes.", "Prompt management, datasets and evals in one tool."],
+    bestFor: "Teams that want open source and self-hosting, and to read, evaluate and version prompts.",
+    sources: [
+      { label: "langfuse.com (home page)", url: "https://langfuse.com/" },
+      { label: "langfuse.com/pricing", url: "https://langfuse.com/pricing" },
+      { label: "Docs: AI Gateway", url: "https://langfuse.com/docs/gateway" },
+    ],
+  },
+  {
+    id: "langsmith", name: "LangSmith", maker: "LangChain",
+    what: "Tracing, online evals and insights for agents, from the makers of LangChain and LangGraph.",
+    quote: { text: "Know what your agents are really doing", src: 0 },
+    reads: "Full traces with inputs and outputs.",
+    finds: "Online LLM-as-judge and code evals, “Tool and agent trajectory monitoring”, Insights that cluster traces into failure modes, and threshold-based alerts on metrics such as run count, cost and feedback scores over 5 or 15 minutes.",
+    pause: "Not on the pages listed.",
+    otel: "Yes, an OTLP endpoint at /otel.",
+    pricing: "Per seat, plus traces beyond an included volume, pay as you go.",
+    stronger: ["Made by the team behind LangChain and LangGraph.", "Clusters failure modes from the content of traces, which Kyde does not read."],
+    bestFor: "Teams building with LangChain or LangGraph.",
+    sources: [
+      { label: "langchain.com/langsmith", url: "https://www.langchain.com/langsmith" },
+      { label: "Docs: alerts", url: "https://docs.langchain.com/langsmith/alerts" },
+      { label: "Docs: trace with OpenTelemetry", url: "https://docs.langchain.com/langsmith/trace-with-opentelemetry" },
+      { label: "langchain.com/pricing", url: "https://www.langchain.com/pricing" },
+    ],
+  },
+  {
+    id: "raindrop", name: "Raindrop",
+    what: "Monitoring for agents in production that reads conversations and traces, groups failures into issues and tests changes before release.",
+    quote: { text: "catches the silent failures that never throw an error (wrong answers, forgotten context, tool loops, frustrated users)", src: 0 },
+    reads: "Conversations and traces (“Raindrop reads the conversations and traces to find those”), with PII redaction at ingestion.",
+    finds: "Forecasts per metric (“When live traffic pulls away from its forecast, it starts an investigation”), and Signals: a classifier drafted from a behavior you describe.",
+    pause: "No. “Your model calls still go straight to your model provider; Raindrop records them, it does not proxy them.”",
+    otel: "Yes, OTLP over HTTP, plus SDKs.",
+    pricing: "Free tier with an event limit, then a monthly fee plus metered events.",
+    stronger: ["Finds wrong answers, forgotten context and frustrated users, which Kyde cannot see.", "Simulates changes in CI before release."],
+    bestFor: "Teams whose biggest risk is a wrong or unhelpful answer to a user.",
+    sources: [
+      { label: "raindrop.ai/llms.txt", url: "https://raindrop.ai/llms.txt" },
+      { label: "raindrop.ai (home page)", url: "https://www.raindrop.ai/" },
+      { label: "raindrop.ai/issue-detection", url: "https://www.raindrop.ai/issue-detection/" },
+      { label: "Docs: plans and limits", url: "https://www.raindrop.ai/docs/platform/plans/" },
+    ],
+  },
+];
+
+const faq = [
+  { q: "What is a silent failure in an AI agent?", a: "A run that throws no error but goes wrong. Either the content is wrong (a wrong answer, forgotten context) while the run looks normal, or the behavior changes (a loop, a new tool, a new recipient, a different flow). Error trackers see neither, because nothing crashes." },
+  { q: "Which tools find wrong answers?", a: "Tools that read prompts and outputs: Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop, mostly with evals, LLM-as-judge or classifiers. Kyde does not read content and does not see a wrong answer inside the same flow." },
+  { q: "Can I use Kyde together with one of the others?", a: "Yes. They all take OpenTelemetry, so one OpenTelemetry Collector can send the same traces to both. Kyde only uses the metadata." },
+  { q: "Does Kyde read my prompts?", a: "No. Kyde reads only OpenTelemetry metadata: no prompts, arguments or results. Recipients arrive only as a salted hash." },
+  { q: "How do the pricing models differ?", a: "Most tools here bill by volume beyond an included amount: events, traces, spans, units or processed data, and LangSmith also per seat. Kyde charges a flat monthly price per key. Amounts change, so see each vendor's pricing page." },
+];
+
+const breadcrumb = {
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Kyde", item: "https://kyde.com/" },
+    { "@type": "ListItem", position: 2, name: "Tools to detect silent failures in AI agents", item: `https://kyde.com${PATH}` },
+  ],
+};
+const webPage = {
+  "@context": "https://schema.org", "@type": "WebPage",
+  name: "Tools to detect silent failures in AI agents",
+  url: `https://kyde.com${PATH}`, dateModified: CHECKED_ISO,
+  about: tools.map((t) => ({ "@type": "SoftwareApplication", name: t.name })),
+};
+const faqSchema = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+
+const collector = `exporters:
+  otlphttp/kyde:
+    endpoint: https://score.kyde.com
+    encoding: json
+    headers:
+      x-kyde-key: <KEY>
+  otlphttp/other:
+    endpoint: <your other tool's OTLP endpoint>
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [otlphttp/kyde, otlphttp/other]`;
+---
+
+<Base
+  title="Tools to detect silent failures in AI agents (2026) | Kyde"
+  description="Six tools that find silent failures in AI agents, checked December 2026: what each reads, how it decides, whether it can pause, pricing model, and best for."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+    <script type="application/ld+json" set:html={JSON.stringify(webPage)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <LabNav />
+
+  <main class="kx sf">
+    <!-- ══════════ HEAD + SHORT ANSWER ══════════ -->
+    <section class="surface-rose">
+      <div class="wrap sf-hero">
+        <p class="mono label">(List) Checked {CHECKED}</p>
+        <h1 class="sf-title">Tools to detect silent failures in AI agents</h1>
+        <p class="sf-answer">
+          A silent failure is an agent run that throws no error but goes wrong. There are two kinds: wrong content in a run that looks normal, such as a wrong answer or forgotten context, and changed behavior, such as a loop, a new tool, a new recipient or a different flow. Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop read prompts and outputs and judge content, mostly with evals, LLM-as-judge or classifiers. Kyde reads only OpenTelemetry metadata, learns each agent's normal behavior and alerts when it changes. Kyde does not see a wrong answer inside the same flow. All six take OpenTelemetry, so many teams run a content tool and a behavior tool on the same traces.
+        </p>
+        <p class="mono sf-disclose">We make Kyde. The list is alphabetical. Every statement about another tool links to that tool's own page, as of {CHECKED}. Prices are given as a model only; amounts are on each vendor's pricing page.</p>
+      </div>
+      <div class="dots-band" aria-hidden="true"></div>
+    </section>
+
+    <!-- ══════════ AT A GLANCE ══════════ -->
+    <section class="surface-paper" id="glance">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">01</span><span class="mono">At a glance</span></div>
+        <section class="sf-scroll" aria-label="Comparison table" tabindex="-1">
+          <table class="sf-table">
+            <thead>
+              <tr><th scope="col">Tool</th><th scope="col">What it reads</th><th scope="col">Can it pause an action?</th><th scope="col">Pricing model</th><th scope="col">Best for</th></tr>
+            </thead>
+            <tbody>
+              {tools.map((t) => (
+                <tr class:list={[t.ours && "sf-ours"]}>
+                  <th scope="row"><a href={`#${t.id}`}>{t.name}</a>{t.ours && <span class="mono sf-tag">ours</span>}</th>
+                  <td>{t.reads}</td><td>{t.pause}</td><td>{t.pricing}</td><td>{t.bestFor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <p class="note sf-dated">Facts about other tools as of {CHECKED}, sources in each entry below. "Not on the pages listed" means we did not find it there, not that it does not exist.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ ENTRIES ══════════ -->
+    <section class="surface-paper" id="tools">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">02</span><span class="mono">The tools</span></div>
+        {tools.map((t) => (
+          <article class:list={["sf-tool", t.ours && "sf-tool-ours"]} id={t.id}>
+            <header>
+              <h2 class="sf-name">{t.name}</h2>
+              {t.maker && <p class="mono sf-maker">{t.maker}</p>}
+            </header>
+            <p class="sf-what">{t.what}</p>
+            {t.quote && <blockquote class="sf-quote"><p>{"“"}{t.quote.text}{"”"}</p><cite class="mono"><a href={t.sources[t.quote.src].url} rel="noopener">{t.sources[t.quote.src].label}</a></cite></blockquote>}
+            <dl class="sf-facts">
+              <div><dt class="mono">Reads</dt><dd>{t.reads}</dd></div>
+              <div><dt class="mono">How it finds failures</dt><dd>{t.finds}</dd></div>
+              <div><dt class="mono">Pause an action</dt><dd>{t.pause}</dd></div>
+              <div><dt class="mono">OpenTelemetry</dt><dd>{t.otel}</dd></div>
+              <div><dt class="mono">Pricing model</dt><dd>{t.pricing}</dd></div>
+              {t.stronger.length > 0 && <div><dt class="mono">Stronger than Kyde at</dt><dd><ul>{t.stronger.map((s) => <li>{s}</li>)}</ul></dd></div>}
+              {t.ours && <div><dt class="mono">What Kyde does not do</dt><dd><ul><li>It does not see a wrong answer inside the same flow. It catches a silent failure only when the behavior changes.</li><li>It sees a prompt injection only by its effect, such as a new tool or a new recipient.</li><li>Changes other than loops show after a learning phase of 30 runs over at least 3 days.</li></ul></dd></div>}
+              <div><dt class="mono">Best for</dt><dd>{t.bestFor}</dd></div>
+            </dl>
+            <p class="mono sf-src">{t.ours ? "More:" : `Sources, as of ${CHECKED}:`} {t.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} rel={t.ours ? undefined : "noopener"}>{s.label}</a></>)}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ══════════ HOW TO CHOOSE ══════════ -->
+    <section class="surface-paper" id="choose">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">03</span><span class="mono">How to choose</span></div>
+        <div class="split">
+          <div>
+            <h2 class="h1">Content, behavior, or both.</h2>
+            <p class="sub">Ask which failure would hurt you most.</p>
+          </div>
+          <div class="sf-choose">
+            <p><strong>A wrong or unhelpful answer to a user.</strong> You need a tool that reads the content: Raindrop, LangSmith, Langfuse, Braintrust or Datadog, depending on where you build and what you already run.</p>
+            <p><strong>An agent that suddenly does something else.</strong> It loops, calls a tool it never used, pays or writes to a new recipient, or takes a different path. Kyde alerts on that without reading content, and can hold the call.</p>
+            <p><strong>Both.</strong> Send the same OpenTelemetry traces to two tools. One OpenTelemetry Collector with two exporters is enough:</p>
+            <pre class="code"><code>{collector}</code></pre>
+            <p class="note">Kyde's exporter as in the <a href="/docs/score/quickstart/">quickstart</a>. You can drop or hash attributes in the Collector first; Kyde still scores.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ FAQ ══════════ -->
+    <section class="surface-paper" id="questions">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">04</span><span class="mono">Questions</span></div>
+        <div class="sf-faq">
+          {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+        </div>
+        <p class="note sf-fix">Found something outdated or wrong about a tool? Write to <a href="mailto:hello@kyde.com">hello@kyde.com</a> and we correct it within a week. We re-check every source at least every three months.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ CLOSE ══════════ -->
+    <section class="surface-rose">
+      <div class="wrap sec sf-close">
+        <h2 class="h1">Try Kyde on your own agent.</h2>
+        <p class="ctas">
+          <a href="/#q" class="btn btn-ink" data-umami-event="list-start-free">Start free →</a>
+          <a href="/pricing/" class="link-u mono">See pricing</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer links={labFooterLinks} />
+</Base>
+
+<style>
+  .sf-hero { padding-block: clamp(56px, 8vw, 112px) clamp(40px, 6vw, 80px); }
+  .sf-title { font-size: clamp(2.4rem, 5.4vw, 4.6rem); font-weight: 400; line-height: 1; letter-spacing: -0.045em; margin: 0; max-width: 18ch; text-wrap: balance; }
+  .sf-answer { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; margin: 1.6rem 0 0; max-width: 62ch; }
+  .sf-disclose { font-size: 0.8rem; line-height: 1.55; color: var(--color-ink-2); margin: 1.4rem 0 0; max-width: 80ch; }
+  .sf-scroll { overflow-x: auto; }
+  .sf-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 0.9rem; line-height: 1.45; }
+  .sf-table th, .sf-table td { text-align: left; vertical-align: top; padding: 14px 14px 14px 0; border-bottom: 1px solid var(--color-line-0, rgba(0,0,0,.12)); }
+  .sf-table thead th { font: 500 0.78rem/1.3 var(--font-mono); color: var(--color-ink-2); border-bottom-color: var(--color-ink); }
+  .sf-table tbody th { font-weight: 500; white-space: nowrap; }
+  .sf-table tbody th a { color: inherit; }
+  .sf-ours { background: var(--color-bg-2); }
+  .sf-ours th { padding-left: 8px; }
+  .sf-tag { display: inline-block; margin-left: 8px; font-size: 0.7rem; border: 1px solid currentColor; padding: 0 5px; }
+  .sf-dated, .sf-fix { margin-top: 1rem; max-width: 80ch; }
+  .sf-tool { border-top: 1px solid var(--color-ink); padding: 32px 0 40px; }
+  .sf-tool-ours { background: var(--color-bg-2); padding-inline: 20px; }
+  .sf-name { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 400; letter-spacing: -0.03em; margin: 0; }
+  .sf-maker { font-size: 0.8rem; color: var(--color-ink-2); margin: 0.3rem 0 0; }
+  .sf-what { font-size: 1.1rem; line-height: 1.45; margin: 1rem 0 0; max-width: 62ch; }
+  .sf-quote { margin: 1.2rem 0 0; padding-left: 16px; border-left: 2px solid var(--color-ink); max-width: 62ch; }
+  .sf-quote p { margin: 0; font-size: 1rem; line-height: 1.45; }
+  .sf-quote cite { display: block; font-style: normal; font-size: 0.75rem; margin-top: 0.4rem; color: var(--color-ink-2); }
+  .sf-facts { margin: 1.4rem 0 0; display: grid; gap: 0; max-width: 900px; }
+  .sf-facts > div { display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--color-line-0, rgba(0,0,0,.12)); }
+  .sf-facts dt { font-size: 0.78rem; color: var(--color-ink-2); padding-top: 2px; }
+  .sf-facts dd { margin: 0; font-size: 0.98rem; line-height: 1.5; }
+  .sf-facts ul { margin: 0; padding-left: 1.1em; list-style: disc; }
+  .sf-src { font-size: 0.75rem; line-height: 1.7; color: var(--color-ink-2); margin: 1rem 0 0; }
+  .sf-src a, .sf-quote a, .sf-choose a, .sf-fix a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .sf-choose p { font-size: 1.02rem; line-height: 1.5; margin: 0 0 1rem; }
+  .sf-faq details { border-bottom: 1px solid var(--color-line-0, rgba(0,0,0,.12)); padding: 14px 0; max-width: 900px; }
+  .sf-faq summary { cursor: pointer; font-size: 1.1rem; }
+  .sf-faq details p { margin: 0.7rem 0 0; line-height: 1.5; max-width: 70ch; }
+  .sf-close .ctas { margin-top: 1.4rem; }
+  @media (max-width: 640px) {
+    .sf-facts > div { grid-template-columns: 1fr; gap: 4px; }
+    .sf-tool-ours { padding-inline: 12px; }
+  }
+</style>

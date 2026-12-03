@@ -29,6 +29,7 @@ export const labFooterLinks = {
     { label: "All resources", href: "/resources/" },
     { label: "Behavioral Drift", href: "/behavioral-drift/" },
     { label: "Rogue AI Agents", href: "/rogue-ai-agents/" },
+    { label: "Silent failure detection tools", href: "/silent-failure-detection-tools/" },
     { label: "AI Agent Incidents", href: "/incidents/" },
     { label: "OpenTelemetry GenAI Conventions", href: "/blog/genai-semantic-conventions-drift/" },
     { label: "EU AI Act Compliance", href: "/eu-ai-act-compliance/" },

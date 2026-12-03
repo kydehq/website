@@ -415,6 +415,12 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Platform",
+    title: "Tools to detect silent failures in AI agents",
+    summary: "Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked December 2026: what each reads, whether it can pause, pricing model and best for. Content tools judge answers; Kyde alerts on behavior change.",
+    href: "/silent-failure-detection-tools/",
+  },
+  {
+    category: "Platform",
     title: "AI Agent Drift Detection",
     summary: "How to detect drift in AI agents in production: hijacked agents, loops and silent changes after updates, and how Kyde Score turns them into a score per agent and an alert.",
     href: "/agent-drift-detection/",
