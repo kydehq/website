@@ -419,7 +419,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "Kyde Control: the gateway in your network",
-    summary: "The gateway in the data path of your AI. One line, its base URL. Rules checked before a call runs, stop and quarantine with a human release, and a hash-chained record an auditor verifies without us. Runs in your network.",
+    summary: "The gateway in the data path of your AI. One line, its base URL. Rules checked before a call runs, stop and quarantine with a human release, and a hash-chained ledger where a changed entry breaks the chain. Runs in your network.",
     href: "/control/",
   },
   {
