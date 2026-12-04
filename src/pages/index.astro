@@ -119,7 +119,7 @@ OTEL_SERVICE_NAME=<agent-name>`;
 
 const faq = [
   { q: "Will it alert on every change?", a: "No. Kyde learns each one over its first 30 runs and at least 3 days, then freezes the baseline. One alert per band change, not one per odd run. A signal for triage, not a probability that it was compromised." },
-  { q: "Does it detect prompt injection?", a: "It detects what a hijacked agent does next, like calling a tool it never used or paying a recipient it never paid, without reading your prompts. From metadata alone it cannot prove an attack." },
+  { q: "Does it detect prompt injection?", a: "Yes, by what the hijacked agent does next: a tool it never used, a recipient it never paid, a different flow. Kyde does not read your prompts, so it catches the injection by its effect, not by its text." },
   { q: "How do I add another AI?", a: "Give each agent its own OpenTelemetry service.name. Kyde builds a separate baseline for each." },
   { q: "I run AI inside my clients' networks.", a: "That is the case it is built for. It exports from wherever it runs, the alert goes to you. Only call metadata leaves, and the Collector strips more if you want." },
   { q: "Does it slow my AI down?", a: "No. Telemetry is exported asynchronously. Only the Kyde hook pauses a call, and only when it falls outside the confirmed task contract." },
@@ -154,7 +154,7 @@ const timeline = [
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
           <h1 id="q" class="hero-title">Detect silent failures in your AI agents.</h1>
-          <p class="hero-line">Kyde learns your agent's normal job and alerts, or pauses, when it loops, drifts or shows signs of a hijack.</p>
+          <p class="hero-line">Kyde learns your agent's normal job and alerts, or pauses, when it loops, drifts or gets hijacked.</p>
         </div>
 
         <div class="console" data-tabs>

@@ -90,13 +90,13 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "agent-loop-detection",
     de: "de/wissen/agent-endlosschleife-erkennen",
-    sourceHash: "65c042dcfd23107d",
+    sourceHash: "13d7a15f9d4cc3b0",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde Score (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
   },
   {
     en: "rogue-ai-agents",
     de: "de/wissen/rogue-ai-agents-erkennen",
-    sourceHash: "8bf61333c40a8d07",
+    sourceHash: "b611c1bf7a6f9554",
     note: "Hauptseite der Problem-Seiten (SEO-Plan 07.11.2026). Verteilt auf Injection, Schleife, Drift und Kill Switch, die alle zweisprachig sind.",
   },
   {
