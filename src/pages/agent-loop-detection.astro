@@ -3,10 +3,63 @@ import Base from "../layouts/Base.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import LegalNotice from "../components/LegalNotice.astro";
+
+// Snippet and table checked 2026-12-04 against 04-kyde-score origin/main
+// 02956ae: canonical.records_from_otlp_logs keeps kyde.args.digest from
+// tool_result log events; records_from_otlp_traces does not read it (spans
+// carry no digest for Kyde today). scoring._loop_check: streak of identical
+// (tool, digest) in one run, alarm at MAX_DUPLICATE_CALLS+1 = 3 (cap watch),
+// runaway at LOOP_DEVIATING_CALLS = 10 (cap deviating); learning-phase alarms
+// are recorded, a learning runaway alerts directly. The snippet ran end to end
+// (OTel Python SDK 1.45 -> local capture -> Score's parser): public-claims 25.
+const snippet = `# Uses the four variables from the quickstart:
+# OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_PROTOCOL,
+# OTEL_EXPORTER_OTLP_HEADERS (x-kyde-key=...), OTEL_SERVICE_NAME.
+# pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
+import hashlib, json, logging
+from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+
+provider = LoggerProvider()  # service.name comes from OTEL_SERVICE_NAME
+provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
+log = logging.getLogger("kyde")
+log.addHandler(LoggingHandler(logger_provider=provider))
+log.setLevel(logging.INFO)
+log.propagate = False
+
+def args_digest(args: dict) -> str:
+    """Same arguments, same digest. Only the digest leaves the process."""
+    canonical = json.dumps(args, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode()).hexdigest()[:16]
+
+_seq = 0
+
+def record_tool_call(run_id: str, tool: str, args: dict, ok: bool, ms: int) -> None:
+    """Call once after every tool call. One run = one task."""
+    global _seq
+    _seq += 1
+    log.info("tool_result", extra={
+        "event.name": "tool_result",
+        "session.id": run_id,
+        "tool_name": tool,
+        "kyde.args.digest": args_digest(args),
+        "success": ok,
+        "duration_ms": ms,
+        "event.sequence": _seq,
+    })
+
+# At exit: provider.shutdown() flushes what is still buffered.`;
+
+const loopRows = [
+  { n: "1 or 2", learning: "Nothing. A retry is normal.", scored: "Nothing." },
+  { n: "3", learning: "Loop alarm, recorded and shown.", scored: "Loop alarm. The score is at most watch." },
+  { n: "10", learning: "Runaway loop. Direct alert by webhook and email.", scored: "Runaway loop. The score drops to deviating." },
+];
 ---
 
 <Base
-  title="Detecting AI Agents Stuck in a Loop, KYDE"
+  title="Detecting AI Agents Stuck in a Loop | Kyde"
   description="Why AI agents get stuck repeating the same tool call, why counting repeats flags almost every agent, and how a parameter hash and consecutive-call rule detect runaway loops from the first run without reading content."
   datePublished="2026-11-07"
 >
@@ -87,21 +140,42 @@ import LegalNotice from "../components/LegalNotice.astro";
             </p>
 
             <h2>How Kyde Score handles loops</h2>
-            <ul>
-              <li><span>Kyde Score counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one run.</span></li>
-              <li><span>From the third identical call in a row it raises a loop alarm, and the agent's score is capped at <em>watch</em>.</span></li>
-              <li><span>From ten identical calls in a row it treats the loop as runaway, and the score drops to <em>deviating</em>.</span></li>
-              <li><span>Loop detection does not wait for a baseline. During an agent's learning phase, a runaway loop sends a direct alert by webhook and email.</span></li>
-            </ul>
             <p>
-              Two limits are worth stating. Without a parameter digest on the call, Kyde does not count repeats at all, because it cannot tell an identical call from a legitimate second call to the same tool. Standard OpenTelemetry instrumentations do not send that digest today, so it has to be added as an attribute on the tool call. And Kyde does not watch your bill: it does not read token counts or costs. It watches the calls that produce them.
+              Kyde Score counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one run. A different call in between, or a call without a digest, starts the count again. Loop detection does not wait for a baseline, so it works from the first run:
+            </p>
+            <div class="not-prose loop-table-wrap">
+              <table class="loop-table">
+                <thead>
+                  <tr><th scope="col">Identical calls in a row</th><th scope="col">While Kyde learns the agent</th><th scope="col">After the baseline</th></tr>
+                </thead>
+                <tbody>
+                  {loopRows.map((r) => (<tr><th scope="row">{r.n}</th><td>{r.learning}</td><td>{r.scored}</td></tr>))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The baseline is ready after 30 runs over at least 3 days. Alarms from the learning phase stay on record but do not count toward the later score.
+            </p>
+
+            <h2>Send the digest</h2>
+            <p>
+              Without a parameter digest, Kyde does not count repeats at all, because it cannot tell an identical call from a legitimate second call to the same tool. Claude Code's own telemetry and standard OpenTelemetry instrumentations do not send that digest. Kyde reads it from <code>tool_result</code> log events, not from trace spans. So add one log event per tool call, next to the spans you already send:
+            </p>
+            <div class="not-prose">
+              <pre class="loop-code"><code>{snippet}</code></pre>
+            </div>
+            <p>
+              Call <code>record_tool_call</code> after each tool call, with the same run ID for every call of one task. The digest is a hash of the arguments: two identical calls give the same digest, and nothing about the arguments can be read from it. The arguments themselves never leave your process, and Kyde keeps only the tool name, run ID, digest, success and duration.
+            </p>
+            <p>
+              One more limit: Kyde does not watch your bill. It does not read token counts or costs. It watches the calls that produce them.
             </p>
             <p>
               A loop alarm tells you an agent is stuck. Ending the run is up to you, or to Kyde Control, the gateway that sits in the agent's path, runs in your own environment and can hold the next call. <a href="/control/">How Kyde Control works</a>.
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">KYDE Score</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde Score</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde Score flags an agent that repeats the same call: from three identical calls in a row it raises an alarm, from ten it marks the run as runaway. It works from the first run, reads only a hash of the parameters, and sends a signed webhook when the score changes band.
               </p>
@@ -204,4 +278,10 @@ import LegalNotice from "../components/LegalNotice.astro";
   .prose-kyde em { color: var(--color-ink-1); font-style: italic; }
   .prose-kyde a:not(.inline-flex) { color: var(--color-warn); text-decoration: underline; text-underline-offset: 3px; }
   .prose-kyde a:hover:not(.inline-flex) { color: var(--color-gold); }
+  .loop-table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+  .loop-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+  .loop-table th, .loop-table td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--color-line-0); }
+  .loop-table thead th { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; color: var(--color-ink-2); }
+  .loop-table tbody th { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; color: var(--color-ink-0); white-space: nowrap; }
+  .loop-code { background: var(--color-bg-1); border: 1px solid var(--color-line-0); padding: 16px 18px; margin: 0 0 1.25rem; overflow-x: auto; font: 400 0.78rem/1.6 'IBM Plex Mono', ui-monospace, monospace; color: var(--color-ink-0); white-space: pre; }
 </style>

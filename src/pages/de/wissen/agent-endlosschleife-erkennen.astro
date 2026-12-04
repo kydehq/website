@@ -9,11 +9,58 @@ import LegalNotice from "../../../components/LegalNotice.astro";
 // geprüften Fakten wie die englische Seite, deshalb steht das Paar in
 // LOCALE_PAIRS mit Hash: läuft die englische Seite weiter, muss diese mit.
 
-const stand = "2026-11-07";
+const stand = "2026-12-04";
+
+// Snippet und Tabelle wie auf der englischen Seite (dort der Prüfvermerk
+// gegen den Score-Code, public-claims 25). Code-Kommentare bleiben englisch.
+const snippet = `# Uses the four variables from the quickstart:
+# OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_PROTOCOL,
+# OTEL_EXPORTER_OTLP_HEADERS (x-kyde-key=...), OTEL_SERVICE_NAME.
+# pip install opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
+import hashlib, json, logging
+from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+
+provider = LoggerProvider()  # service.name comes from OTEL_SERVICE_NAME
+provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
+log = logging.getLogger("kyde")
+log.addHandler(LoggingHandler(logger_provider=provider))
+log.setLevel(logging.INFO)
+log.propagate = False
+
+def args_digest(args: dict) -> str:
+    """Same arguments, same digest. Only the digest leaves the process."""
+    canonical = json.dumps(args, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode()).hexdigest()[:16]
+
+_seq = 0
+
+def record_tool_call(run_id: str, tool: str, args: dict, ok: bool, ms: int) -> None:
+    """Call once after every tool call. One run = one task."""
+    global _seq
+    _seq += 1
+    log.info("tool_result", extra={
+        "event.name": "tool_result",
+        "session.id": run_id,
+        "tool_name": tool,
+        "kyde.args.digest": args_digest(args),
+        "success": ok,
+        "duration_ms": ms,
+        "event.sequence": _seq,
+    })
+
+# At exit: provider.shutdown() flushes what is still buffered.`;
+
+const loopRows = [
+  { n: "1 oder 2", learning: "Nichts. Ein erneuter Versuch ist normal.", scored: "Nichts." },
+  { n: "3", learning: "Schleifen-Alarm, gespeichert und angezeigt.", scored: "Schleifen-Alarm. Der Score ist höchstens watch." },
+  { n: "10", learning: "Außer Kontrolle geratene Schleife. Direkter Alarm per Webhook und Mail.", scored: "Außer Kontrolle geratene Schleife. Der Score fällt auf deviating." },
+];
 ---
 
 <Base
-  title="KI-Agenten in der Endlosschleife erkennen, Kyde"
+  title="KI-Agenten in der Endlosschleife erkennen | Kyde"
   description="Warum KI-Agenten denselben Tool-Aufruf immer wieder machen, warum das Zählen von Wiederholungen bei fast jedem Agenten anschlägt und wie Parameter-Hash und Folgeregel Schleifen ab dem ersten Lauf erkennen, ohne Inhalte zu lesen."
   datePublished="2026-11-07"
 >
@@ -43,7 +90,7 @@ const stand = "2026-11-07";
             <span>·</span>
             <span>6 Min. Lesezeit</span>
           </div>
-          <Stand datum={stand} geprueft="Schwellen und Regeln gegen den Code von Kyde Score (limits.py, scoring.py) und die öffentliche llms.txt" />
+          <Stand datum={stand} geprueft="Schwellen, Regeln und das Snippet gegen den Code von Kyde Score (limits.py, scoring.py, canonical.py) und die öffentliche llms.txt" />
         </div>
 
       </div>
@@ -93,14 +140,35 @@ const stand = "2026-11-07";
             </p>
 
             <h2>Wie Kyde Score mit Schleifen umgeht</h2>
-            <ul>
-              <li><span>Kyde Score zählt aufeinanderfolgende Aufrufe mit demselben Tool und demselben Parameter-Hash (<code>kyde.args.digest</code>) innerhalb eines Laufs.</span></li>
-              <li><span>Ab dem dritten identischen Aufruf in Folge gibt es einen Schleifen-Alarm, und der Score des Agenten wird auf <em>watch</em> begrenzt.</span></li>
-              <li><span>Ab zehn identischen Aufrufen in Folge gilt die Schleife als außer Kontrolle, und der Score fällt auf <em>deviating</em>.</span></li>
-              <li><span>Die Schleifenerkennung wartet nicht auf eine Baseline. In der Lernphase eines Agenten löst eine außer Kontrolle geratene Schleife direkt einen Alarm per Webhook und Mail aus.</span></li>
-            </ul>
             <p>
-              Zwei Grenzen gehören dazu. Ohne Parameter-Hash am Aufruf zählt Kyde Wiederholungen gar nicht, weil es einen identischen Aufruf nicht von einem berechtigten zweiten Aufruf desselben Tools unterscheiden kann. Die Standard-Instrumentierungen von OpenTelemetry senden diesen Hash heute nicht, er muss also als Attribut am Tool-Aufruf ergänzt werden. Und Kyde beobachtet nicht Ihre Rechnung: Es liest weder Token-Zahlen noch Kosten. Es beobachtet die Aufrufe, die sie verursachen.
+              Kyde Score zählt aufeinanderfolgende Aufrufe mit demselben Tool und demselben Parameter-Hash (<code>kyde.args.digest</code>) innerhalb eines Laufs. Ein anderer Aufruf dazwischen oder ein Aufruf ohne Hash setzt die Zählung zurück. Die Schleifenerkennung wartet nicht auf eine Baseline, sie greift also ab dem ersten Lauf:
+            </p>
+            <div class="not-prose loop-table-wrap">
+              <table class="loop-table">
+                <thead>
+                  <tr><th scope="col">Identische Aufrufe in Folge</th><th scope="col">Während Kyde den Agenten lernt</th><th scope="col">Nach der Baseline</th></tr>
+                </thead>
+                <tbody>
+                  {loopRows.map((r) => (<tr><th scope="row">{r.n}</th><td>{r.learning}</td><td>{r.scored}</td></tr>))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Die Baseline steht nach 30 Läufen über mindestens 3 Tage. Alarme aus der Lernphase bleiben gespeichert, zählen aber nicht in den späteren Score.
+            </p>
+
+            <h2>Den Hash mitsenden</h2>
+            <p>
+              Ohne Parameter-Hash zählt Kyde Wiederholungen gar nicht, weil es einen identischen Aufruf nicht von einem berechtigten zweiten Aufruf desselben Tools unterscheiden kann. Die eigene Telemetrie von Claude Code und die Standard-Instrumentierungen von OpenTelemetry senden diesen Hash nicht. Kyde liest ihn aus <code>tool_result</code>-Log-Events, nicht aus Trace-Spans. Ergänzen Sie also ein Log-Event pro Tool-Aufruf, neben den Spans, die Sie schon senden:
+            </p>
+            <div class="not-prose">
+              <pre class="loop-code"><code>{snippet}</code></pre>
+            </div>
+            <p>
+              Rufen Sie <code>record_tool_call</code> nach jedem Tool-Aufruf auf, mit derselben Lauf-ID für alle Aufrufe einer Aufgabe. Der Hash wird aus den Argumenten berechnet: Zwei identische Aufrufe ergeben denselben Hash, und aus ihm lässt sich nichts über die Argumente lesen. Die Argumente selbst verlassen Ihren Prozess nie, und Kyde behält nur Tool-Name, Lauf-ID, Hash, Erfolg und Dauer.
+            </p>
+            <p>
+              Eine Grenze noch: Kyde beobachtet nicht Ihre Rechnung. Es liest weder Token-Zahlen noch Kosten. Es beobachtet die Aufrufe, die sie verursachen.
             </p>
             <p>
               Ein Schleifen-Alarm sagt Ihnen, dass ein Agent hängt. Den Lauf zu beenden, liegt bei Ihnen oder bei Kyde Control, dem Gateway im Datenpfad des Agenten, das in Ihrer eigenen Umgebung läuft und den nächsten Aufruf zurückhalten kann. <a href="/control/">So arbeitet Kyde Control (Englisch)</a>.
@@ -198,4 +266,10 @@ const stand = "2026-11-07";
   .prose-kyde em { color: var(--color-ink-1); font-style: italic; }
   .prose-kyde a:not(.inline-flex) { color: var(--color-warn); text-decoration: underline; text-underline-offset: 3px; }
   .prose-kyde a:hover:not(.inline-flex) { color: var(--color-gold); }
+  .loop-table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+  .loop-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+  .loop-table th, .loop-table td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--color-line-0); }
+  .loop-table thead th { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; color: var(--color-ink-2); }
+  .loop-table tbody th { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; color: var(--color-ink-0); white-space: nowrap; }
+  .loop-code { background: var(--color-bg-1); border: 1px solid var(--color-line-0); padding: 16px 18px; margin: 0 0 1.25rem; overflow-x: auto; font: 400 0.78rem/1.6 'IBM Plex Mono', ui-monospace, monospace; color: var(--color-ink-0); white-space: pre; }
 </style>

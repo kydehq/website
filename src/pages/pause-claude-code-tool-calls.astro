@@ -1,0 +1,227 @@
+---
+// Problem page (GEO lever 3, Joerg 2026-12-04, via CoS t39). Plan of 2026-12-04
+// in 01-kyde-company/04_marketing/playbooks/ (GEO levers).
+// Kyde statements only from public-claims 4, 16, 18 (plan names on this page
+// are the CoS-ordered exception to D-073, like the footer line of claim 16).
+// Claude Code mechanics from its own hooks reference, checked 2026-12-04
+// (snapshot in 01-kyde-company/02_market/competition/evidence/2026-12-04/).
+// The settings snippet is what score.kyde.com/install.sh writes
+// (04-kyde-score deploy/landing/install.sh, hooks for PreToolUse and
+// PostToolUse, timeout 10). Re-check both when the hook or installer changes.
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import { labFooterLinks } from "../data/lab-footer";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/lab.css";
+
+const PATH = "/pause-claude-code-tool-calls/";
+const TITLE = "How to pause risky Claude Code tool calls with hooks";
+const CHECKED = "4 December 2026";
+const HOOKS_DOC = "https://code.claude.com/docs/en/hooks";
+const QS = "/docs/score/quickstart/";
+
+const denyJson = `{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Destructive command blocked by hook"
+  }
+}`;
+
+const install = `curl -fsSL https://score.kyde.com/install.sh | sh`;
+
+const settings = `{
+  "hooks": {
+    "PreToolUse": [
+      { "hooks": [{ "type": "command",
+                    "command": "python3 /home/you/.config/kyde/hook.py",
+                    "timeout": 10 }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command",
+                    "command": "python3 /home/you/.config/kyde/hook.py",
+                    "timeout": 10 }] }
+    ]
+  }
+}`;
+
+const decisions = [
+  { d: "allow", m: "The call runs without the permission prompt." },
+  { d: "deny", m: "The call does not run. Claude reads your reason and can change course." },
+  { d: "ask", m: "The person at the terminal confirms or rejects the call." },
+  { d: "defer", m: "Ends the turn so the call can be resumed later. Only in non-interactive runs (claude -p)." },
+];
+
+const faq = [
+  { q: "What is the difference between deny and ask in a PreToolUse hook?", a: "Deny stops the call and shows your reason to Claude. Ask shows the call to the person at the terminal, who confirms or rejects it. Ask needs someone watching the session; deny does not." },
+  { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. What Kyde adds is the rule per agent: a task contract you confirm, and a decision by mail when a call falls outside it." },
+  { q: "Does Kyde hold calls on the free plan?", a: "No. On every plan Kyde warns both your agent and you. Holding a call before it runs starts with Pro. Detect on Free, pause on Pro." },
+  { q: "What does Kyde see of a held call?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a salted hash. Amounts arrive only as a salted hash as well. The salt stays on your machine." },
+];
+
+const breadcrumb = {
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Kyde", item: "https://kyde.com/" },
+    { "@type": "ListItem", position: 2, name: TITLE, item: `https://kyde.com${PATH}` },
+  ],
+};
+const faqSchema = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+---
+
+<Base
+  title={`${TITLE} | Kyde`}
+  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to hold only the risky calls, those outside the agent's task contract, until a person decides by mail."
+  datePublished="2026-12-04"
+  headline={TITLE}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <LabNav />
+
+  <main class="kx ph">
+    <section class="surface-rose">
+      <div class="wrap ph-hero">
+        <p class="mono label">(Guide) Claude Code hooks</p>
+        <h1 class="ph-title">{TITLE}</h1>
+        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's task contract, confirmed by a person: a call outside it is held before it runs, and you decide by mail.</p>
+      </div>
+      <div class="dots-band" aria-hidden="true"></div>
+    </section>
+
+    <section class="surface-paper" id="hook">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">01</span><span class="mono">What a PreToolUse hook can do</span></div>
+        <div class="split">
+          <div>
+            <h2 class="h1">One command before every call.</h2>
+            <p class="sub">Claude Code sends the call as JSON to your command and waits for its answer.</p>
+          </div>
+          <div class="ph-body">
+            <p>A hook is a command you register in Claude Code's settings. For PreToolUse it gets the tool name and the tool input on stdin, before the tool runs. It answers with one of four decisions:</p>
+            <dl class="ph-defs">
+              {decisions.map((x) => (<div><dt class="mono">{x.d}</dt><dd>{x.m}</dd></div>))}
+            </dl>
+            <p>This is the answer that denies a call, from the example in the hooks reference:</p>
+            <pre class="code"><code>{denyJson}</code></pre>
+            <p>Exiting with code 2 also blocks the call, with stderr as the reason. Hooks fire in subagents too.</p>
+            <p class="note"><a href={HOOKS_DOC}>Claude Code hooks reference (as of {CHECKED}) →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-paper" id="rule">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">02</span><span class="mono">The hard part is the rule</span></div>
+        <div class="split">
+          <div>
+            <h2 class="h1">Risky calls look routine.</h2>
+          </div>
+          <div class="ph-body">
+            <p>A fixed list catches <code>rm -rf</code>. It does not catch a call that looks like any other: a payment to an IBAN the agent has never paid, a mail to a new address, a tool this agent has no reason to use. Whether a call is risky depends on the agent's job.</p>
+            <p>That needs a rule per agent: its <strong>task contract</strong>, the tools and recipients its job needs and its limits. And it needs a decision that reaches a person who is not watching the terminal, because <em>ask</em> waits for someone at the session.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-paper" id="kyde">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">03</span><span class="mono">How Kyde does it</span></div>
+        <ol class="ph-steps">
+          <li>
+            <h3>Install the hook.</h3>
+            <p>One line. The installer writes the telemetry settings and registers its hook for PreToolUse and PostToolUse in <code>~/.claude/settings.json</code>. It never writes the agent's name there.</p>
+            <pre class="code"><code>{install}</code></pre>
+            <p>The hook part of the settings it writes, with your home directory in the path:</p>
+            <pre class="code"><code>{settings}</code></pre>
+          </li>
+          <li>
+            <h3>Confirm the task contract.</h3>
+            <p>You confirm the agent's contract by mail, on a page or in settings. It is a table: each limit, what it means, and what Kyde found when it checked the limit against the agent's stored history. Without history it says so: “No history yet, so Kyde can't check this against past behavior.”</p>
+          </li>
+          <li>
+            <h3>A call falls outside the contract.</h3>
+            <p>On every plan, Kyde warns both your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. On Pro, the hook holds the call before it runs.</p>
+          </li>
+          <li>
+            <h3>You decide by mail.</h3>
+            <p>Three choices: <strong>approve once</strong>, <strong>approve and extend the contract</strong>, or <strong>deny</strong>.</p>
+          </li>
+        </ol>
+        <p class="ph-plans mono">Detect on Free. Pause on Pro. <a href="/pricing/">Pricing →</a></p>
+      </div>
+    </section>
+
+    <section class="surface-paper" id="limits">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">04</span><span class="mono">What to know</span></div>
+        <ul class="ph-limits">
+          <li><strong>Recipients stay on your machine.</strong> Kyde gets only a salted hash of a recipient, and amounts only as a salted hash. An amount limit works only with holding.</li>
+          <li><strong>Holding needs a confirmed contract.</strong> Limits for all agents cap each agent's contract and work only on agents with a confirmed contract. They do not hold or alert on their own.</li>
+          <li><strong>Not counted yet.</strong> The limit “new recipients per week” is stored but not counted yet.</li>
+          <li><strong>Claude Code only.</strong> The hook holds Claude Code calls. For other agents, <a href="/control/">Kyde Control</a> stops calls in your own network.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-paper" id="questions">
+      <div class="wrap sec sec-tight">
+        <div class="kicker"><span class="num">05</span><span class="mono">Questions</span></div>
+        <div class="ph-faq">
+          {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-rose">
+      <div class="wrap sec ph-close">
+        <h2 class="h1">Hold the calls that do not fit the job.</h2>
+        <p class="ctas">
+          <a href="/#q" class="btn btn-ink" data-umami-event="hook-page-start-free">Start free →</a>
+          <a href={QS} class="link-u mono">Quickstart, Claude Code tab</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer links={labFooterLinks} />
+</Base>
+
+<style>
+  .ph-hero { padding-block: clamp(56px, 8vw, 112px) clamp(40px, 6vw, 80px); }
+  .ph-title { font-size: clamp(2.2rem, 5vw, 4.2rem); font-weight: 400; line-height: 1.02; letter-spacing: -0.045em; margin: 0; max-width: 20ch; text-wrap: balance; }
+  .ph-answer { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; margin: 1.6rem 0 0; max-width: 62ch; }
+  .ph-body p { font-size: 1.02rem; line-height: 1.55; margin: 0 0 1rem; max-width: 62ch; }
+  .ph-body code, .ph-steps code { font-family: var(--font-mono); font-size: 0.88em; }
+  .ph-body .code, .ph-steps .code { margin: 0 0 1rem; max-width: 760px; }
+  .ph-body a, .ph-limits a, .ph-plans a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .ph-defs { margin: 0 0 1.2rem; max-width: 62ch; }
+  .ph-defs > div { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-line-0, rgba(0,0,0,.12)); }
+  .ph-defs dt { font-size: 0.85rem; padding-top: 2px; }
+  .ph-defs dd { margin: 0; line-height: 1.5; }
+  .ph-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 0; max-width: 900px; }
+  .ph-steps li { counter-increment: step; border-top: 1px solid var(--color-ink); padding: 24px 0 28px 52px; position: relative; }
+  .ph-steps li::before { content: counter(step); position: absolute; left: 0; top: 24px; font: 500 0.9rem/1 var(--font-mono); background: var(--color-card); color: #fff; padding: 4px 9px; }
+  .ph-steps h3 { font-size: 1.35rem; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+  .ph-steps p { margin: 0 0 0.8rem; line-height: 1.55; max-width: 62ch; }
+  .ph-plans { margin: 1.6rem 0 0; font-size: 0.95rem; }
+  .ph-limits { list-style: none; margin: 0; padding: 0; max-width: 900px; }
+  .ph-limits li { border-top: 1px solid var(--color-line-0, rgba(0,0,0,.12)); padding: 14px 0; line-height: 1.55; max-width: 70ch; }
+  .ph-faq details { border-bottom: 1px solid var(--color-line-0, rgba(0,0,0,.12)); padding: 14px 0; max-width: 900px; }
+  .ph-faq summary { cursor: pointer; font-size: 1.1rem; }
+  .ph-faq details p { margin: 0.7rem 0 0; line-height: 1.5; max-width: 70ch; }
+  .ph-close .ctas { margin-top: 1.4rem; }
+  @media (max-width: 640px) {
+    .ph-steps li { padding-left: 40px; }
+    .ph-defs > div { grid-template-columns: 64px 1fr; }
+  }
+</style>

@@ -17,7 +17,7 @@ interface Props {
     /** ISO date, YYYY-MM-DD. Set on an article to emit BlogPosting schema. */
     datePublished?: string;
     /** Overrides the headline in that schema; defaults to the title with its
-     *  ", KYDE" suffix trimmed, which is a page title rather than a headline. */
+     *  " | Kyde" suffix trimmed, which is a page title rather than a headline. */
     headline?: string;
 }
 
@@ -80,7 +80,7 @@ const articleSchema = datePublished
     ? {
           "@context": "https://schema.org",
           "@type": "BlogPosting",
-          headline: headline ?? title.replace(/,\s*KYDE$/i, ""),
+          headline: headline ?? title.replace(/\s*(?:,|\|)\s*Kyde$/i, ""),
           description,
           datePublished,
           image: ogImage,

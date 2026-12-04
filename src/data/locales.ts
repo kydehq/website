@@ -90,7 +90,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "agent-loop-detection",
     de: "de/wissen/agent-endlosschleife-erkennen",
-    sourceHash: "7d75f18f80a1eb7c",
+    sourceHash: "65c042dcfd23107d",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde Score (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
   },
   {

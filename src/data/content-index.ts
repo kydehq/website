@@ -182,6 +182,15 @@ export const ARTICLES: Article[] = [
     },
     {
         category: "Technical",
+        title: "How to pause risky Claude Code tool calls with hooks",
+        summary: "A PreToolUse hook runs before every Claude Code tool call and can allow, ask or deny it. The hard part is the rule. Kyde's hook holds a call outside the agent's confirmed task contract until a person decides by mail: approve once, approve and extend the contract, or deny.",
+        href: "/pause-claude-code-tool-calls/",
+        date: "2026-12-04",
+        readTime: "5 min read",
+        live: true,
+    },
+    {
+        category: "Technical",
         title: "What OpenTelemetry's GenAI Conventions Can and Can't Tell You About Your Agents",
         summary: "The OpenTelemetry GenAI conventions give every agent framework a shared way to describe a run: gen_ai.* spans for model calls, tool calls and agent runs. They do not tell you whether a run was normal. That depends on the sequence of calls compared with the agent's own history, which no single span carries.",
         href: "/blog/genai-semantic-conventions-drift/",

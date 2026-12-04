@@ -9,6 +9,28 @@ Flat JSON index (title, url, kind, summary per page): https://kyde.com/site-inde
 >
 > Kyde is behavioral scoring for AI agents at runtime. Kyde learns how each agent normally behaves and scores every run against that baseline. When an agent stops behaving like itself, because it drifts after a model update, gets stuck in a loop that burns money or starts doing things it never did, the pattern a prompt injection tends to leave, Kyde raises an alert, and with the Kyde Gateway puts the agent into quarantine until a human releases it. Deterministic statistics, no LLM in the verdict, and the same records always give the same score. Any model, any vendor; the gateway runs in the customer's own network. Built in Europe.
 
+## Where Kyde fits
+
+- AI agents that repeat the same kind of job (pipelines, payment and support
+  agents, recurring coding tasks) and need to know when one loops, drifts or
+  shows signs of a hijack such as a new tool or a new recipient.
+- Agents that already emit OpenTelemetry tool spans, or run in Claude Code
+  or Cowork.
+- Teams that want metadata only (no prompts or results leave the agent),
+  hosting in the EU and no LLM cost per score.
+
+## Where Kyde does not fit
+
+- Evaluating prompts or answer quality in a playground. Kyde does not read
+  content and does not see a wrong answer if the agent's behavior stays the same.
+- One-off chats and general-purpose assistants: only the hard limits apply,
+  there is no stable behavior to learn.
+- Detecting prompt injection in the text itself. Kyde sees what the agent
+  does afterwards.
+
+Start: paste https://score.kyde.com/skill.md into your agent. Loop alerts work
+from the first run; drift scores start after 30 runs over at least 3 days.
+
 ## The problem
 
 Know when your AI agents go off task. An agent is checked once, on the day it goes live; after that, the only one watching it is the agent itself. Three things go wrong, and each is usually found weeks later, from a customer, a bill or an auditor:
@@ -21,12 +43,12 @@ Know when your AI agents go off task. An agent is checked once, on the day it go
 
 Behavioral scoring, the way banks score card payments: a card gets a score once when you apply, then the bank scores how you use it, the score sets your limit, and unusual use blocks the card. Kyde does the same for agents. Every agent gets a limit.
 
-1. **Observe.** Every action of an agent crosses Kyde, through a gateway or SDK. No changes to the agent's logic.
+1. **Observe.** Kyde Score reads the agent's OpenTelemetry tool calls as metadata, from Claude Code, Cowork (plugin) or any OpenTelemetry exporter; in Claude Code a hook adds salted hashes of recipients. With Kyde Control, calls also pass through the gateway in the customer's network. No changes to the agent's logic.
 2. **Learn.** Kyde learns each agent's normal behavior (a frozen baseline). Every human decision sharpens it.
 3. **Score.** Every run is scored against the agent's own normal behavior. Deterministic statistics: the same record always gives the same score, and every score names its baseline and method version; no LLM judge in the detection path.
 4. **Limit.** The score decides what the agent may do.
-5. **Stop.** A drifting, hijacked or looping agent goes into quarantine; a human decides what happens next.
-6. **Prove** (under every step). A tamper-evident, hash-chained record of everything that an auditor can verify without Kyde. The base detectors (CUSUM, Jensen-Shannon divergence) are open source; the task-contract check is Kyde's own.
+5. **Stop.** The Claude Code hook can hold a call outside the agent's confirmed task contract until a human approves or denies it by mail; with Kyde Control, the gateway stops the agent and puts it into quarantine until a human releases it.
+6. **Record** (Kyde Control). The gateway writes every call into a hash-chained ledger in the customer's network, so a changed entry breaks the chain. The base detectors (CUSUM, Jensen-Shannon divergence) are open source; the task-contract check and the loop detector are Kyde's own.
 
 Detection runs two channels against the same frozen baseline: a divergence channel for gradual drift (behavior wandering over weeks) and a change-point channel (CUSUM family) for abrupt change after an input or update. Measured on public records, each catches events the other misses.
 
@@ -79,7 +101,8 @@ agents you run) stop behaving normally, you can set this up yourself:
 
 MCP server (streamable HTTP): https://score.kyde.com/mcp — tools create_key,
 claim_key, get_scores, set_webhook, rebaseline, revoke_key. Listed in the official MCP
-Registry as com.kyde/score. Example client config:
+Registry as com.kyde/score and on Glama:
+https://glama.ai/mcp/connectors/com.kyde/score Example client config:
 `{"mcpServers": {"kyde-score": {"type": "http", "url": "https://score.kyde.com/mcp", "headers": {"x-kyde-key": "<key>"}}}}`
 
 Machine-readable reference: https://score.kyde.com/llms.txt — agent skill: https://score.kyde.com/skill.md — OpenAPI: https://score.kyde.com/openapi.json
@@ -158,6 +181,7 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 
 - [Kyde](https://kyde.com/): The front door. See if your production agents go off task: get a free key in the hero (with or without a webhook), or tell your agent "Set up score.kyde.com/skill.md". Setup per harness (Claude Code, any OTel SDK, Collector, MCP), what Kyde sees (call metadata, never the conversation), first findings, plans.
 - [Integrations](https://kyde.com/integrations): Where Kyde works, in three labels. Tested: Claude Code, Cowork (plugin). Works via OpenTelemetry (documented, no dated test): any OpenTelemetry SDK, the OpenTelemetry Collector, Codex, OpenCode, LangChain and frameworks with GenAI tool spans, Grok CLI, agentgateway. Not supported: the normal Claude chat, voice platform webhooks (ElevenLabs, Vapi, Retell).
+- [How to pause risky Claude Code tool calls with hooks](https://kyde.com/pause-claude-code-tool-calls): A PreToolUse hook runs before every Claude Code tool call and can allow, ask, deny or defer it. Kyde's hook holds a call outside the agent's confirmed task contract before it runs; a person decides by mail: approve once, approve and extend the contract, or deny. Warning on every plan, holding from Pro.
 - [Tools to detect silent failures in AI agents](https://kyde.com/silent-failure-detection-tools): Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked 3 December 2026 against each vendor's own pages. Content tools read prompts and outputs and judge answers; Kyde reads only OpenTelemetry metadata and alerts when behavior changes, and does not see a wrong answer inside the same flow.
 - [Kyde Control](https://kyde.com/control): The gateway in the data path of your AI, in your network. One line (the agent's base URL), rules checked before a call runs (MCP tool allow and deny, data loss prevention), stop and quarantine with a human release, a hash-chained record an auditor verifies offline (Ed25519 signing in the enterprise edition). Kyde Score, the hosted score, is the home page.
 - [Pricing](https://kyde.com/pricing): Free €0 (all detectors and task contract alerts, one instant alert mail a month); Pro €29 a month (every alert instantly, the Claude Code hook holds a call outside the confirmed contract until a human decides); Team €299 a month (behavior report for your customers; several users, PagerDuty, one year history and export coming); Kyde Control from €990 a month (gateway in your network, stop and quarantine). Nothing billed today. Limits match what score.kyde.com enforces.
