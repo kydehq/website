@@ -172,6 +172,12 @@ export const INDUSTRIES: Industry[] = [
         { tag: '(Back office)', line: 'Agents check KYC files, prepare credit documents, monitor transactions for AML and draft regulatory reports.' },
         { tag: '(BaFin)', line: 'In December 2025, BaFin made clear that AI falls under the existing DORA risk management, with testing and the management of third-party providers.' },
       ],
+      asides: [{
+        tag: '(At checkout)',
+        line: 'When an agent pays you, check its Kyde badge first: whether it still behaves as expected.',
+        href: '/agent-identity-for-fintech/',
+        link: 'Check the agent before it pays →',
+      }],
       scene: {
         title: 'A transaction monitoring agent closes twice as many cases overnight.',
         sub: 'None of them is escalated. Its reports look as they always do.',

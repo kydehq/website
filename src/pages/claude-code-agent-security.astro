@@ -1,0 +1,167 @@
+---
+// Live since Joerg 2026-12-08 (via CoS t39). Landing page for Google Ads group 2 ("claude code
+// security", "mcp security"). Was draft branch drafts/security-fintech.
+// URL /claude-code-agent-security/ (Joerg 2026-12-08).
+// Joerg 2026-12-08: plain words (texts approved, incl. "see plans" and "checks
+// how that agent behaves"); design round 4 uses the home page's building
+// blocks: bracket hero, dark console card with lime accent, numbered columns,
+// closing band with the copyable skill.md line. Round 5 (Joerg 08.12.):
+// texts rewritten in whole sentences, see 01-kyde-company/04_marketing/
+// website/2026-12-08-security-text-website.md.
+// Kyde statements: public-claims 4 (warn on every plan, hold from Pro with a
+// decision by email; plan only named via the pricing link, D-073), 5 (no
+// prompts), 9 (sees the effect of a hijack, not the content), 26 (draft: hold
+// covers MCP tools by name) and 27 (draft: Shine check returns how the other
+// agent behaves; never "verified identity").
+// Legal 2026-12-07: H1, title and meta without Anthropic's product name; the
+// name only in the line that sets Kyde apart (fine print at the bottom).
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import { labFooterLinks } from "../data/lab-footer";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/lab.css";
+
+const TITLE = "Know when your Claude Code agent gets hijacked";
+const ANTHROPIC = "https://www.anthropic.com/news/claude-code-security";
+const SKILL_URL = "https://score.kyde.com/skill.md";
+
+const blocks = [
+  { h: "It learns your agent's normal work", p: "Kyde learns which tools your agent uses and where it sends data. When the agent suddenly uses a new tool or sends data somewhere new, Kyde warns you." },
+  { h: "It can stop a step and ask you", p: 'You confirm which tools your agent may use. If it tries a tool outside that list, Kyde holds the step and asks you by email whether to allow it. Holding steps is part of the paid plans (<a href="/pricing/" class="link-u">see plans</a>).' },
+  { h: "It checks other agents", p: "Before your agent hands work to another agent that also uses Kyde, Kyde can ask how that agent has behaved and return a signed answer, if that agent confirms the check." },
+];
+
+const fine = [
+  "Kyde never reads your prompts, the files your agent opens or what its tools return. It sees which tools are used, when, whether they succeed, and where data goes, as a one-way code.",
+  "Because Kyde does not read content, it cannot see a prompt injection itself. It notices what the hijacked agent does next, for example a new tool or a new place it sends data.",
+  "Kyde can only hold tools outside the list you confirmed. Without a confirmed list, it warns but does not stop.",
+  "Kyde works in Claude Code in the terminal, in your IDE and in the desktop app. It does not see the normal Claude chat.",
+];
+---
+
+<Base
+  title={`${TITLE} | Kyde`}
+  description="Kyde watches what your Claude Code agent does. If it suddenly does something new, Kyde tells you and can stop it and ask you first."
+>
+  <LabNav />
+
+  <main class="kx lp">
+    <section class="surface-rose hero">
+      <div class="wrap hero-grid">
+        <div class="brackets hero-brackets">
+          <p class="lp-kicker">Security for Claude Code agents.</p>
+          <h1 class="hero-title">Know when your Claude Code agent gets hijacked.</h1>
+          <p class="hero-line">Kyde watches what your agent does. If it suddenly does something new, Kyde can stop it and ask you first.</p>
+        </div>
+
+        <figure class="console lp-card" aria-label="Your Claude Code agent wants to upload your files to an outside website, a tool you did not allow. Kyde holds it and emails you: allow or deny.">
+          <p class="lp-head"><span class="lp-dot" aria-hidden="true"></span>Your Claude Code agent</p>
+          <p class="lp-want">It wants to upload your files to an outside website.</p>
+          <p class="lp-why">That tool is not on the list of tools you allowed.</p>
+          <p class="lp-pill mono">Held by Kyde</p>
+          <p class="lp-ask">Kyde emails you: allow this step?</p>
+          <div class="lp-actions" aria-hidden="true">
+            <span class="lp-btn lp-allow mono">Allow</span>
+            <span class="lp-btn lp-deny mono">Deny</span>
+          </div>
+        </figure>
+      </div>
+      <div class="dots-band" aria-hidden="true"></div>
+    </section>
+
+    <section class="surface-paper">
+      <div class="wrap sec">
+        <h2 class="h1 lp-how">How it works</h2>
+        <ul class="triggers lp-blocks">
+          {blocks.map((b, i) => (
+            <li>
+              <p class="mono lp-num">{String(i + 1).padStart(2, "0")}</p>
+              <h3 class="lp-h">{b.h}</h3>
+              <p class="lp-p" set:html={b.p} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-rose lp-end">
+      <div class="wrap lp-end-in">
+        <div class="lp-end-grid">
+          <div class="brackets">
+            <h2 class="display-2 lp-end-title">Start free.</h2>
+          </div>
+          <div class="lp-end-act">
+            <p class="lp-end-label">Paste this line into Claude Code. Your agent sets up Kyde by itself.</p>
+            <pre class="code code-dark code-big"><code>Set up score.kyde.com/skill.md</code></pre>
+            <p class="lp-end-row">
+              <a href="/#q" class="btn btn-ink" data-umami-event="ccs-start-free">Start free →</a>
+              <a href={SKILL_URL} class="link-u mono" data-umami-event="ccs-inspect-skill">Inspect skill.md →</a>
+            </p>
+          </div>
+        </div>
+        <ul class="lp-fine">
+          {fine.map((f) => <li>{f}</li>)}
+          <li>Kyde is not Anthropic's <a href={ANTHROPIC} class="link-u">Claude Code Security</a>, which scans code for weaknesses. Kyde is a separate product and is not made by Anthropic.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <Footer links={labFooterLinks} />
+
+  <script is:inline>
+    // Copy icon on the code line (same as the home page).
+    const ICON_COPY = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/></svg>';
+    const ICON_OK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 8.5l3 3 7-7"/></svg>';
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "copy-ic";
+      b.setAttribute("aria-label", "Copy");
+      b.innerHTML = ICON_COPY;
+      b.addEventListener("click", () => {
+        try { navigator.clipboard.writeText(pre.querySelector("code").textContent); } catch (e) {}
+        b.innerHTML = ICON_OK;
+        setTimeout(() => { b.innerHTML = ICON_COPY; }, 1600);
+      });
+      pre.appendChild(b);
+    });
+  </script>
+</Base>
+
+<style>
+  /* Content is visible without JS and never waits for the scroll reveal. */
+  :global(.kx.lp section.reveal) { opacity: 1; transform: none; transition: none; }
+
+  .lp-card { margin: 0; width: 100%; max-width: 590px; justify-self: end; padding: clamp(24px, 2.8vw, 40px); }
+  .lp-kicker { font-size: var(--kx-sub); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 clamp(16px, 2vw, 28px); color: var(--color-ink-1); }
+  .kx .lp-how { margin: 0 0 clamp(40px, 5vw, 72px); }
+  .lp-why { font-size: 1rem; line-height: 1.45; color: #b5b5b5; margin: -16px 0 24px; }
+  .lp-ask { font-size: 1.125rem; line-height: 1.4; margin: 24px 0 0; }
+  .lp-head { display: flex; align-items: center; gap: 10px; font-size: 1rem; color: #e8e8e8; border-bottom: 1px solid #3a3a3a; padding-bottom: 16px; margin: 0 0 28px; }
+  .lp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-neon); flex: none; }
+  .lp-want { font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 28px; }
+  .lp-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--color-neon); color: var(--color-ink); font-size: 0.875rem; font-weight: 500; padding: 6px 12px 7px; margin: 0; }
+  .lp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .lp-btn { display: flex; justify-content: center; padding: 13px 16px 14px; font-size: 1rem; font-weight: 500; }
+  .lp-allow { background: #fff; color: var(--color-ink); }
+  .lp-deny { border: 1px solid #5a5a5a; color: #fff; }
+
+  .lp-blocks { margin: 0; }
+  .lp-num { font-size: 0.9375rem; margin: 0 0 clamp(20px, 2.4vw, 32px); }
+  .lp-h { font-size: var(--kx-h3, 1.75rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; }
+  .lp-p { font-size: var(--kx-body-l, 1.125rem); line-height: 1.4; margin: 0; max-width: 30ch; color: var(--color-ink-1); }
+
+  .lp-end-in { padding-block: clamp(72px, 9vw, 128px) clamp(40px, 5vw, 64px); }
+  .lp-end-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+  @media (min-width: 1024px) { .lp-end-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 96px); } }
+  .lp-end-title { max-width: 14ch; }
+  .lp-end-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 20px 0 0; }
+  .lp-end-label { font-size: var(--kx-body-l, 1.125rem); line-height: 1.4; margin: 0 0 14px; }
+  .lp-fine { list-style: none; margin: clamp(56px, 7vw, 96px) 0 0; padding: 20px 0 0; border-top: 1px solid var(--color-line-0, rgba(0,0,0,.15)); display: grid; gap: 10px; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-1); max-width: 80ch; }
+  .lp-fine .link-u { color: inherit; }
+  @media (max-width: 480px) { .lp-end .code-big { font-size: 0.95rem; white-space: nowrap; } }
+  @media (max-width: 1023px) { .lp-card { justify-self: start; } }
+</style>

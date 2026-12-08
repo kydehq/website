@@ -1,0 +1,201 @@
+---
+// Live since Joerg 2026-12-08 (via CoS t39). Was draft branch drafts/security-fintech.
+// Joerg 2026-12-08: plain words (texts approved); design round 4 uses the
+// home page's building blocks: bracket hero, the badge as a dark console card
+// with lime accent, checkout as a second card joined by a line, numbered
+// columns, closing band. Shine is not advertised on its own: the badge is
+// what Score measures, Shine only signs it.
+// Round 5 (Joerg 08.12.): text verbatim from 01-kyde-company/04_marketing/
+// website/2026-12-08-fintech-text-joerg.md, changed only where a statement
+// is not true (reasons reported to t39):
+//   kicker "Know who you're dealing with" -> "Know how the agent behaves"
+//     (claim 27, D-039: Kyde does not establish identity)
+//   "know what it's allowed to do" -> "see whether it has rules": the
+//     statement carries only a hash of the rules, not their content
+//   "Steps stopped: 3" -> "rarely": holds_band is a band (none|low|elevated
+//     per 100 runs, 90 days), no raw count by design (D-069)
+//   "Activity: Within expected range" -> "Based on 412 runs" (runs is live;
+//     Kyde measures no activity volume, the band already says "expected")
+//   "start to deviate" -> "clearly deviate" (claim 7: subtle change not
+//     reliably)
+//   long dashes -> comma or middle dot
+// Badge fields as live in Shine claims v1 (Score v0.11.23+, shine.kyde.com
+// 0.3.0, checked 2026-12-07): band + score, compliance.days ("Rules set"),
+// holds_band, runs; "Checked just now" = fresh challenge per check.
+// Kyde statements from public-claims 3, 5, 9 and draft 27. D-039: never
+// "safe", "secure", "authenticated" as a promise. Legal 2026-12-07: "can keep
+// signing", and the line that Kyde is no credit, fraud, identity or KYC check.
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import { labFooterLinks } from "../data/lab-footer";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/lab.css";
+
+const TITLE = "Check the agent before it pays";
+
+const blocks = [
+  { h: "It learns what's normal", p: "Kyde learns how each agent behaves over time and detects when its actions clearly deviate." },
+  { h: "It checks the rules", p: "You define what an agent is allowed to do. Kyde tracks whether it stays within those boundaries and flags unusual behavior." },
+  { h: "A fresh check every time", p: "At checkout, the agent gets checked again. Kyde returns a fresh, signed result." },
+];
+const fine = [
+  "Kyde never reads prompts or conversation content. The badge is not a guarantee that an agent is safe. It provides information about its observed behavior. The decision to accept its actions remains yours.",
+  "A hijacked agent may still have a valid identity and signing key. That's why checking its behavior matters.",
+  "Kyde is not a credit, fraud, identity or KYC check.",
+];
+const TAGLINE = "Kyde monitors agent activity and detects deviations from expected behavior, including drift, hijacking through prompt injection and loops. Any model. Any vendor. On-premise with Kyde Control. Built in Europe.";
+const CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 8.5l3 3 7-7"/></svg>';
+---
+
+<Base
+  title={`${TITLE} | Kyde`}
+  description="A badge on the agent shows whether it still acts as usual and keeps its rules. Your checkout checks it before the agent pays."
+>
+  <LabNav />
+
+  <main class="kx lp">
+    <section class="surface-rose hero">
+      <div class="wrap hero-grid">
+        <div class="brackets hero-brackets">
+          <p class="lp-kicker">Know how the agent behaves.</p>
+          <p class="lp-kicker-line">Before an AI agent acts, see whether it has rules and whether it sticks to them.</p>
+          <h1 class="hero-title">Check the agent before it pays.</h1>
+          <p class="hero-line">A signature tells you which agent you're dealing with. Kyde shows whether it still behaves as expected.</p>
+        </div>
+
+        <figure class="fi-fig" aria-label="Example of the Kyde badge: 86, acts as expected. Rules set 42 days ago. Steps held: rarely. Based on 412 runs. Checked just now, signed and fresh per check. Check the badge, then pay.">
+          <div class="console fi-badge">
+            <div class="fi-top">
+              <img src="/kyde-logo.svg" alt="" class="fi-mark" width="70" height="20" />
+              <span class="mono fi-kind">Example · The Kyde badge</span>
+            </div>
+                        <p class="fi-score"><span class="fi-num">86</span><span class="fi-band mono">Acts as expected</span></p>
+            <dl class="fi-rows">
+              <div><dt>Rules set</dt><dd>42 days ago</dd></div>
+              <div><dt>Steps held</dt><dd>rarely</dd></div>
+              <div><dt>Based on</dt><dd>412 runs</dd></div>
+              <div><dt>Checked</dt><dd>just now</dd></div>
+            </dl>
+            <p class="console-foot mono">Signed · Fresh per check</p>
+          </div>
+          <div class="fi-link" aria-hidden="true"></div>
+          <div class="fi-checkout">
+            <ol class="fi-steps">
+              <li><span class="fi-tick fi-tick-on" set:html={CHECK} />Check the badge.</li>
+              <li><span class="fi-tick" set:html={CHECK} />Then pay.</li>
+            </ol>
+          </div>
+        </figure>
+      </div>
+      <div class="dots-band" aria-hidden="true"></div>
+    </section>
+
+    <section class="surface-paper">
+      <div class="wrap sec">
+        <h2 class="h1 lp-how">How it works</h2>
+        <ul class="triggers lp-blocks">
+          {blocks.map((b, i) => (
+            <li>
+              <p class="mono lp-num">{String(i + 1).padStart(2, "0")}</p>
+              <h3 class="lp-h">{b.h}</h3>
+              <p class="lp-p">{b.p}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="surface-rose lp-end">
+      <div class="wrap lp-end-in">
+        <div class="lp-end-grid">
+          <div class="brackets">
+            <h2 class="display-2 lp-end-title">Want the badge at your checkout?</h2>
+          </div>
+          <div class="lp-end-act">
+            <p class="lp-end-lead">Let customers check an agent before they let it pay.</p>
+            <p class="lp-end-row">
+              <a href="mailto:hello@kyde.com?subject=Agent%20badge%20for%20checkout" class="btn btn-ink" data-umami-event="fintech-contact">Talk to us →</a>
+            </p>
+            <p class="lp-end-label"><strong>Building the agent?</strong> Add Kyde to your agent. Paste this into it:</p>
+            <pre class="code code-dark code-big"><code>Set up score.kyde.com/skill.md</code></pre>
+          </div>
+        </div>
+        <ul class="lp-fine">
+          {fine.map((f) => <li>{f}</li>)}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <Footer links={labFooterLinks} tagline={TAGLINE} />
+
+  <script is:inline>
+    // Copy icon on the code line (same as the home page).
+    const ICON_COPY = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/></svg>';
+    const ICON_OK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 8.5l3 3 7-7"/></svg>';
+    document.querySelectorAll("pre.code").forEach((pre) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "copy-ic";
+      b.setAttribute("aria-label", "Copy");
+      b.innerHTML = ICON_COPY;
+      b.addEventListener("click", () => {
+        try { navigator.clipboard.writeText(pre.querySelector("code").textContent); } catch (e) {}
+        b.innerHTML = ICON_OK;
+        setTimeout(() => { b.innerHTML = ICON_COPY; }, 1600);
+      });
+      pre.appendChild(b);
+    });
+  </script>
+</Base>
+
+<style>
+  /* Content is visible without JS and never waits for the scroll reveal. */
+  :global(.kx.lp section.reveal) { opacity: 1; transform: none; transition: none; }
+
+  .fi-fig { margin: 0; width: 100%; max-width: 590px; justify-self: end; display: grid; }
+  .fi-badge { padding: clamp(24px, 2.8vw, 40px); }
+  .fi-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #3a3a3a; padding-bottom: 16px; margin-bottom: 24px; }
+  .fi-mark { height: 20px; width: auto; display: block; }
+  .fi-kind { font-size: 0.8125rem; color: #9a9a9a; }
+  .fi-score { display: flex; align-items: baseline; gap: 16px; margin: 0 0 24px; }
+  .fi-num { font-size: clamp(4.5rem, 7vw, 6.5rem); line-height: 0.9; letter-spacing: -0.06em; color: var(--color-neon); }
+  .fi-band { background: var(--color-neon); color: var(--color-ink); font-size: 0.875rem; font-weight: 500; padding: 5px 10px 6px; }
+  .fi-rows { margin: 0; }
+  .fi-rows > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #3a3a3a; font-size: 1rem; }
+  .fi-rows dt { color: #b5b5b5; }
+  .fi-rows dd { margin: 0; display: flex; align-items: center; gap: 10px; }
+  .kx .fi-badge .console-foot { margin-top: 12px; }
+
+  .fi-link { position: relative; height: 40px; }
+  .fi-link::before { content: ''; position: absolute; left: 40px; top: 0; bottom: 0; border-left: 1px solid var(--color-ink); }
+  .fi-checkout { background: #fff; border: 1px solid var(--color-ink); padding: 20px clamp(24px, 2.8vw, 40px) 22px; }
+  .fi-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fi-steps li { display: flex; align-items: center; gap: 12px; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .fi-tick { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--color-ink); flex: none; }
+  .fi-tick-on { background: var(--color-neon); }
+
+  .lp-blocks { margin: 0; }
+  .lp-num { font-size: 0.9375rem; margin: 0 0 clamp(20px, 2.4vw, 32px); }
+  .lp-h { font-size: var(--kx-h3, 1.75rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 12px; }
+  .lp-p { font-size: var(--kx-body-l, 1.125rem); line-height: 1.4; margin: 0; max-width: 30ch; color: var(--color-ink-1); }
+
+  .lp-end-in { padding-block: clamp(72px, 9vw, 128px) clamp(40px, 5vw, 64px); }
+  .lp-end-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+  @media (min-width: 1024px) { .lp-end-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 96px); } }
+  .lp-end-title { max-width: 14ch; }
+  .lp-end-row { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 0; }
+  .lp-end-label { font-size: var(--kx-body-l, 1.125rem); line-height: 1.4; color: var(--color-ink-1); margin: 40px 0 14px; }
+  .lp-end-label strong { font-weight: 500; color: var(--color-ink); }
+  .lp-end-lead { font-size: var(--kx-sub); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 20px; max-width: 26ch; }
+  .lp-kicker { font-size: var(--kx-sub); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .lp-kicker-line { font-size: var(--kx-body-l, 1.125rem); line-height: 1.4; color: var(--color-ink-1); margin: 0 0 clamp(20px, 2.6vw, 36px); max-width: 40ch; }
+  .kx .lp-how { margin: 0 0 clamp(40px, 5vw, 72px); }
+  .lp-fine { list-style: none; margin: clamp(56px, 7vw, 96px) 0 0; padding: 20px 0 0; border-top: 1px solid var(--color-line-0, rgba(0,0,0,.15)); display: grid; gap: 10px; font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-1); max-width: 80ch; }
+  .lp-fine .link-u { color: inherit; }
+  @media (max-width: 480px) { .lp-end .code-big { font-size: 0.95rem; white-space: nowrap; } }
+  @media (max-width: 1023px) { .fi-fig { justify-self: start; } }
+  @media (max-width: 480px) { .fi-steps { grid-template-columns: 1fr; } }
+</style>
