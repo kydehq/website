@@ -10,7 +10,7 @@ Base URL: `https://score.kyde.com`. Authentication: the `x-kyde-key` header. Mac
 | Method | Path | Does |
 | --- | --- | --- |
 | `POST` | `/score/v0/keys` | Create a key. Optional body `{"webhook_url": "https://…"}` |
-| `PATCH` | `/score/v0/keys` | Add or change the webhook |
+| `PATCH` | `/score/v0/keys` | Add or change the webhook while the key is unclaimed. After the claim, only the human sets it in the dashboard |
 | `DELETE` | `/score/v0/keys` | Revoke the key and delete all its data |
 | `POST` | `/v1/traces`, `/v1/logs`, `/v1/metrics` | OTLP/HTTP ingest, JSON or protobuf |
 | `GET` | `/score/v0/scores` | Current score per agent |

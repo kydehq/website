@@ -55,7 +55,7 @@ Any other MCP client:
 | --- | --- |
 | `create_key` | Creates a key, optionally with a webhook URL |
 | `get_scores` | Current score of every agent under the key |
-| `set_webhook` | Adds or changes the webhook |
+| `set_webhook` | Adds or changes the webhook while the key is unclaimed. After the claim, only the human sets it in the dashboard |
 | `claim_key` | Attaches a human's email for the dashboard and human-only controls |
 | `rebaseline` | Forgets an agent's baseline and relearns it from the next 30 runs over at least 3 days. History stays |
 | `revoke_key` | Deletes the key and all its data. Requires `confirm: true` |

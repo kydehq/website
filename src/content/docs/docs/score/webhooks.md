@@ -7,7 +7,7 @@ KYDE Score sends you a POST when one of your agents changes. A webhook serves ev
 
 ## Set it up
 
-You can set the webhook in the dashboard under **notifications**, or with the API:
+You can set the webhook in the dashboard under **notifications**. While the key is unclaimed, the API works too. After the claim, only the human sets it in the dashboard, because the webhook receives the signed answer links of the alerts.
 
 ```bash
 curl -s -X PATCH https://score.kyde.com/score/v0/keys \
