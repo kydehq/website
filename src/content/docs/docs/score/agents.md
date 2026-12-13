@@ -15,7 +15,7 @@ Set up score.kyde.com/skill.md
 
 The agent reads the skill, checks for an existing key, creates one if needed, sets the environment variables and verifies that data arrives. It asks you for a webhook URL and tells you if the key stays poll-only.
 
-This works for any agent with a shell or an OpenTelemetry SDK, not only Claude Code: Grok CLI, Codex, OpenCode, or your own agent in Python or Node. The agent integrates itself; it should never install Claude Code or another agent product as a substitute. Setup is done when your agent appears in `get_scores`, not when the key or dashboard is active.
+This works for any agent with a shell or an OpenTelemetry SDK, not only Claude Code: Grok CLI, OpenCode, or your own agent in Python or Node. The agent integrates itself; it should never install Claude Code or another agent product as a substitute. Setup is done when your agent appears in `get_scores`, not when the key or dashboard is active.
 
 ## Skill file
 

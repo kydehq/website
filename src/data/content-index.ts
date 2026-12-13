@@ -425,7 +425,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "Integrations",
-    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, Codex, OpenCode, LangChain, Grok CLI and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
+    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, OpenCode, LangChain, Grok CLI and agentgateway; not supported: Codex (not yet), the normal Claude chat and voice platform webhooks.",
     href: "/integrations/",
   },
   {

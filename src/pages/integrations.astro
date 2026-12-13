@@ -4,7 +4,8 @@
 // OpenTelemetry: setups documented in /docs/score/ but without a dated test
 // of ours, plus agentgateway from its own attribute reference (checked
 // 2026-12-03, evidence in 01-kyde-company/02_market/competition/evidence/).
-// Not supported: Claude chat (claim 14), voice platform webhooks (claim 23).
+// Not supported: Claude chat (claim 14), voice platform webhooks (claim 23),
+// Codex (t4r test 13.12.2026: Score drops its logs, 0 tool calls counted).
 // No sub-pages until an entry is Tested (no scaled template pages). Moving an
 // entry up needs a proof and a public-claims entry.
 import Base from "../layouts/Base.astro";
@@ -29,7 +30,6 @@ const tested: Entry[] = [
 const otel: Entry[] = [
   { name: "Any OpenTelemetry SDK", what: "Your own agent code. Kyde reads OTLP over HTTP, protobuf or JSON.", how: "Four environment variables: endpoint, protocol, key header, service name.", link: { label: "Quickstart, Any OTel SDK", href: QS } },
   { name: "OpenTelemetry Collector", what: "When telemetry has to be filtered before it leaves your network. You can drop or hash attributes first; Kyde still scores.", how: "One more exporter in the Collector.", link: { label: "Quickstart, OTel Collector", href: QS } },
-  { name: "Codex", what: "OpenAI's coding agent.", how: "The four variables.", link: { label: "Quickstart", href: QS } },
   { name: "OpenCode", what: "The open source coding agent.", how: "The four variables.", link: { label: "Quickstart", href: QS } },
   { name: "LangChain and other frameworks", what: "Works when a GenAI instrumentation emits gen_ai tool spans. Other spans are ignored.", how: "The four variables plus the framework's OpenTelemetry instrumentation.", link: { label: "Quickstart", href: QS } },
   { name: "Grok CLI", what: "Needs its own opt-in. It always reports the service name grok-cli, so all Grok CLI agents under one key score as one agent.", how: "Its opt-in variable plus the exporter variables.", link: { label: "Quickstart, Grok CLI tab", href: QS } },
@@ -37,6 +37,7 @@ const otel: Entry[] = [
 ];
 
 const unsupported: Entry[] = [
+  { name: "Codex", what: "Not supported yet. Codex sends OpenTelemetry, but in a log format Kyde does not read yet, so its tool calls are not counted and Codex agents are not scored.", how: "" },
   { name: "The normal Claude chat", what: "Conversations in the Claude chat send no telemetry Kyde can read, so they cannot be scored. Only Claude Code and Cowork are visible.", how: "" },
   { name: "ElevenLabs, Vapi, Retell", what: "Kyde does not read the webhooks of voice agent platforms. A voice agent is visible only if its own code sends OpenTelemetry tool spans.", how: "" },
 ];
@@ -50,7 +51,7 @@ const levels = [
 
 <Base
   title="Integrations: where Kyde works, and where it doesn't | Kyde"
-  description="Kyde reads OpenTelemetry. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, Codex, OpenCode, LangChain, agentgateway. Not supported: voice webhooks."
+  description="Kyde reads OpenTelemetry. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, OpenCode, LangChain, agentgateway. Not supported yet: Codex, voice webhooks."
 >
   <LabNav />
 
