@@ -17,7 +17,7 @@ const breadcrumbSchema = {
 const faqs = [
   {
     q: "What is the difference between AI safety and AI governance?",
-    a: "AI safety is about the model: whether it behaves predictably, avoids harmful outputs and follows instructions reliably. AI governance is about the deployment: what the system is allowed to do, who authorized it and whether that can be shown later. A safe model deployed without governance can still create compliance risk, and a well-governed deployment of an imperfect model is easier to control and review."
+    a: "AI safety is about the model: whether it behaves predictably, avoids harmful outputs and follows instructions reliably. AI governance is about the deployment: what the system is allowed to do, who authorized it and whether that can be shown later. A well-evaluated model deployed without governance can still create compliance risk, and a well-governed deployment of an imperfect model is easier to control and review."
   },
   {
     q: "Does AI governance require changes to existing agents?",
@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: "How does MCP (Model Context Protocol) affect AI agent governance?",
-    a: "MCP gives agents a standard way to connect directly to databases, APIs, file systems and SaaS tools. That widens what an agent can do and removes the application layer that used to act as an informal checkpoint. A governance layer therefore needs to see and apply policy to MCP tool calls, not only to model calls, or it will miss much of what the agent does."
+    a: "MCP gives agents a standard way to connect directly to databases, APIs, file systems and SaaS tools. That widens what an agent can do and removes the application layer that used to act as an informal checkpoint. A governance layer therefore needs to see and apply policy to MCP tool calls as well as model calls, or it will miss much of what the agent does."
   },
   {
     q: "Who in the enterprise owns AI agent governance?",
@@ -119,7 +119,7 @@ const faqSchema = {
                   ["#the-four-requirements", "The four requirements: identity, scope, enforcement, ledger"],
                   ["#regulatory-context", "The regulatory context"],
                   ["#architecture", "What governance infrastructure has to do"],
-                  ["#vendor-landscape", "Navigating the vendor landscape"],
+                  ["#vendor-landscape", "The vendor market"],
                   ["#faq", "FAQ"],
                   ["#resources", "Related resources"],
                 ].map(([href, label]) => (
@@ -174,7 +174,7 @@ const faqSchema = {
                 {
                   n: "01",
                   label: "Identity",
-                  body: "Each agent needs an identity that is assigned and verified outside the agent itself, so that every action can be attributed to a specific agent, acting for a specific owner. An identity the agent asserts about itself is easy to forge. Without a reliable identity, an investigation cannot tell which agent did what, or on whose behalf."
+                  body: "Each agent needs an identity that is assigned and checked outside the agent itself, so that every action can be attributed to a specific agent, acting for a specific owner. An identity the agent asserts about itself is easy to forge. Without a reliable identity, an investigation cannot tell which agent did what, or on whose behalf."
                 },
                 {
                   n: "02",
@@ -184,7 +184,7 @@ const faqSchema = {
                 {
                   n: "03",
                   label: "Enforcement",
-                  body: "Some actions should be stopped before they happen, not just reported afterwards. A layer that only records is an audit tool. Enforcement means an out-of-policy action, such as reading a restricted source or calling a disallowed tool, is held or blocked before it reaches the target system. For high-stakes actions, finding out the next day is too late."
+                  body: "Some actions should be stopped before they happen. A report afterwards comes too late. A layer that only records is an audit tool. Enforcement means an out-of-policy action, such as reading a restricted source or calling a disallowed tool, is held or blocked before it reaches the target system. For high-stakes actions, finding out the next day is too late."
                 },
                 {
                   n: "04",
@@ -205,7 +205,7 @@ const faqSchema = {
             </div>
 
             <p>
-              These are architectural requirements rather than a feature list, and they depend on each other. Identity without enforcement tells you who acted but cannot stop them. Enforcement without a record leaves no way to show what was allowed or blocked. And a record kept inside the system it describes is harder to rely on when something goes wrong.
+              These are architectural requirements, and they depend on each other. Identity without enforcement tells you who acted but cannot stop them. Enforcement without a record leaves no way to show what was allowed or blocked. And a record kept inside the system it describes is harder to rely on when something goes wrong.
             </p>
 
             <h2 id="regulatory-context">The regulatory context</h2>
@@ -239,19 +239,19 @@ const faqSchema = {
               <strong>Independent of the model provider.</strong> Many fleets use several providers at once, for example OpenAI for some tasks, Anthropic for others and local models where data cannot leave the network. A layer that covers one provider leaves the rest unmanaged, so it has to work across all of them without changes to the agents.
             </p>
             <p>
-              <strong>Able to act, not only observe.</strong> Observability records what happened. Governance also decides what is allowed to happen and can hold or block an action before it reaches its target. For high-stakes actions, that ability is what separates the two.
+              <strong>Able to act as well as observe.</strong> Observability records what happened. Governance also decides what is allowed to happen and can pause or block an action before it reaches its target. For high-stakes actions, that ability is what separates the two.
             </p>
             <p>
               A policy on paper does not stop an agent at three in the morning. What makes it hold is noticing, during operation, when an agent does something other than its job, and having a control outside the agent that can stop it. <a href="/rogue-ai-agents/">How agents go off course →</a> · <a href="/ai-agent-kill-switch/">A kill switch for AI agents →</a>
             </p>
             <p>
-              <a href="/blog/missing-layer-agent-architecture/">Why governance belongs in the agent harness, not the agent core →</a>
+              <a href="/blog/missing-layer-agent-architecture/">Why governance belongs in the agent harness →</a>
             </p>
             <p>
               <a href="/guides/governance-checklist/">A checklist of documentation and technical controls to have in place before an audit →</a>
             </p>
 
-            <h2 id="vendor-landscape">Navigating the vendor landscape</h2>
+            <h2 id="vendor-landscape">The vendor market</h2>
             <p>
               The market for tools that oversee AI agents is growing faster than its vocabulary. Products in three different categories describe themselves as "AI governance", but they solve different problems at different layers.
             </p>
@@ -261,7 +261,7 @@ const faqSchema = {
               <li><span><strong>Governance infrastructure</strong> (for example Kyde) applies behavioral policy as actions happen, writes a tamper-evident record of each action routed through it and runs independently of the agents. Its job is control and evidence.</span></li>
             </ul>
             <p>
-              The categories complement each other rather than compete. A security tool does not replace a record of what was authorized, and an observability tool does not hold an action for review. Knowing which problem each solves is the first step toward a complete setup.
+              The categories complement each other. A security tool does not replace a record of what was authorized, and an observability tool does not pause an action for review. Knowing which problem each solves is the first step toward a complete setup.
             </p>
             <p>
               <a href="/blog/ai-governance-three-categories/">A fuller breakdown of the three categories →</a>
@@ -296,7 +296,7 @@ const faqSchema = {
                 {
                   label: "Article",
                   title: "The Missing Layer in Every Agent Architecture",
-                  desc: "Why the agent harness, not the agent core, is where enterprise governance must live.",
+                  desc: "Why enterprise governance must live in the agent harness.",
                   href: "/blog/missing-layer-agent-architecture/",
                 },
                 {
@@ -326,13 +326,13 @@ const faqSchema = {
                 {
                   label: "Article",
                   title: "What the UK's Digital Regulators Said About Agentic AI",
-                  desc: "The DRCF foresight paper on agentic AI: not policy, but a clear look at where the CMA, FCA, ICO and Ofcom see risk.",
+                  desc: "The DRCF foresight paper on agentic AI: a clear look at where the CMA, FCA, ICO and Ofcom see risk, ahead of any policy.",
                   href: "/blog/drcf-agentic-ai-foresight/",
                 },
                 {
                   label: "Guide",
                   title: "EU AI Act Compliance for AI Agents",
-                  desc: "The regulatory obligations that make governance infrastructure mandatory, not optional.",
+                  desc: "The regulatory obligations that make governance infrastructure mandatory.",
                   href: "/eu-ai-act-compliance/",
                 },
               ].map(({ label, title, desc, href }) => (
@@ -349,7 +349,7 @@ const faqSchema = {
 
             <!-- KYDE CTA -->
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">KYDE Gateway</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">Kyde Gateway</p>
               <p class="text-base font-semibold text-ink-0 mb-2">Behavioral scoring for AI agents, with a gateway that can act on it.</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde lets teams give AI agents real authority and still show regulators and stakeholders what those agents did and under what mandate. Kyde Control provides agent identity, behavioral scope, blocking before execution and a tamper-evident record of every action routed through it. It runs outside your agents, works across model providers and needs no changes to agent code.

@@ -45,7 +45,7 @@ curl -s https://score.kyde.com/score/v0/scores -H "x-kyde-key: <KEY>"
 
 | Field | Meaning |
 | --- | --- |
-| `status` | `learning` until `runs_needed` runs are seen, then `scored` |
+| `status` | `learning` until `runs_needed` tasks are seen, then `scored` |
 | `score`, `band` | 0 to 100 and `normal`, `watch` or `deviating`. `null` while learning |
 | `alarms` | What the detectors flagged |
 | `baseline_fingerprint` | Identifies the frozen baseline the score is measured against |
@@ -68,7 +68,7 @@ Kyde posts on every band change, the first score and a recovery included, and on
  "after_rebaseline": false, "rebaselined_at": null}
 ```
 
-**Verify:** the header `x-kyde-signature` carries `sha256=<hex>`, the HMAC-SHA256 of the raw body, keyed with your scoring key. Delivery is best effort: one attempt, one retry after 30 seconds. Poll `/score/v0/scores` if you must not miss a change.
+**Check:** the header `x-kyde-signature` carries `sha256=<hex>`, the HMAC-SHA256 of the raw body, keyed with your scoring key. Delivery is best effort: one attempt, one retry after 30 seconds. Poll `/score/v0/scores` if you must not miss a change.
 
 All events and fields, verification code, Slack in one step, test events and the delivery log: [Webhooks](/docs/score/webhooks/).
 
@@ -79,7 +79,7 @@ curl -s -X POST https://score.kyde.com/score/v0/agents/<service_name>/rebaseline
   -H "x-kyde-key: <KEY>"
 ```
 
-For an intended change, such as a new model or a new task, that left an agent deviating. Kyde forgets the baseline and learns it again from the next 30 runs over at least 3 days. Records and alarms stay stored, and the agent carries `rebaselined_at` from then on.
+For an intended change, such as a new model or a new task, that left an agent deviating. Kyde forgets the baseline and learns it again from the next 30 tasks over at least 3 days. Records and alarms stay stored, and the agent carries `rebaselined_at` from then on.
 
 ## Delete everything
 

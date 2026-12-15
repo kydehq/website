@@ -1,74 +1,43 @@
 ---
+// About (Joerg 15.12.2026): the mission text, in English here and in German
+// at /de/ueber-kyde/ (pair in src/data/locales.ts). Adapted to the house rules:
+// no long dashes, no "verifiable", no "X, not Y".
 import Base from "../layouts/Base.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 ---
 
 <Base
-    title="Company | Kyde"
-    description="Kyde builds behavioral scoring for AI agents. Agents are attacked around the clock and can go wrong on their own, and in both cases every single action is allowed. Kyde learns how each agent behaves and catches the one that no longer behaves like itself. Engineered in Germany."
+    title="About Kyde: the contractual foundation for the machine economy | Kyde"
+    description="Kyde translates the principles of law and contract into deterministic infrastructure for AI agents: explicit task boundaries before execution, mathematical continuity during runtime, and lasting records that any external counterparty can check. Built in Europe."
 >
     <Navbar />
 
-    <main>
+    <main class="kx ab">
+        <article class="ab-wrap">
+            <p class="ab-cap">About Kyde</p>
+            <h1 class="ab-h1">The contractual foundation for the machine economy.</h1>
 
-        <!-- ══════════ HERO ══════════ -->
-        <section data-surface="blush" class="page-hero relative overflow-hidden">
-            <div class="bg-grid absolute inset-0 pointer-events-none"></div>
-            <div class="relative max-w-7xl mx-auto px-6 pt-36 pb-24 md:pt-48 md:pb-36 md:border-x md:border-line-0">
-
-                <p class="hero-label">(Company)</p>
-
-                <h1 class="hero-h1 max-w-4xl text-4xl font-bold text-ink-0 uppercase tracking-tight md:text-5xl lg:text-6xl">
-                    Agents act in your name. We watch how they behave.
-                </h1>
-                <p class="mt-8 text-lg text-ink-1 leading-relaxed max-w-2xl">
-                    Kyde is behavioral scoring for AI agents. We learn how each one normally behaves, score every run against it, and raise the alarm when it stops behaving like itself.
-                </p>
-
+            <div class="ab-body">
+                <p>Human society does not run on trust alone. It runs on law and contracts: shared rules that define what a party may do, make obligations checkable, and give strangers the confidence to transact. Without that institutional order, markets do not scale.</p>
+                <p>We are entering a machine economy where autonomous agents no longer just assist. They execute, transact and interact at speeds no human can supervise. Once software gains real operational capacity, informal guardrails and probabilistic oversight break down. An economy of autonomous actors cannot function on intent or guesswork. It requires the same structural rigor that enabled human commerce to grow.</p>
+                <p>Our mission at Kyde is to build that foundation. We translate the principles of law and contract into deterministic infrastructure for AI agents: explicit task boundaries before execution, mathematical continuity during runtime, and lasting records that any external counterparty can check. We build the system that makes the behavior of machines accountable.</p>
             </div>
-        </section>
 
-        <!-- ══════════ BODY ══════════ -->
-        <section class="relative">
-            <div class="relative max-w-7xl mx-auto px-6 py-24 md:py-32 md:border-x md:border-line-0">
-                <div class="grid md:grid-cols-[200px_1fr] gap-8 items-start">
-
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-ink-0">About</p>
-                        <p class="mt-2 font-mono text-xs text-ink-1">[KYDE]</p>
-                    </div>
-
-                    <div class="space-y-8 max-w-2xl">
-                        <p class="text-lg leading-relaxed text-ink-1">
-                            AI agents now move money, answer customers, change code and touch data. They are attacked around the clock: manipulated documents, injected instructions, fraud aimed at the agent instead of the person. And they can go wrong on their own: after a model update, in a loop, or when they lose track of the task.
-                        </p>
-                        <p class="text-lg leading-relaxed text-ink-1">
-                            In both cases every single action is allowed. It uses real credentials and real tools, so access control has nothing to object to. The only question left is whether the agent still behaves like itself.
-                        </p>
-                        <p class="text-lg leading-relaxed text-ink-1">
-                            That is what Kyde measures. Deterministic statistics, no language model in the verdict, and the same records always give the same score. Companies that need to stop an agent, not only see it, run the Kyde Gateway in their own network: the agent goes into quarantine, a human decides what happens next, and every action lands in a signed record.
-                        </p>
-
-                        <p class="text-base leading-relaxed text-ink-1">
-                            Early stage. Engineered in Germany. We work with teams that run AI in production, starting with automations that move money.
-                        </p>
-
-                        <div class="pt-4">
-                            <a
-                                href="mailto:hello@kyde.com"
-                                class="inline-flex items-center gap-2 border border-line-0 px-6 py-3.5 text-xs font-mono uppercase tracking-[0.1em] text-ink-1 hover:border-line-1 hover:text-ink-0 transition-all"
-                            >
-                                hello@kyde.com
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
+            <p class="ab-contact">Kyde is built in Europe. <a href="mailto:hello@kyde.com">hello@kyde.com</a></p>
+        </article>
     </main>
 
     <Footer />
 </Base>
+
+<style>
+    .ab { background: #F4F3F1; color: #1C1A1B; }
+    .ab-wrap { max-width: var(--kx-max); padding: var(--kx-hero-top) var(--kx-pad) clamp(110px, 11vw, 170px); }
+    .ab-cap { margin: 0 0 20px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #5E585A; }
+    .ab-h1 { margin: 0; max-width: 18ch; font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.4rem, 5.2vw, 4.6rem); line-height: 1.02; letter-spacing: -0.015em; }
+    .ab-body { margin-top: clamp(40px, 5vw, 72px); max-width: 62ch; display: grid; gap: 1.2em; }
+    .ab-body p { margin: 0; font-family: var(--font-serif); font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: 1.5; }
+    .ab-contact { margin: clamp(40px, 5vw, 64px) 0 0; padding-top: 18px; max-width: 62ch; border-top: 1px solid rgba(28, 26, 27, .14); font-family: var(--font-mono); font-size: .8125rem; color: #5E585A; }
+    .ab-contact a { color: #1C1A1B; }
+</style>

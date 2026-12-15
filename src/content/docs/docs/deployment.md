@@ -5,25 +5,25 @@ description: "How to deploy the Kyde Gateway: architecture, sizing, Docker Compo
 
 > **Applies to Kyde Gateway `v0.3.1`** · last reviewed 2026-07-14.
 
-This guide describes how to install and run the Kyde Gateway — the `kyde`
-proxy plus its UI and DLP sidecars — on a single host, from a first
+This guide describes how to install and run the Kyde Gateway: the `kyde`
+proxy plus its UI and DLP sidecars: on a single host, from a first
 `docker compose up` to TLS, backups, and day-2 operations.
 
 Two **editions** of the gateway exist, selected purely by which images you
 run (see [§3](#3-the-two-knobs-edition-and-posture)):
 
-- **Public / starter** — `ghcr.io/kydehq/gateway/{gateway,ui}`, built from
+- **Public / starter**: `ghcr.io/kydehq/gateway/{gateway,ui}`, built from
   this repository by `.github/workflows/release-docker.yml`. Hash-chained but
   unsigned ledger, observe-only DLP.
-- **Enterprise** — `ghcr.io/kydehq/gateway-distribution/*`, licensed images
+- **Enterprise**: `ghcr.io/kydehq/gateway-distribution/*`, licensed images
   with Ed25519/TPM audit signing and inline enforcement, built by the private
   `gateway-enterprise` pipeline (see [`ci.md`](https://github.com/kydehq/gateway/blob/main/docs/ci.md)).
 
 Two **deployment paths** are supported:
 
-1. **Docker Compose** — recommended for staging and production. Brings up the
+1. **Docker Compose**: recommended for staging and production. Brings up the
    gateway, dashboard API, UI, and DLP services as a single unit.
-2. **Local pip install** — for development, debugging, or embedding the proxy
+2. **Local pip install**: for development, debugging, or embedding the proxy
    in an existing Python environment ([§8](#8-deployment-b--local-pip-install)).
 
 For using the deployed system (roles, alerts, policies), see the
@@ -100,11 +100,11 @@ Up to seven containers, one docker network, one public entry point
 | `kyde-gateway` | `${GATEWAY_REPO}/gateway` | internal `:8000` | LLM proxy. Auto-detects upstream from path. 4 uvicorn workers. Reached via `kyde-ui :4000`. |
 | `postgres` | `postgres:16-alpine` | internal `:5432` | Behavioral ledger, users, DLP alerts. The only stateful tier that needs a backup story. |
 | `dlp-regex` | `${DLP_REPO}/dlp-classifier-regex` | internal `:8000` | Regex DLP engine (Presidio / Gitleaks / OWASP CRS / Google DLP patterns). Always on. |
-| `dlp-bert` | `${DLP_REPO}/dlp-classifier-bert` | internal `:8000` | Neural DLP classifier. Optional — `--profile with-bert`. |
-| `kyde-validator` | `ollama/ollama:latest` | internal `:11434` | Local Gemma 3 4B via Ollama. Used by the dashboard to re-check flagged alerts; not inline in the request path. Optional — `--profile validator`. First start pulls ~3 GB of weights. |
+| `dlp-bert` | `${DLP_REPO}/dlp-classifier-bert` | internal `:8000` | Neural DLP classifier. Optional - `--profile with-bert`. |
+| `kyde-validator` | `ollama/ollama:latest` | internal `:11434` | Local Gemma 3 4B via Ollama. Used by the dashboard to re-check flagged alerts; not inline in the request path. Optional - `--profile validator`. First start pulls ~3 GB of weights. |
 
 `${GATEWAY_REPO}` is the edition switch (`gateway` = public, this repo;
-`gateway-distribution` = enterprise) — see [§3](#3-the-two-knobs-edition-and-posture).
+`gateway-distribution` = enterprise): see [§3](#3-the-two-knobs-edition-and-posture).
 The DLP sidecar images ship from the licensed `gateway-distribution` registry
 in both editions (`DLP_REPO`).
 
@@ -124,10 +124,10 @@ in both editions (`DLP_REPO`).
 
 | Volume | Holds | Backup? |
 | --- | --- | --- |
-| `postgres-data` | Ledger, users, DLP alerts. | **Yes — nightly `pg_dump`.** |
-| `kyde-store` | Ed25519 signing keys (`signing.key`, `signing.pub`) on the enterprise edition, plus the SMTP secret key. Shared between proxy (signs) and API (verifies). | Yes — backup once after `/setup`. |
-| `dlp-models` | BERT model weights (~1 GB). | Optional — can be re-downloaded. |
-| `kyde-validator-models` | Ollama/Gemma weights (~3 GB). | Optional — can be re-downloaded. |
+| `postgres-data` | Ledger, users, DLP alerts. | **Yes - nightly `pg_dump`.** |
+| `kyde-store` | Ed25519 signing keys (`signing.key`, `signing.pub`) on the enterprise edition, plus the SMTP secret key. Shared between proxy (signs) and API (verifies). | Yes - backup once after `/setup`. |
+| `dlp-models` | BERT model weights (~1 GB). | Optional - can be re-downloaded. |
+| `kyde-validator-models` | Ollama/Gemma weights (~3 GB). | Optional - can be re-downloaded. |
 
 ---
 
@@ -137,13 +137,13 @@ in both editions (`DLP_REPO`).
 
 | Component | Version | Notes |
 | --- | --- | --- |
-| Linux / macOS host | — | A container-capable OS. Windows works via WSL2. |
+| Linux / macOS host | - | A container-capable OS. Windows works via WSL2. |
 | Docker Engine | ≥ 24.0 | Required for the Compose path. |
 | Docker Compose | v2 plugin | `docker compose` (not legacy `docker-compose`). |
 | Python | ≥ 3.11 | Only needed for the pip-based install. |
 | Open ports | 4000, 8080, 8081, 8501 | UI (agent proxy + admin) and direct dev ports. Adjust in `docker-compose.override.yml` if conflicting. |
 | Outbound HTTPS | 443 | To reach OpenAI / Anthropic / Gemini / Copilot / GHCR. |
-| TPM 2.0 device (optional) | — | Enterprise edition only, for hardware-backed signing. |
+| TPM 2.0 device (optional) | - | Enterprise edition only, for hardware-backed signing. |
 
 For production sizing (CPU/RAM/disk for a real user population), see
 [§4](#4-sizing).
@@ -151,8 +151,8 @@ For production sizing (CPU/RAM/disk for a real user population), see
 ### 2.2 Accounts and registry access
 
 - The **public images** (`ghcr.io/kydehq/gateway/*`) pull anonymously once
-  published — no GitHub account needed.
-- The **licensed images** (`ghcr.io/kydehq/gateway-distribution/*` — the
+  published: no GitHub account needed.
+- The **licensed images** (`ghcr.io/kydehq/gateway-distribution/*`: the
   enterprise gateway/UI **and the DLP sidecars in both editions**) require a
   GitHub account with read access to the `kydehq` packages, granted by Kyde.
   Log in once before pulling:
@@ -170,12 +170,12 @@ For production sizing (CPU/RAM/disk for a real user population), see
 ### 2.3 Network
 
 - **Outbound HTTPS (443)** from the host to:
-  - `ghcr.io` — pull images.
-  - `ollama.com` — pull Gemma weights (first start only, `--profile validator`).
+  - `ghcr.io`: pull images.
+  - `ollama.com`: pull Gemma weights (first start only, `--profile validator`).
   - Whichever LLM providers your users will call
     (`api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`,
     `api.githubcopilot.com`, …).
-- **Two DNS names** recommended for production — one for the admin UI, one
+- **Two DNS names** recommended for production: one for the admin UI, one
   for the LLM proxy endpoint that agents will use. Example:
   - `gateway.company.com` → admin UI (`kyde-ui :80`)
   - `llm.company.com` → LLM proxy (`kyde-ui :4000`)
@@ -194,15 +194,13 @@ need to provide the delivery path; your admins will then configure
 credentials and policy through the **Settings** page (admin UI). At
 deploy time, make sure the following is in place:
 
-- An authenticated SMTP relay reachable from the `kyde-api` container —
-  typically on **587 (STARTTLS)** or **465 (implicit TLS / SMTPS)**.
+- An authenticated SMTP relay reachable from the `kyde-api` container: typically on **587 (STARTTLS)** or **465 (implicit TLS / SMTPS)**.
   Plaintext `25` is supported for test environments only. (In the dev
   posture, `--profile dev` starts a `mailpit` mail-trap instead.)
 - **Outbound egress** from the host on whichever submission port you
   pick. Add it to the outbound allow-list alongside `ghcr.io` and the
   LLM provider endpoints (see §2.3).
-- A **From address** on a domain your relay is authorized to send for —
-  misaligned senders will either bounce or land in spam.
+- A **From address** on a domain your relay is authorized to send for: misaligned senders will either bounce or land in spam.
 - The SMTP password is stored **encrypted at rest** with an AES-GCM-256
   key at `/home/kyde/.agent-ledger/smtp_aes.key` inside the
   `kyde-store` volume. The key is generated automatically on first
@@ -214,13 +212,13 @@ deploy time, make sure the following is in place:
 
 Credentials, trigger policy (e.g. only on first detection vs every
 occurrence), and the auditor-recipient model are configured by an
-administrator through the admin UI after deployment — see the
+administrator through the admin UI after deployment: see the
 [`user manual`](/docs/user-manual/) for the step-by-step.
 
 ### 2.6 DLP scanners
 
 The DLP pipeline runs as sidecars (`dlp-regex` always on, `dlp-bert`
-opt-in — see §1) and is fully wired into the stack — no deploy-time
+opt-in (see §1) and is fully wired into the stack) no deploy-time
 configuration is required. In production the regex pattern packs ship baked
 into the `dlp-regex` image and load automatically; in the dev posture the
 repo's [`dlp-patterns/`](https://github.com/kydehq/gateway/tree/main/dlp-patterns) directory is mounted instead so
@@ -228,7 +226,7 @@ patterns can be edited locally (see [§10.3](#103-dlp-patterns)).
 
 Alert review, allowlist management, the "Reapply allowlist" workflow,
 dedup behavior, and the alert-lifecycle states are day-to-day operations
-rather than deployment concerns — see the [`user manual`](/docs/user-manual/).
+rather than deployment concerns: see the [`user manual`](/docs/user-manual/).
 
 ---
 
@@ -237,18 +235,18 @@ rather than deployment concerns — see the [`user manual`](/docs/user-manual/).
 The Compose setup is driven by **one base file** plus small overlays. Two
 independent choices decide what you run:
 
-- **Edition — starter vs enterprise.** Purely an *image* choice, selected by the
+- **Edition: starter vs enterprise.** Purely an *image* choice, selected by the
   `GATEWAY_REPO` env var:
-  - `gateway` → `ghcr.io/kydehq/gateway/gateway` — the public core: unsigned,
+  - `gateway` → `ghcr.io/kydehq/gateway/gateway`: the public core: unsigned,
     observe-only. `signing`/`enforce` are simply not installed in the image.
   - `gateway-distribution` → the licensed image with Ed25519/TPM audit signing
     and inline enforcement.
 
-  Nothing in the Compose YAML changes between editions — only the image
+  Nothing in the Compose YAML changes between editions: only the image
   reference. The enterprise gateway image is built and published by the private
   `gateway-enterprise` pipeline (see [`ci.md`](https://github.com/kydehq/gateway/blob/main/docs/ci.md)).
 
-- **Posture — dev vs prod.** Selected by *which overlay file* you merge:
+- **Posture: dev vs prod.** Selected by *which overlay file* you merge:
   - **dev** → `docker-compose.override.yml`, auto-merged by a bare
     `docker compose up`. Builds the image locally and publishes ports to the
     host.
@@ -260,9 +258,9 @@ Files at a glance:
 
 | File | Role | When loaded |
 | --- | --- | --- |
-| `docker-compose.yml` | base — services, internal ports, image via `${GATEWAY_REPO}` | always |
-| `docker-compose.override.yml` | dev overlay — local build + host ports | auto (bare `up`) |
-| `docker-compose.prod.yml` | prod overlay — pull, loopback, limits | explicit `-f` |
+| `docker-compose.yml` | base - services, internal ports, image via `${GATEWAY_REPO}` | always |
+| `docker-compose.override.yml` | dev overlay - local build + host ports | auto (bare `up`) |
+| `docker-compose.prod.yml` | prod overlay - pull, loopback, limits | explicit `-f` |
 | `docker-compose.regex-dev.yml` | swap in a locally-built `dlp-regex:local` | explicit `-f`, opt-in |
 | `.env.starter` / `.env.prod` / `.env.enterprise-dev` | edition + version selection | `--env-file` |
 
@@ -325,9 +323,9 @@ Why 32 GB RAM? Container limits stacked (prod overlay):
 | `dlp-bert` | 4 GB | Model weights + inference. |
 | `kyde-validator` | 4 GB | Gemma 3 4B on CPU. |
 | `kyde-gateway` | 1 GB | 4 uvicorn workers. |
-| `kyde-api` | 512 MB | — |
+| `kyde-api` | 512 MB | - |
 | `kyde-ui` | 128 MB | nginx. |
-| `dlp-regex` | 256 MB | — |
+| `dlp-regex` | 256 MB | - |
 | **Subtotal** | **~12 GB** | Leaves ~20 GB for OS, page cache, headroom. |
 
 ### Disk sizing
@@ -344,7 +342,7 @@ Why 32 GB RAM? Container limits stacked (prod overlay):
 
 ### GPU (optional, requires a compose override)
 
-GPUs are **not required** — the CPU host above is sized for ~250 users.
+GPUs are **not required**: the CPU host above is sized for ~250 users.
 
 The stock `docker-compose.yml` runs everything on CPU. GPU access is
 **not wired in by default**: neither `dlp-bert` nor `kyde-validator`
@@ -385,7 +383,7 @@ Then add `-f docker-compose.gpu.yml` to your usual `docker compose` command.
 Notes and caveats:
 
 - **Ollama / kyde-validator** auto-detects the GPU once the device is
-  passed in and will offload Gemma 3 4B automatically — expect 30–60×
+  passed in and will offload Gemma 3 4B automatically: expect 30–60×
   speedup versus CPU.
 - **dlp-bert** uses the GPU only if the image is the CUDA build of
   PyTorch. Confirm with your Kyde contact which `DLP_BERT_VERSION` tag
@@ -395,7 +393,7 @@ Notes and caveats:
 
 ---
 
-## 5. Deployment A — Docker Compose, dev posture
+## 5. Deployment A: Docker Compose, dev posture
 
 The dev posture builds the gateway and UI images locally from this repo and
 publishes every service's port to the host. Use it for development and
@@ -424,11 +422,11 @@ DLP_BERT_ENABLED=true
 HF_USER_ORG=kydehq
 ```
 
-Dashboard authentication is DB-backed — no credentials live in env vars.
+Dashboard authentication is DB-backed: no credentials live in env vars.
 On first start the UI routes you to `/setup` to create the admin account;
 subsequent users are added from the admin's **Users** page.
 
-Never commit `.env` — it should be in `.gitignore`.
+Never commit `.env`: it should be in `.gitignore`.
 
 ### 5.3 Start the stack
 
@@ -439,11 +437,11 @@ docker compose up -d --build
 This builds the starter `kyde-gateway`/`kyde-api` images and the `kyde-ui`
 image from the repo, pulls the `dlp-regex` sidecar, and starts five services:
 
-- `kyde-gateway` — LLM proxy + `/health`, direct dev port **8081**
-- `kyde-api` — admin JSON API + auth flows, direct dev port **8501**
-- `kyde-ui` — nginx: admin surface on **8080**, agent LLM proxy on **4000**
-- `dlp-regex` — regex DLP engine, dev port **8002**
-- `postgres` — ledger + users + DLP alerts, loopback **5432**
+- `kyde-gateway`: LLM proxy + `/health`, direct dev port **8081**
+- `kyde-api`: admin JSON API + auth flows, direct dev port **8501**
+- `kyde-ui`: nginx: admin surface on **8080**, agent LLM proxy on **4000**
+- `dlp-regex`: regex DLP engine, dev port **8002**
+- `postgres`: ledger + users + DLP alerts, loopback **5432**
 
 `dlp-bert`, `kyde-validator`, and `mailpit` are off by default; start them with
 `--profile with-bert`, `--profile validator`, or `--profile dev` respectively.
@@ -470,10 +468,10 @@ All services should be `healthy` within ~40 seconds (if you enabled
 
 ### 5.5 Generate signing keys (enterprise edition only)
 
-The **starter** edition has no signing code — its ledger is hash-chained but
+The **starter** edition has no signing code: its ledger is hash-chained but
 unsigned, so there is no key to generate. On the **enterprise** edition the
 ledger is signed with an Ed25519 key stored in the shared `kyde-store` volume.
-Run `keygen` inside either container — the other picks it up automatically:
+Run `keygen` inside either container: the other picks it up automatically:
 
 ```bash
 docker compose exec kyde-gateway kyde keygen --type local
@@ -484,7 +482,7 @@ For TPM-backed signing, see [§8.5](#85-tpm-backed-signing-enterprise-edition-op
 ### 5.6 Point an agent at the gateway
 
 A single gateway instance handles **all supported providers simultaneously**.
-The upstream is auto-detected from the request path — no `UPSTREAM`
+The upstream is auto-detected from the request path: no `UPSTREAM`
 environment variable, no headers, no per-provider configuration. Explicit
 prefixes (`/openai/`, `/anthropic/`, `/claude/`, `/gemini/`, `/copilot/`)
 take precedence; otherwise `/v1/messages` is routed to Anthropic and
@@ -510,7 +508,7 @@ See the [reference](/docs/reference/#multi-provider-routing) for the full provid
 
 In dev the admin surface is on host port **8080** (the UI's `:80` listener).
 
-**First start — bootstrap the admin.** Open `http://localhost:8080/`; on an
+**First start: bootstrap the admin.** Open `http://localhost:8080/`; on an
 empty DB the UI routes you to `/setup` to create the admin account. The
 username is fixed as `admin`; pick an email + a password meeting the policy
 (≥ 12 chars, 1 upper, 1 lower, 1 digit, 1 special). You are logged in
@@ -526,7 +524,7 @@ accounts, and soft-delete.
 | --- | --- |
 | `viewer` | All metadata: entries, agents, tokens, hashes, signatures, tool-call names and arguments, incidents, DLP alerts (scanner/score/status/finding labels). Message bodies and DLP `matched_value` / `context_snippet` are redacted with a placeholder. |
 | `auditor` | Everything a viewer sees, **plus** the captured prompt/reasoning bodies (`Reasoning Context (Why)`, `Full Message History`, per-session `why_last`) and the raw DLP finding values. An auditor implicitly has viewer capability. |
-| `admin` | All metadata + the Users page. Admins are **not** implicitly auditors — to inspect message bodies an admin must also hold the auditor role. Admins cannot grant themselves the auditor role (a different admin must do it, or the admin creates a dedicated auditor account). |
+| `admin` | All metadata + the Users page. Admins are **not** implicitly auditors - to inspect message bodies an admin must also hold the auditor role. Admins cannot grant themselves the auditor role (a different admin must do it, or the admin creates a dedicated auditor account). |
 
 Enforcement is server-side: `/api/entry/{ref}` returns `content_redacted: true`
 and empty `why_parsed` / `full_messages_parsed` for anyone without the auditor
@@ -539,7 +537,7 @@ Give it to the user out-of-band; on their first login they are forced to set
 a new password meeting the same policy.
 
 **Account lockout.** Three consecutive failed logins lock the account. An
-admin unlocks it from the Users page — there is no time-based auto-unlock.
+admin unlocks it from the Users page: there is no time-based auto-unlock.
 
 ### 5.8 Updating
 
@@ -554,7 +552,7 @@ Ledger data and model caches live in named volumes (`postgres-data`,
 
 ---
 
-## 6. Deployment A-prod — Production overlay with published images
+## 6. Deployment A-prod: Production overlay with published images
 
 For production hosts, merge `docker-compose.prod.yml` **on top of** the base
 `docker-compose.yml`. Key differences from the dev posture:
@@ -566,7 +564,7 @@ For production hosts, merge `docker-compose.prod.yml` **on top of** the base
 - `restart: always` replaces `unless-stopped`.
 - Resource limits, graceful stop timeouts, and JSON log rotation (10 MB × 5
   files per service) are set.
-- The **edition** is chosen entirely by the env file (`GATEWAY_REPO`) — the
+- The **edition** is chosen entirely by the env file (`GATEWAY_REPO`): the
   same prod overlay serves the enterprise image (`.env.prod`) or the public
   starter image (`.env.starter`) with no YAML change.
 
@@ -636,7 +634,7 @@ curl -fsS http://127.0.0.1:4000/healthz
 curl -fsS http://127.0.0.1:4000/health
 ```
 
-Nothing is reachable from outside the host yet — `kyde-ui` is bound to
+Nothing is reachable from outside the host yet: `kyde-ui` is bound to
 `127.0.0.1` on both ports. That is intentional; §6.3 puts TLS in front.
 
 ### 6.3 Put TLS in front
@@ -646,10 +644,10 @@ HAProxy / cloud ALB) terminating TLS and forwarding to the two UI
 listeners. The two listeners have different needs:
 
 - **Agent proxy (`:4000`)** is public-facing and carries streaming LLM
-  responses — `proxy_buffering off` is mandatory.
+  responses: `proxy_buffering off` is mandatory.
 - **Admin surface (`:8080`)** is for operators. Put it on a separate hostname
   and gate it with mTLS, IP allow-listing, or an OIDC auth proxy. Never expose
-  it on the same public hostname as the LLM gateway — keeping them on separate
+  it on the same public hostname as the LLM gateway: keeping them on separate
   hostnames is what makes the IP allow-list on the admin side actually
   meaningful.
 
@@ -720,7 +718,7 @@ docker compose up -d
 ```
 
 Named volumes (`postgres-data`, `kyde-store`, `dlp-models`) are preserved
-across upgrades — your ledger, DLP alerts, users, and signing keys survive.
+across upgrades: your ledger, DLP alerts, users, and signing keys survive.
 
 ---
 
@@ -731,21 +729,21 @@ across upgrades — your ledger, DLP alerts, users, and signing keys survive.
 Open `https://gateway.company.com/` in a browser (or `http://localhost:8080/`
 in dev). Because the database is empty, the UI routes you to `/setup`. Pick:
 
-- **email** — your administrator's email
-- **password** — ≥ 12 chars, at least one upper, lower, digit, special
+- **email**: your administrator's email
+- **password**: ≥ 12 chars, at least one upper, lower, digit, special
 
 The username is fixed as `admin`. You are logged in automatically after
 setup. From here:
 
-- **Users page** — add regular users, set roles, reset passwords.
-- **Alerts page** — review DLP alerts, optionally re-validate through
+- **Users page**: add regular users, set roles, reset passwords.
+- **Alerts page**: review DLP alerts, optionally re-validate through
   `kyde-validator`.
-- **Ledger page** — browse request/response entries.
-- **Configuration page** — see the active upstream routing table.
+- **Ledger page**: browse request/response entries.
+- **Configuration page**: see the active upstream routing table.
 
 ### 7.2 Generate and back up the signing keys (enterprise edition only)
 
-Generate the Ed25519 key once (first run only — see §5.5 for details, or
+Generate the Ed25519 key once (first run only: see §5.5 for details, or
 [§8.5](#85-tpm-backed-signing-enterprise-edition-optional) for TPM):
 
 ```bash
@@ -762,13 +760,13 @@ docker compose cp kyde-gateway:/home/kyde/.agent-ledger \
 Store this somewhere only your security team can reach. If you lose it, the
 old ledger entries can still be *read*, but no new signatures will verify
 against the new key after a re-keygen. (The starter edition has no signing
-keys, but the same volume holds the SMTP secret key — see §2.5.)
+keys, but the same volume holds the SMTP secret key: see §2.5.)
 
 ### 7.3 Point agents at the gateway
 
 The gateway auto-routes based on the URL path. Point each client at
 `https://llm.company.com/` with the **same API key the client would
-normally use** — auth headers are passed through untouched.
+normally use**: auth headers are passed through untouched.
 
 ```bash
 # OpenAI-style clients (VS Code, Cursor, many SDKs)
@@ -792,7 +790,7 @@ automatically, e.g. `https://llm.company.com/ollama/v1/…`.
 
 ---
 
-## 8. Deployment B — Local pip install
+## 8. Deployment B: Local pip install
 
 Use this path for development, or if you want to run the gateway without
 Docker.
@@ -808,7 +806,7 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-This installs the `kyde` CLI entry point (starter/core only — the enterprise
+This installs the `kyde` CLI entry point (starter/core only: the enterprise
 `signing`/`enforce` packages come from the separate `kyde-enterprise` wheel).
 
 ### 8.2 Generate signing keys (enterprise edition only)
@@ -868,7 +866,7 @@ For hardware-rooted trust:
    ```
 
 4. Generate the key: `kyde keygen --type tpm`.
-5. Verify: `kyde key` — the active key should report `ECDSA-P256` and
+5. Verify: `kyde key`: the active key should report `ECDSA-P256` and
    `TPM Status: ✓`.
 
 The private key never leaves the TPM; only the public key is exported.
@@ -908,7 +906,7 @@ docker compose exec -T postgres \
 ```
 
 Also back up the `kyde-store` volume (signing keys on enterprise, SMTP secret
-key on both editions — see §7.2). Without the signing keys, no previously
+key on both editions: see §7.2). Without the signing keys, no previously
 signed entry can be verified even if the ledger data is intact. For
 compliance-grade point-in-time recovery (WAL archiving across the day), layer
 `pgBackRest` or `barman` on top of the cluster.
@@ -1005,15 +1003,14 @@ Ports exposed on the host differ by posture:
 | --- | --- | --- | --- |
 | `127.0.0.1:4000` | `kyde-ui:4000` | Agent LLM proxy | Public, via reverse-proxy TLS |
 | `127.0.0.1:8080` | `kyde-ui:80` | Admin surface | Internal only |
-| (none) | `kyde-gateway` / `kyde-api` / `dlp-*` | — | Internal (`expose`) |
+| (none) | `kyde-gateway` / `kyde-api` / `dlp-*` | - | Internal (`expose`) |
 
-### 10.2 Upstream routing — `config.yaml`
+### 10.2 Upstream routing: `config.yaml`
 
 The repo-root [`config.yaml`](https://github.com/kydehq/gateway/blob/main/config.yaml) is mounted into both
 `kyde-gateway` and `kyde-api` at `/app/config.yaml`. Entries add new upstreams
 or override the built-in defaults (`openai`, `anthropic`, `gemini`,
-`copilot`). Adding an entry makes the name a valid path prefix immediately —
-no rebuild needed:
+`copilot`). Adding an entry makes the name a valid path prefix immediately: no rebuild needed:
 
 ```yaml
 upstreams:
@@ -1035,13 +1032,13 @@ full format.
 The regex engine ships with five pattern packs baked into the `dlp-regex`
 image: `common_regex`, `gitleaks`, `google_dlp`, `owasp_crs`, `presidio`
 (sources in [`dlp-patterns/`](https://github.com/kydehq/gateway/tree/main/dlp-patterns)). In production they load
-from the image — to add or change patterns, deploy an updated `dlp-regex`
+from the image: to add or change patterns, deploy an updated `dlp-regex`
 image and bump `DLP_REGEX_VERSION` (§6.4). In the dev posture the local
 `dlp-patterns/` directory is mounted instead, so pattern edits apply on
 restart without a rebuild.
 
 Allowlisting and tuning which findings become alerts is done at runtime from
-the admin UI — see the [`user manual`](/docs/user-manual/).
+the admin UI: see the [`user manual`](/docs/user-manual/).
 
 ---
 
@@ -1065,7 +1062,7 @@ Your host-level reverse proxy is buffering. Set `proxy_buffering off;`
 and `proxy_read_timeout 600s;` on the `:4000` server block (see §6.3).
 
 **Dashboard redirects to `/setup` and no admin exists.** Expected on a fresh
-install — complete the form to create the admin account. If you see `/setup`
+install: complete the form to create the admin account. If you see `/setup`
 unexpectedly, the `users` table is empty; check the `postgres` volume is
 mounted and you're connected to the right DB.
 
@@ -1075,7 +1072,7 @@ page. There is no time-based auto-unlock.
 **Locked out of all admin accounts.** See [§9.4](#94-admin-recovery).
 
 **Message bodies show "auditor role required".** The signed-in user does not
-hold the `auditor` role. Grant it from the admin's Users page — note an
+hold the `auditor` role. Grant it from the admin's Users page: note an
 admin cannot grant themselves the auditor role; either another admin does
 it, or create a dedicated auditor account.
 
@@ -1090,12 +1087,12 @@ that everything is suppressed (`DLP_*_THRESHOLD=1.0` stores nothing). See the
 
 **`POSTGRES_PASSWORD must be set` at boot.** The env file was not passed.
 Use `--env-file .env.prod` (or `.env.starter`) on every `docker compose`
-invocation — or export `COMPOSE_ENV_FILE` (§6.2).
+invocation: or export `COMPOSE_ENV_FILE` (§6.2).
 
 **`kyde keygen` refuses to run.** A key already exists in `~/.agent-ledger/`
 (or the container volume). Re-run with `--force` only if you understand that
 signatures produced under the old key will no longer verify against the new
-public key. (Enterprise edition only — the starter edition does not sign.)
+public key. (Enterprise edition only: the starter edition does not sign.)
 
 **Ledger says entries don't verify after a restore.** The signing key in
 `kyde-store` was restored from a different generation than the ledger.
@@ -1115,7 +1112,7 @@ Licensed customers can reach Kyde at `support@kyde.com`. Include:
 
 ---
 
-## Appendix — Container changes: v0.1.3 → v0.3.x
+## Appendix: Container changes: v0.1.3 → v0.3.x
 
 For operators upgrading from the older `v0.1.3` deployment baseline, these are
 the practical container-level changes to account for:

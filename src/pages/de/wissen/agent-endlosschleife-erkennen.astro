@@ -125,10 +125,10 @@ const loopRows = [
 
             <h2>Warum Wiederholungen zählen das falsche Maß ist</h2>
             <p>
-              Die erste Idee ist meist, zu zählen, wie oft ein Tool in einem Lauf vorkommt, und ab einer Schwelle zu alarmieren. In der Praxis schlägt das bei fast jedem Agenten an. Agenten suchen, lesen, suchen wieder und lesen wieder, das gehört zur Arbeit. Dasselbe Tool viele Male in einem Lauf aufzurufen, ist Erkundung, kein Fehler.
+              Die erste Idee ist meist, zu zählen, wie oft ein Tool in einer Aufgabe vorkommt, und ab einer Schwelle zu alarmieren. In der Praxis schlägt das bei fast jedem Agenten an. Agenten suchen, lesen, suchen wieder und lesen wieder, das gehört zur Arbeit. Dasselbe Tool viele Male in einer Aufgabe aufzurufen, ist Erkundung und gehört zur Arbeit.
             </p>
             <p>
-              Zwei Details machen das Signal brauchbar. Erstens die Argumente vergleichen, nicht nur den Tool-Namen: Nach fünf verschiedenen Dingen zu suchen, ist Arbeit, fünfmal nach demselben zu suchen, nicht. Zweitens aufeinanderfolgende Wiederholungen zählen, nicht Wiederholungen irgendwo im Lauf. Ein Agent, der später zu einem Aufruf zurückkehrt, hat dazwischen meist etwas gelernt. Ein Agent, der dreimal hintereinander denselben Aufruf macht, nicht.
+              Zwei Details machen das Signal brauchbar. Erstens die Argumente mit vergleichen, zusätzlich zum Tool-Namen: Nach fünf verschiedenen Dingen zu suchen, ist Arbeit, fünfmal nach demselben zu suchen, nicht. Zweitens nur Wiederholungen zählen, die direkt aufeinander folgen. Ein Agent, der später zu einem Aufruf zurückkehrt, hat dazwischen meist etwas gelernt. Ein Agent, der dreimal hintereinander denselben Aufruf macht, nicht.
             </p>
 
             <h2>Eine Schleife erkennen, ohne Inhalte zu lesen</h2>
@@ -136,12 +136,12 @@ const loopRows = [
               Argumente zu vergleichen, scheint zu verlangen, dass man sie liest, und das wollen viele Teams keinem Überwachungsdienst erlauben. Ein Hash löst das. Der Agent oder seine Instrumentierung berechnet einen Hashwert der Parameter jedes Tool-Aufrufs und schickt nur diesen. Zwei identische Aufrufe ergeben denselben Hash, auf den Inhalt lässt er nicht schließen.
             </p>
             <p>
-              Mit Tool-Name und Parameter-Hash an jedem Aufruf wird eine Schleife zu einer einfachen, deterministischen Regel: dasselbe Tool mit demselben Hash, direkt hintereinander in einem Lauf. Dafür braucht es weder eine Lernphase noch ein Modell, das urteilt, deshalb greift die Regel ab dem ersten Lauf.
+              Mit Tool-Name und Parameter-Hash an jedem Aufruf wird eine Schleife zu einer einfachen, deterministischen Regel: dasselbe Tool mit demselben Hash, direkt hintereinander in einer Aufgabe. Dafür braucht es weder eine Lernphase noch ein Modell, das urteilt, deshalb greift die Regel ab der ersten Aufgabe.
             </p>
 
             <h2>Wie Kyde Score mit Schleifen umgeht</h2>
             <p>
-              Kyde Score zählt aufeinanderfolgende Aufrufe mit demselben Tool und demselben Parameter-Hash (<code>kyde.args.digest</code>) innerhalb eines Laufs. Ein anderer Aufruf dazwischen oder ein Aufruf ohne Hash setzt die Zählung zurück. Die Schleifenerkennung wartet nicht auf eine Baseline, sie greift also ab dem ersten Lauf:
+              Kyde Score zählt aufeinanderfolgende Aufrufe mit demselben Tool und demselben Parameter-Hash (<code>kyde.args.digest</code>) innerhalb eines Laufs. Ein anderer Aufruf dazwischen oder ein Aufruf ohne Hash setzt die Zählung zurück. Die Schleifenerkennung wartet nicht auf eine Baseline, sie greift also ab der ersten Aufgabe:
             </p>
             <div class="not-prose loop-table-wrap">
               <table class="loop-table">
@@ -154,12 +154,12 @@ const loopRows = [
               </table>
             </div>
             <p>
-              Die Baseline steht nach 30 Läufen über mindestens 3 Tage. Alarme aus der Lernphase bleiben gespeichert, zählen aber nicht in den späteren Score.
+              Die Baseline steht nach 30 Aufgaben über mindestens 3 Tage. Alarme aus der Lernphase bleiben gespeichert, zählen aber nicht in den späteren Score.
             </p>
 
             <h2>Den Hash mitsenden</h2>
             <p>
-              Ohne Parameter-Hash zählt Kyde Wiederholungen gar nicht, weil es einen identischen Aufruf nicht von einem berechtigten zweiten Aufruf desselben Tools unterscheiden kann. Die eigene Telemetrie von Claude Code und die Standard-Instrumentierungen von OpenTelemetry senden diesen Hash nicht. Kyde liest ihn aus <code>tool_result</code>-Log-Events, nicht aus Trace-Spans. Ergänzen Sie also ein Log-Event pro Tool-Aufruf, neben den Spans, die Sie schon senden:
+              Ohne Parameter-Hash zählt Kyde Wiederholungen gar nicht, weil es einen identischen Aufruf nicht von einem berechtigten zweiten Aufruf desselben Tools unterscheiden kann. In Claude Code mit dem Kyde-Hook sendet der Hook den Hash selbst, Kyde zählt Schleifen dann ohne eigenen Code. Die Standard-Instrumentierungen von OpenTelemetry senden ihn nicht. Für Ihren eigenen Agenten liest Kyde den Hash nur aus <code>tool_result</code>-Log-Events. Ergänzen Sie also ein Log-Event pro Tool-Aufruf, neben den Spans, die Sie schon senden:
             </p>
             <div class="not-prose">
               <pre class="loop-code"><code>{snippet}</code></pre>
@@ -171,13 +171,13 @@ const loopRows = [
               Eine Grenze noch: Kyde beobachtet nicht Ihre Rechnung. Es liest weder Token-Zahlen noch Kosten. Es beobachtet die Aufrufe, die sie verursachen.
             </p>
             <p>
-              Ein Schleifen-Alarm sagt Ihnen, dass ein Agent hängt. Den Lauf zu beenden, liegt bei Ihnen oder bei Kyde Control, dem Gateway im Datenpfad des Agenten, das in Ihrer eigenen Umgebung läuft und den nächsten Aufruf zurückhalten kann. <a href="/control/">So arbeitet Kyde Control (Englisch)</a>.
+              Ein Schleifen-Alarm sagt Ihnen, dass ein Agent hängt. Die Aufgabe zu beenden, liegt bei Ihnen oder bei Kyde selbst: Im eigenen Netz betrieben, sitzt Kyde im Datenpfad des Agenten und kann den nächsten Aufruf pausieren. <a href="/control/">So läuft Kyde im eigenen Netz (Englisch)</a>.
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score meldet einen Agenten, der denselben Aufruf wiederholt: ab drei identischen Aufrufen in Folge mit einem Alarm, ab zehn als außer Kontrolle geratenen Lauf. Das greift ab dem ersten Lauf, liest nur einen Hash der Parameter und schickt einen signierten Webhook, wenn der Score das Band wechselt.
+                Kyde Score meldet einen Agenten, der denselben Aufruf wiederholt: ab drei identischen Aufrufen in Folge mit einem Alarm, ab zehn als außer Kontrolle geratene Aufgabe. Das greift ab der ersten Aufgabe, liest nur einen Hash der Parameter und schickt einen signierten Webhook, wenn der Score das Band wechselt.
               </p>
               <a
                 href="/score/"

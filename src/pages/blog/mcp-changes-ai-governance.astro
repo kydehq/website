@@ -79,7 +79,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               Financial institutions are among the earliest serious adopters of MCP infrastructure, and for understandable reasons. Banks operate some of the most complex, fragmented system landscapes in any industry. Core banking systems, risk engines, compliance databases, trading infrastructure, customer data platforms, each built in a different era, each with its own integration pattern.
             </p>
             <p>
-              AI agents that can navigate this landscape directly, retrieving account data, checking compliance rules, executing transactions, generating regulatory reports, represent an enormous operational efficiency gain. MCP makes that possible without rebuilding the underlying systems.
+              AI agents that can work across these systems directly, retrieving account data, checking compliance rules, executing transactions, generating regulatory reports, represent an enormous operational efficiency gain. MCP makes that possible without rebuilding the underlying systems.
             </p>
             <p>
               The vision is straightforward: expose your core systems as MCP servers. Deploy agents with the right capabilities. Let the agents handle the workflows that currently require human navigation across a dozen different interfaces.
@@ -113,7 +113,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               The absence of a human in the loop, the fact that no application interface was involved, no employee clicked a button, does not create a legal shield. It removes one.
             </p>
             <p>
-              Regulators don't ask whether a human approved each action. They ask whether the organization had governance infrastructure in place. Whether actions were logged. Whether the record can be verified. Whether the organization can demonstrate what its agents did, why, and under what authority.
+              Regulators don't ask whether a human approved each action. They ask whether the organization had governance infrastructure in place. Whether actions were logged. Whether anyone outside can check the record. Whether the organization can demonstrate what its agents did, why, and under what authority.
             </p>
             <p>An MCP call with no governance layer is an undocumented organizational action.</p>
 
@@ -134,10 +134,10 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <h2>Where the governance layer needs to sit</h2>
             <p>
-              The lesson from the application layer's disappearance is that governance cannot be embedded in the thing being governed. Apps worked as control points because they sat between the user and the system. When the app goes away, the control point needs to move, not disappear.
+              The lesson from the application layer's disappearance is that governance cannot be embedded in the thing being governed. Apps worked as control points because they sat between the user and the system. When the app goes away, the control point needs to move with the agent.
             </p>
             <p>
-              A governance proxy that sits between agent and MCP server occupies exactly that position. Every call from every agent to every MCP server routes through it. Identity is verified. Scope is enforced. The call is signed and chained into a tamper-evident record before it reaches the target system.
+              A governance proxy that sits between agent and MCP server occupies exactly that position. Every call from every agent to every MCP server routes through it. Identity is checked. Scope is enforced. The call is signed and chained into a tamper-evident record before it reaches the target system.
             </p>
             <p>The MCP server doesn't need to be rebuilt. The agent doesn't need to be modified. The governance layer intercepts, governs, and forwards, invisibly, at under 100ms.</p>
 
@@ -149,15 +149,15 @@ import LegalNotice from '../../components/LegalNotice.astro';
               That will change. It always does. The question is whether it changes proactively, as enterprises design their MCP infrastructure with a governance layer from the start, or reactively, after an incident that makes the absence of governance undeniable.
             </p>
             <p>
-              Banks that are building MCP servers today are building the critical infrastructure of their next operating model. The governance layer that protects that infrastructure needs to be designed alongside it, not retrofitted after the first agent does something it shouldn't have.
+              Banks that are building MCP servers today are building the critical infrastructure of their next operating model. The governance layer that protects that infrastructure needs to be designed alongside it, before the first agent does something it shouldn't have.
             </p>
             <p>The app layer is going away. The control point it represented is not optional. It just needs to live somewhere else.</p>
 
             <!-- KYDE callout -->
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">KYDE</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde governs not just LLM calls but every tool your agents invoke through it, including MCP servers. Every call routed through the gateway is intercepted, traced to an agent identity, checked against role-based scope, and written into a tamper-evident audit trail. Tool calls through MCP are written and hash-chained, but they do not yet carry a session id, so they cannot be followed back to the conversation that caused them. The app layer disappears. The governance layer doesn't.
+                Kyde covers LLM calls and every tool your agents invoke through it, including MCP servers. Every call routed through the gateway is intercepted, traced to an agent identity, checked against role-based scope, and written into a tamper-evident audit trail. Tool calls through MCP are written and hash-chained, but they do not yet carry a session id, so they cannot be followed back to the conversation that caused them. The app layer disappears. The governance layer doesn't.
               </p>
               <button
                 onclick="openModal()"

@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import LegalNotice from "../components/LegalNotice.astro";
 
+// 2026-12-15, Score v0.12.0: the Claude Code hook (deploy/landing/hook.py
+// args_digest) sends kyde.args.digest itself, so loops count without a snippet.
 // Snippet and table checked 2026-12-04 against 04-kyde-score origin/main
 // 02956ae: canonical.records_from_otlp_logs keeps kyde.args.digest from
 // tool_result log events; records_from_otlp_traces does not read it (spans
@@ -125,10 +127,10 @@ const loopRows = [
 
             <h2>Why counting repeats is the wrong measure</h2>
             <p>
-              The first idea is usually to count how often each tool appears in a run and alert above a threshold. In practice this flags almost every agent. Agents search, read, search again and read again as part of normal work. Calling the same tool many times in one run is exploration, not a failure.
+              The first idea is usually to count how often each tool appears in a run and alert above a threshold. In practice this flags almost every agent. Agents search, read, search again and read again as part of normal work. Calling the same tool many times in one run is exploration and part of the work.
             </p>
             <p>
-              Two details make the signal useful. First, compare the arguments, not only the tool name: searching for five different things is work, searching for the same thing five times is not. Second, count consecutive repeats, not repeats anywhere in the run. An agent that comes back to a call later has usually learned something in between. An agent that makes the identical call three times in a row has not.
+              Two details make the signal useful. First, compare the arguments as well as the tool name: searching for five different things is work, searching for the same thing five times is not. Second, count only repeats that follow each other directly. An agent that comes back to a call later has usually learned something in between. An agent that makes the identical call three times in a row has not.
             </p>
 
             <h2>Detecting a loop without reading content</h2>
@@ -136,12 +138,12 @@ const loopRows = [
               Comparing arguments seems to require reading them, which many teams do not want a monitoring service to do. A hash avoids that. The agent or its instrumentation computes a digest of each tool call's parameters and sends only the digest. Two identical calls produce the same digest. Nothing about the content can be recovered from it.
             </p>
             <p>
-              With the tool name and a parameter digest on every call, a loop becomes a simple, deterministic rule: the same tool with the same digest, called back to back within one run. It needs no learning period and no model to judge it, so it works from the very first run.
+              With the tool name and a parameter digest on every call, a loop becomes a simple, deterministic rule: the same tool with the same digest, called back to back within one run. It needs no learning period and no model to judge it, so it works from the very first task.
             </p>
 
             <h2>How Kyde Score handles loops</h2>
             <p>
-              Kyde Score counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one run. A different call in between, or a call without a digest, starts the count again. Loop detection does not wait for a baseline, so it works from the first run:
+              Kyde Score counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one task. A different call in between, or a call without a digest, starts the count again. Loop detection does not wait for a baseline, so it works from the first task:
             </p>
             <div class="not-prose loop-table-wrap">
               <table class="loop-table">
@@ -154,12 +156,12 @@ const loopRows = [
               </table>
             </div>
             <p>
-              The baseline is ready after 30 runs over at least 3 days. Alarms from the learning phase stay on record but do not count toward the later score.
+              The baseline is ready after 30 tasks over at least 3 days. Alarms from the learning phase stay on record but do not count toward the later score.
             </p>
 
             <h2>Send the digest</h2>
             <p>
-              Without a parameter digest, Kyde does not count repeats at all, because it cannot tell an identical call from a legitimate second call to the same tool. Claude Code's own telemetry and standard OpenTelemetry instrumentations do not send that digest. Kyde reads it from <code>tool_result</code> log events, not from trace spans. So add one log event per tool call, next to the spans you already send:
+              Without a parameter digest, Kyde does not count repeats at all, because it cannot tell an identical call from a legitimate second call to the same tool. In Claude Code with the Kyde hook, the hook sends the digest, so Kyde counts loops with no code of your own. Standard OpenTelemetry instrumentations do not send it. For your own agent, Kyde reads the digest from <code>tool_result</code> log events only, so add one log event per tool call, next to the spans you already send:
             </p>
             <div class="not-prose">
               <pre class="loop-code"><code>{snippet}</code></pre>
@@ -171,13 +173,13 @@ const loopRows = [
               One more limit: Kyde does not watch your bill. It does not read token counts or costs. It watches the calls that produce them.
             </p>
             <p>
-              A loop alarm tells you an agent is stuck. Ending the run is up to you, or to Kyde Control, the gateway that sits in the agent's path, runs in your own environment and can hold the next call. <a href="/control/">How Kyde Control works</a>.
+              A loop alarm tells you an agent is stuck. Ending the task is up to you, or to Kyde itself: run in your own network, Kyde sits in the agent's path and can pause the next call. <a href="/control/">How Kyde runs in your network</a>.
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde Score</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score flags an agent that repeats the same call: from three identical calls in a row it raises an alarm, from ten it marks the run as runaway. It works from the first run, reads only a hash of the parameters, and sends a signed webhook when the score changes band.
+                Kyde Score flags an agent that repeats the same call: from three identical calls in a row it raises an alarm, from ten it marks the task as runaway. It works from the first task, reads only a hash of the parameters, and sends a signed webhook when the score changes band.
               </p>
               <a
                 href="/score/"

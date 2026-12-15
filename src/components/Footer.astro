@@ -1,62 +1,22 @@
 ---
 import { localeOf } from "../data/locales";
-import { SERVICES } from "../data/features";
-import { INDUSTRIES } from "../data/industries";
+import { labFooterLinks } from "../data/lab-footer";
 
+// One footer for every page since the relaunch (14.12.2026): the link set
+// of the new pages, plus the terms. German pages add Impressum and
+// Datenschutz under their German names, which German law expects.
 const footerLinks = {
-    Products: [
-        { label: "Kyde Score", href: "/" },
-        { label: "Kyde Control", href: "/control/" },
-        { label: "Stop and quarantine", href: "/control#control" },
-        { label: "Evidence", href: "/control#verify" },
-        { label: "Pricing", href: "/pricing/" },
-        { label: "Behavioral Drift", href: "/behavioral-drift/" },
-        { label: "Documentation", href: "/docs/" },
-    ],
-    Services: [
-        { label: "AI Workers", href: "/services/" },
-        { label: "The Audit", href: "/audit/" },
-    ],
-    Industries: [
-        { label: "Overview", href: "/industries/" },
-        ...INDUSTRIES.filter((i) => i.page).map((i) => ({ label: i.name, href: `/industries/${i.slug}/` })),
-    ],
-    Learn: [
-        { label: "All resources", href: "/resources/" },
-        { label: "EU AI Act Compliance", href: "/eu-ai-act-compliance/" },
-        { label: "Qualified Electronic Ledger (eIDAS)", href: "/qualified-electronic-ledger/" },
-        { label: "AI Agent Governance", href: "/ai-agent-governance/" },
-        { label: "Zero Trust for Agents", href: "/zero-trust-for-ai-agents/" },
-        { label: "Behavioral Drift", href: "/behavioral-drift/" },
-        { label: "Rogue AI Agents", href: "/rogue-ai-agents/" },
-        { label: "AI Agent Incidents", href: "/incidents/" },
-        { label: "OpenTelemetry GenAI Conventions", href: "/blog/genai-semantic-conventions-drift/" },
-        { label: "Drift Survey (paper)", href: "https://doi.org/10.5281/zenodo.24013163" },
-        { label: "Shadow Agents", href: "/shadow-ai/" },
-        { label: "Glossary", href: "/glossary/" },
-        { label: "FAQ", href: "/faq/" },
-        { label: "RSS", href: "/rss.xml" },
-    ],
-    Company: [
-        { label: "About", href: "/company/" },
-        { label: "Privacy & Imprint", href: "/legal/" },
-        { label: "Terms", href: "/terms/" },
-    ],
+    ...labFooterLinks,
+    Company: [...labFooterLinks.Company, { label: "Terms", href: "/terms/" }],
 };
-
-// German law wants the provider identification immediately reachable and
-// recognizable as such. A German reader should not have to guess that an
-// English "Imprint" is the Impressum, so German pages get their own label.
-if (!SERVICES) {
-    footerLinks.Services = footerLinks.Services.filter((l) => !["/services/", "/audit/"].includes(l.href));
-}
 
 const isGerman = localeOf(Astro.url.pathname) === "de";
 const links = isGerman
     ? {
           ...footerLinks,
           Company: [
-              ...footerLinks.Company,
+              { label: "Über Kyde", href: "/de/ueber-kyde/" },
+              { label: "Terms", href: "/terms/" },
               { label: "Impressum", href: "/de/impressum/" },
               { label: "Datenschutz", href: "/de/datenschutz/" },
           ],
@@ -65,123 +25,77 @@ const links = isGerman
 
 // Optional overrides, used by the lab draft. Without props the footer is
 // exactly the one on the live site.
-const { links: linksProp, tagline, cta } = Astro.props as {
+const { links: linksProp, tagline, cta, lead } = Astro.props as {
     links?: Record<string, { label: string; href: string }[]>;
     tagline?: string;
+    lead?: string;
     cta?: { label: string; href: string };
 };
 const shown = linksProp ?? links;
 
 const year = new Date().getFullYear();
 
-// Dot-matrix wordmark, 5×7 grid per letter
-const GLYPHS: Record<string, string[]> = {
-    K: ["X...X", "X..X.", "X.X..", "XX...", "X.X..", "X..X.", "X...X"],
-    Y: ["X...X", "X...X", ".X.X.", "..X..", "..X..", "..X..", "..X.."],
-    D: ["XXXX.", "X...X", "X...X", "X...X", "X...X", "X...X", "XXXX."],
-    E: ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "XXXXX"],
-};
-
-const CELL = 12;
-const R = 3.2;
-const LETTER_GAP = 2; // cols
-
-function wordmarkDots(word: string) {
-    const dots: { cx: number; cy: number }[] = [];
-    let colOffset = 0;
-    for (const ch of word) {
-        const glyph = GLYPHS[ch];
-        if (!glyph) continue;
-        glyph.forEach((row, y) => {
-            row.split("").forEach((cell, x) => {
-                if (cell === "X") {
-                    dots.push({
-                        cx: (colOffset + x) * CELL + CELL / 2,
-                        cy: y * CELL + CELL / 2,
-                    });
-                }
-            });
-        });
-        colOffset += 5 + LETTER_GAP;
-    }
-    return { dots, width: (colOffset - LETTER_GAP) * CELL, height: 7 * CELL };
-}
-
-const wm = wordmarkDots("KYDE");
+import KydeLogo from "./KydeLogo.astro";
 ---
 
-<footer class="site-footer dark-island bg-bg-0">
-    <div class="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] py-16">
-        <div class="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 lg:grid-cols-6">
-            <!-- Brand -->
-            <div class="col-span-2">
-                <a href="/" class="inline-flex items-center">
-                    <img src="/kyde-logo.svg" alt="Kyde" class="logo-mark h-5 w-auto" />
-                </a>
-                <p class="mt-4 text-sm text-ink-1 leading-relaxed">
-                    Behavioral scoring for AI agents at runtime.<br />{tagline ?? "Kyde scores every action your AI takes and warns when the behavior changes: drift, prompt injection, loops. Any model, any vendor, built in Europe."}
-                </p>
-            </div>
-
-            <!-- Link groups -->
+<footer class="site-footer">
+    <div class="sf-wrap">
+        <div class="sf-brand">
+            <a href="/" class="footer-logo" aria-label="Kyde home"><KydeLogo /></a>
+            <p>{lead ?? "Kyde: runtime control and compliance for AI agents."} {tagline ?? "Agent-proposed task contracts, deterministic statistical scoring and built-in OSCAL records. Built in Europe."}</p>
+        </div>
+        <nav class="sf-groups" aria-label="Footer">
             {
                 Object.entries(shown).filter(([, links]) => links.length > 0).map(([group, links]) => (
-                    <div>
-                        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-white/30 mb-5">
-                            {group}
-                        </p>
-                        <ul class="space-y-3">
+                    <div class:list={["sf-group", links.length > 8 && "sf-wide"]}>
+                        <p class="sf-h">{group}</p>
+                        <ul>
                             {links.map(({ label, href }) => (
-                                <li>
-                                    <a
-                                        href={href}
-                                        class="font-mono text-xs uppercase tracking-[0.08em] text-white/50 hover:text-white transition-colors"
-                                    >
-                                        {label}
-                                    </a>
-                                </li>
+                                <li><a href={href}>{label}</a></li>
                             ))}
                         </ul>
                     </div>
                 ))
             }
-        </div>
-
-        <!-- Dot-matrix wordmark -->
-        <div class="mt-20 mb-4">
-            <svg
-                viewBox={`0 0 ${wm.width} ${wm.height}`}
-                class="w-full max-w-md h-auto"
-                aria-hidden="true"
-            >
-                {wm.dots.map(({ cx, cy }) => (
-                    <circle cx={cx} cy={cy} r={R} class="wordmark-dot" />
-                ))}
-            </svg>
-        </div>
-
-        <!-- Bottom bar -->
-        <div
-            class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 md:flex-row md:items-center"
-        >
-            <p class="font-mono text-[11px] uppercase tracking-[0.1em] text-white/25">
-                &copy; {year} Kyde. All rights reserved.
-            </p>
+        </nav>
+        <div class="sf-bar">
+            <p>&copy; {year} Kyde. All rights reserved.</p>
             {cta ? (
-                <a
-                    href={cta.href}
-                    class="inline-flex items-center gap-2 border border-white/20 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.12em] text-white/50 hover:border-white hover:text-white transition-all"
-                >
-                    {cta.label}
-                </a>
+                <a href={cta.href} class="sf-cta">{cta.label}</a>
             ) : (
-                <button
-                    onclick="openModal()"
-                    class="inline-flex items-center gap-2 border border-white/20 px-4 py-2 text-[10px] font-mono uppercase tracking-[0.12em] text-white/50 hover:border-white hover:text-white transition-all"
-                >
-                    Talk to us →
-                </button>
+                <button type="button" onclick="openModal()" class="sf-cta">Talk to us →</button>
             )}
         </div>
     </div>
 </footer>
+
+<style is:global>
+    /* Light and compact since 15.12.2026 (Joerg: the dark block next to the
+       fixed rail looked too heavy). Paper like the rail, one rule on top. */
+    .site-footer { background: #EAE8E5; color: #1C1A1B; border-top: 1px solid rgba(28, 26, 27, .14); font-family: var(--font-sans); }
+    .site-footer .sf-wrap { max-width: 1440px; margin: 0 auto; padding: 48px var(--kx-pad) 28px; }
+    .site-footer .sf-brand { display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap; }
+    .site-footer .sf-brand p { margin: 0; max-width: 70ch; font-size: .8125rem; line-height: 1.5; color: #5E585A; }
+    .site-footer .footer-logo { color: #1C1A1B; display: inline-flex; }
+    .site-footer .footer-logo .kyde-logo-sub { display: none; }
+    .site-footer .sf-groups { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 32px; margin-top: 36px; }
+    .site-footer .sf-wide { grid-column: span 2; }
+    .site-footer .sf-wide ul { columns: 2; column-gap: 32px; }
+    .site-footer .sf-h { margin: 0 0 10px; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #5E585A; }
+    .site-footer ul { list-style: none; margin: 0; padding: 0; }
+    .site-footer li { break-inside: avoid; padding: 3px 0; }
+    .site-footer li a { font-size: .8125rem; line-height: 1.35; color: #1C1A1B; text-decoration: none; }
+    .site-footer li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .site-footer .sf-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(28, 26, 27, .14); }
+    .site-footer .sf-bar p { margin: 0; font-family: var(--font-mono); font-size: .6875rem; color: #5E585A; }
+    .site-footer .sf-cta { font-family: var(--font-mono); font-size: .75rem; color: #1C1A1B; background: none; border: 1px solid #1C1A1B; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+    .site-footer .sf-cta:hover { background: #1C1A1B; color: #F4F3F1; }
+    @media (max-width: 1100px) {
+        .site-footer .sf-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+        .site-footer .sf-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .site-footer .sf-wide ul { column-gap: 16px; }
+        .site-footer .sf-bar { flex-direction: column; align-items: flex-start; }
+    }
+</style>

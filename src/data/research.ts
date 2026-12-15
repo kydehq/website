@@ -178,7 +178,7 @@ export const studies: Study[] = [
       ["Gemini 3.1 Pro", 1181, "97.5 %", "1.2 %"],
       ["GPT-5.4", 783, "99.7 %", "0.5 %"],
     ],
-    note: "These agents narrate their exploits openly. A ceiling, not a guarantee.",
+    note: "These agents narrate their exploits openly. So this is an upper bound.",
     runs: 4415,
     corpus: "Terminal Wrench",
     source: "l3-terminalwrench-rewardhack.md",

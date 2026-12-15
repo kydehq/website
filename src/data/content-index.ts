@@ -60,7 +60,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Research · Note",
         title: "Behavioral Drift in AI Agents: Seven Forms and What Your Logs Can Show",
-        summary: "Behavioral drift is not a single, well-defined phenomenon. At least seven related ways agent behavior can change, our synthesis rather than an established taxonomy: drift can be inherited between agents, agents can stop before the work is done, and reward hacking is related but different. Which signals are visible in production logs, at what cost, and where the evidence is still missing.",
+        summary: "Behavioral drift is not a single, well-defined phenomenon. At least seven related ways agent behavior can change, in our own synthesis: drift can be inherited between agents, agents can stop before the work is done, and reward hacking is related but different. Which signals are visible in production logs, at what cost, and where the evidence is still missing.",
         href: "/behavioral-drift/",
         // Dated for the feed only. The page itself stays visually undated: it
         // hangs off research and Article 72 rather than off the product, so a
@@ -78,7 +78,7 @@ export const ARTICLES: Article[] = [
     },
     {
         category: "Essay · Insurance · Part I of III",
-        title: "Trust Is Not a Property of Technology. It Is a Property of Infrastructure.",
+        title: "Trust Is a Property of Infrastructure.",
         summary: "Every transformative technology earns trust the same way: through the confidence infrastructure that grows around it. Hartford Steam Boiler, Lloyd's aviation pools, usage-based auto insurance, and what this means for autonomous AI agents.",
         href: "/blog/confidence-infrastructure-part-1/",
         date: "2026-06-29",
@@ -156,7 +156,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Technical",
         title: "LLM-as-a-Judge vs. Deterministic Detectors for AI Agents",
-        summary: "Asking another model whether an agent behaved is flexible but not repeatable, costs a model call per run, reads content and can itself be manipulated. Deterministic detectors are reproducible and cheap but only see what is in the data. Which fits production monitoring.",
+        summary: "Asking another model whether an agent behaved is flexible but not repeatable, costs a model call per task, reads content and can itself be manipulated. Deterministic detectors are reproducible and cheap but only see what is in the data. Which fits production monitoring.",
         href: "/llm-as-judge-vs-deterministic-detectors/",
         date: "2026-11-07",
         readTime: "7 min read",
@@ -174,7 +174,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Technical",
         title: "Detecting AI Agents Stuck in a Loop",
-        summary: "Agents loop when a tool keeps failing, when they cannot tell a task is done, or when a plan circles. Counting repeats flags almost every agent. Comparing a hash of the parameters and counting only back-to-back repeats detects runaway loops from the first run, without reading content.",
+        summary: "Agents loop when a tool keeps failing, when they cannot tell a task is done, or when a plan circles. Counting repeats flags almost every agent. Comparing a hash of the parameters and counting only back-to-back repeats detects runaway loops from the first task, without reading content.",
         href: "/agent-loop-detection/",
         date: "2026-11-07",
         readTime: "6 min read",
@@ -183,7 +183,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Technical",
         title: "How to pause risky Claude Code tool calls with hooks",
-        summary: "A PreToolUse hook runs before every Claude Code tool call and can allow, ask or deny it. The hard part is the rule. Kyde's hook holds a call outside the agent's confirmed task contract until a person decides by mail: approve once, approve and extend the contract, or deny.",
+        summary: "A PreToolUse hook runs before every Claude Code tool call and can allow, ask or deny it. The hard part is the rule. Kyde's hook pauses a call outside the agent's confirmed task contract until a person decides by mail: approve once, approve and extend the contract, or deny.",
         href: "/pause-claude-code-tool-calls/",
         date: "2026-12-04",
         readTime: "5 min read",
@@ -201,7 +201,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Regulatory · Strategic",
         title: "AI Agents in Critical Infrastructure: How NIST, the EU AI Act and NIS-2 Line Up",
-        summary: "NIST's new concept note for critical infrastructure, the EU AI Act and NIS-2 were written independently. They still ask operators for similar things: a record of what AI systems did, real human oversight, and safe behavior when something fails.",
+        summary: "NIST's new concept note for critical infrastructure, the EU AI Act and NIS-2 were written independently. They still ask operators for similar things: a record of what AI systems did, real human oversight, and controlled behavior when something fails.",
         href: "/blog/nist-critical-infrastructure-ai-convergence/",
         date: "2026-05-17",
         readTime: "6 min read",
@@ -228,7 +228,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Regulatory",
         title: "The EU AI Act Is Coming. Regardless of What Brussels Decides in May.",
-        summary: "The Digital Omnibus trilogue collapsed on 28 April 2026, then reached preliminary agreement on May 7: Annex III enforcement moved to December 2, 2027. What the collapse looked like from the inside, and why the obligations were delayed, not softened.",
+        summary: "The Digital Omnibus trilogue collapsed on 28 April 2026, then reached preliminary agreement on May 7: Annex III enforcement moved to December 2, 2027. What the collapse looked like from the inside, and why the obligations were delayed with their substance intact.",
         href: "/blog/eu-ai-act-omnibus-collapse/",
         date: "2026-05-02",
         readTime: "5 min read",
@@ -246,7 +246,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Strategic",
         title: "Every Vendor Governs Their Stack. Nobody Governs the Chain.",
-        summary: "Microsoft has a governance story. Google has a governance story. Every major platform vendor is building agent governance, for the agents that run inside their own stack. Nobody is building governance for what happens between stacks. That gap is not an oversight. It is where most of the risk lives.",
+        summary: "Microsoft has a governance story. Google has a governance story. Every major platform vendor is building agent governance, for the agents that run inside their own stack. Nobody is building governance for what happens between stacks. That gap is where most of the risk lives.",
         href: "/blog/nobody-governs-the-chain/",
         date: "2026-04-23",
         readTime: "6 min read",
@@ -357,7 +357,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: "AI Agent Governance",
     slug: "ai-agent-governance",
-    teaser: "The infrastructure that controls what agents may do, enforces it at runtime, and produces verifiable evidence.",
+    teaser: "The infrastructure that controls what agents may do, enforces it at runtime, and produces checkable evidence.",
   },
   {
     term: "Behavioral Firewall",
@@ -377,12 +377,12 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: "Agent Attestation",
     slug: "agent-attestation",
-    teaser: "Signed, verifiable proof that an agent operated within its mandate, checkable by third parties without raw data.",
+    teaser: "Signed proof that an agent operated within its mandate, checkable by third parties without raw data.",
   },
   {
     term: "Trust Score for AI Agents",
     slug: "ai-agent-trust-score",
-    teaser: "A behavioral rating of the deployed agent, normalized across providers. Conduct, not capability.",
+    teaser: "A behavioral rating of the deployed agent, normalized across providers. Measures conduct.",
   },
   {
     term: "Levels of Agent Autonomy",
@@ -425,7 +425,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "Integrations",
-    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; works via OpenTelemetry with your own SDK, the Collector, Codex, OpenCode, LangChain, Grok CLI and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
+    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; coming soon: Codex, GitHub Copilot, Claude Agent SDK, Antigravity, LangChain and LangGraph; works via OpenTelemetry with your own SDK, the Collector and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
     href: "/integrations/",
   },
   {
@@ -447,21 +447,9 @@ export const KEY_PAGES: Article[] = [
     href: "/score/",
   },
   {
-    category: "Service",
-    title: "Kyde AI Workers",
-    summary: "The build service. Kyde captures a process area with the people who run it, builds the part that holds up into a worker, and runs it on the zero trust layer.",
-    href: "/services/",
-  },
-  {
-    category: "Service",
-    title: "The Kyde Audit",
-    summary: "One complete business process mapped end to end: what should run with AI, what belongs in conventional software, what stays with people, what is not ready yet, and the blocker and owner on everything held back.",
-    href: "/audit/",
-  },
-  {
     category: "Platform",
     title: "Industries",
-    summary: "Behavioral scoring for AI agents, by industry: agentic commerce, insurance, banking and fintech, physical AI, security providers and healthcare.",
+    summary: "Task contracts for AI agents, by industry: agentic commerce, insurance, banking and fintech, physical AI, security providers and healthcare.",
     href: "/industries/",
   },
   {
@@ -508,8 +496,8 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Company",
-    title: "Company",
-    summary: "What Kyde builds and why. Early stage, engineered in Germany, working with design partners in finance, insurance, healthcare, the public sector, critical infrastructure and manufacturing.",
+    title: "About Kyde",
+    summary: "The contractual foundation for the machine economy: Kyde translates law and contract into deterministic infrastructure for AI agents, with task boundaries before execution, mathematical continuity during runtime and lasting records any counterparty can check. Built in Europe.",
     href: "/company/",
   },
   {

@@ -15,6 +15,9 @@ export default defineConfig({
   redirects: {
     '/products': '/control/',
     '/platform': '/control/',
+    // The build service and its audit left the site (Joerg 15.12.2026).
+    '/services': '/control/',
+    '/audit': '/control/',
     // The nine July 2026 comparisons (claims not in public-claims, competitor
     // facts unchecked since July) point to the honest category list (Joerg 2026-12-03).
     '/compare/kyde-vs-alinia': '/silent-failure-detection-tools/',
@@ -80,9 +83,8 @@ export default defineConfig({
     }),
     sitemap({
       // Ad-test landing pages (noindex), the /sandbox redirect stub, and
-      // password-gated investor decks (noindex) stay out, and so do the
-      // lab-draft pages (noindex) until they replace the live ones
-      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts') && !page.includes('/lab-draft'),
+      // password-gated investor decks (noindex) stay out
+      filter: (page) => (SERVICES || !/\/(services|audit)\/?$/.test(page)) && !page.includes('/lp/') && !page.includes('/sandbox') && !page.includes('/slides') && !page.includes('/receipts'),
     }),
   ],
   vite: {

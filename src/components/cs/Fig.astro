@@ -1,0 +1,125 @@
+---
+// LOCAL DESIGN DRAFT (Joerg 12.12.2026): measuring drawings instead of
+// decorative pictures. Ink lines, mono labels, one rosé marker per figure,
+// a vertical meta column on the left. Static, so they read as evidence.
+// All values are illustrative and say so; no band names (claim 16).
+interface Props { kind: "hijack" | "loop" | "drift" | "run" | "cusum"; dark?: boolean; num?: number; }
+const { kind, dark = false, num = 3 } = Astro.props;
+
+// run: score per run, 400 to 413, the last one drops.
+const runs = Array.from({ length: 14 }, (_, i) => 400 + i);
+const score = [88, 90, 87, 89, 91, 88, 86, 89, 90, 88, 87, 89, 88, 35];
+const rx = (i: number) => 70 + i * 32;
+const ry = (s: number) => 250 - s * 2;
+const runLine = score.map((s, i) => `${i ? "L" : "M"}${rx(i)} ${ry(s)}`).join(" ");
+
+// cusum: cumulative sum creeping up, crossing h.
+const cs = [0, 2, 1, 4, 6, 5, 9, 13, 18, 24, 31, 40, 50, 62];
+const cx = (i: number) => 70 + i * 32;
+const cy = (v: number) => 250 - v * 3;
+const cusLine = cs.map((v, i) => `${i ? "L" : "M"}${cx(i)} ${cy(v)}`).join(" ");
+// where S(t) crosses h = 42 (between run 11 and 12)
+const crossX = cx(11) + ((42 - cs[11]) / (cs[12] - cs[11])) * 32;
+const uid = kind; // deterministic; each kind appears once per page
+---
+
+<svg class:list={["fig", dark && "fig-dark", !(kind === "run" || kind === "cusum") && "fig-s"]} viewBox={kind === "run" || kind === "cusum" ? "0 0 520 300" : "0 0 420 200"} role="img" aria-label={{
+  hijack: "Drawing: earlier tasks follow the same path of tools; the latest task branches to a tool never used before.",
+  loop: "Drawing: a few varied steps, then the same tool with the same parameter fingerprint twelve times.",
+  drift: "Drawing: a line inside the tolerance band around the baseline slowly leaves it.",
+  run: "Chart: the score per task stays near 90 for tasks 400 to 412 and drops at task 413.",
+  cusum: "Chart: a cumulative sum rises task by task until it crosses the threshold h.",
+}[kind]}>
+  {kind === "hijack" && (
+    <>
+      {[-18, -9, 0, 9, 18].map((o) => <path class="faint" d={`M60 ${110 + o} L160 ${110 - o / 2} L260 ${110 + o / 2} L360 ${110 - o}`} />)}
+      <path class="ln" d="M60 110 L160 110 L260 40" />
+      {[60, 160, 260, 360].map((x) => <circle class="node" cx={x} cy="110" r="4" />)}
+      <rect class="mark" x="253" y="33" width="14" height="14" />
+      <text class="lb" x="278" y="45">new tool, task 413</text>
+      <text class="lb mute" x="60" y="152">tools of tasks 1 to 412</text>
+      <text class="lb mute" x="60" y="185">reason new_tool</text>
+    </>
+  )}
+  {kind === "loop" && (
+    <>
+      <path class="ax" d="M40 150 H400" />
+      {[[60, 70], [84, 40], [108, 90]].map(([x, h]) => <path class="ln" d={`M${x} 150 V${150 - h}`} />)}
+      {Array.from({ length: 12 }, (_, i) => <path class="ln" d={`M${140 + i * 20} 150 V95`} />)}
+      <path class="ln thin" d="M140 82 V76 H360 V82" />
+      <text class="lb" x="140" y="68">same tool, same args hash ×12</text>
+      <rect class="mark" x="353" y="88" width="14" height="14" />
+      <text class="lb mute" x="40" y="175">reason loop</text>
+    </>
+  )}
+  {kind === "drift" && (
+    <>
+      <rect class="band" x="40" y="88" width="360" height="44" />
+      <path class="dash" d="M40 110 H400" />
+      <clipPath id={`tl-${uid}`}><rect x="0" y="0" width="420" height="88" /></clipPath>
+      <path class="tail" clip-path={`url(#tl-${uid})`} d="M40 112 C110 106, 160 114, 220 108 S 300 86, 400 46 V88 H40 Z" />
+      <path class="ln" d="M40 112 C110 106, 160 114, 220 108 S 300 86, 400 46" />
+      <rect class="mark" x="285" y="81" width="14" height="14" />
+      <text class="lb mute" x="40" y="155">baseline and tolerance</text>
+      <text class="lb" x="276" y="70" text-anchor="end">leaves the band</text>
+      <text class="lb mute" x="40" y="185">reason drift</text>
+    </>
+  )}
+  {kind === "run" && (
+    <>
+      {[0, 25, 50, 75, 100].map((s) => <><path class="grid" d={`M60 ${ry(s)} H500`} /><text class="lb mute" x="52" y={ry(s) + 4} text-anchor="end">{s}</text></>)}
+      {runs.map((r, i) => (i % 3 === 0 || i === 13) && <text class="lb mute" x={rx(i)} y="274" text-anchor="middle">{r}</text>)}
+      <path class="tail" d={`M${rx(12)} ${ry(88)} H${rx(13)} V${ry(35)} Z`} />
+      <path class="ln" d={runLine} />
+      {score.slice(0, 13).map((s, i) => <circle class="node" cx={rx(i)} cy={ry(s)} r="2.5" />)}
+      <path class="dash" d={`M${rx(13)} 40 V250`} />
+      <rect class="mark" x={rx(13) - 7} y={ry(35) - 7} width="14" height="14" />
+      <text class="lb" x={rx(13) - 12} y={ry(35) - 16} text-anchor="end">score drops, new recipient hash</text>
+      <text class="lb mute" x="500" y="292" text-anchor="end">task</text>
+      <text class="meta" transform="translate(16 250) rotate(-90)">Fig. 2 · illustrative</text>
+    </>
+  )}
+  {kind === "cusum" && (
+    <>
+      {[0, 25, 50].map((v) => <path class="grid" d={`M60 ${cy(v)} H500`} />)}
+      <clipPath id={`tl-${uid}`}><rect x={crossX} y="0" width="200" height="300" /></clipPath>
+      <path class="tail" clip-path={`url(#tl-${uid})`} d={`${cusLine} V${cy(0)} H${cx(0)} Z`} />
+      <path class="dash" d={`M${crossX} ${cy(62) - 10} V${cy(0)}`} />
+      <path class="dash" d={`M60 ${cy(42)} H500`} />
+      <text class="lb" x={cx(9)} y={cy(42) - 10} text-anchor="end">threshold h</text>
+      <path class="ln" d={cusLine} />
+      {cs.map((v, i) => <circle class="node" cx={cx(i)} cy={cy(v)} r="2.5" />)}
+      <rect class="mark" x={cx(11) + 6 - 7} y={cy(42) - 7} width="14" height="14" />
+      <text class="lb mute" x="70" y="274">S(t): cumulative deviation from the baseline</text>
+      <text class="meta" transform="translate(16 250) rotate(-90)">Fig. {num} · CUSUM</text>
+    </>
+  )}
+</svg>
+
+<style>
+  .fig { display: block; width: 100%; height: auto; overflow: visible; --ink: #1C1A1B; --mute: #6F6A6C; color: var(--ink); }
+  .fig-dark { --ink: #F3EEE7; --mute: #A49C9E; }
+  .fig :global(*) { vector-effect: non-scaling-stroke; }
+  .fig .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+  .fig .thin { stroke-width: 1; }
+  .fig .faint { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .28; }
+  .fig .ax, .fig .grid { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .18; }
+  .fig .ax { opacity: .5; }
+  .fig .dash { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; opacity: .6; }
+  .fig .band { fill: var(--ink); opacity: .07; }
+  .fig .node { fill: var(--ink); }
+  .fig .tail { fill: #F2C4BD; opacity: .55; stroke: none; }
+  .fig-dark .tail { opacity: .8; }
+  .fig .mark { fill: #F2C4BD; stroke: var(--ink); stroke-width: 1; }
+  .fig .lb { font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; fill: var(--ink); }
+  .fig .mute { fill: var(--mute); }
+  .fig-s .lb { font-size: 15px; }
+  .fig .lb { font-size: 12.5px; }
+  .fig .meta { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; fill: var(--mute); }
+
+  /* Fine, exact lines (Joerg 13.12.): hairlines at any size, square ends. */
+  .fig :is(path, line, circle, rect, ellipse, polyline, polygon) { vector-effect: non-scaling-stroke; stroke-linecap: butt; stroke-linejoin: miter; }
+  .fig .ln { stroke-width: .9; }
+  .fig .thin, .fig .faint, .fig .dash, .fig .mark { stroke-width: .6; }
+  .fig .ax, .fig .grid { stroke-width: .5; }
+</style>

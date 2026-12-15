@@ -1,0 +1,19 @@
+---
+// The mark of the Contract Society relaunch (Joerg 13.12.2026): a K in a
+// square drawn with a 1px line, then the name. Same mark as the home's rail.
+// sub: optional descriptor after the name ("Runtime Control & Compliance").
+interface Props { sub?: string; class?: string }
+const { sub, class: cls } = Astro.props;
+---
+<span class:list={["kyde-logo", cls]}>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><rect x=".5" y=".5" width="31" height="31" /><path d="M11.5 8v16M11.5 17.5 20.5 8M15 14 21 24" /></svg>
+  <b>Kyde</b>{sub && <span class="kyde-logo-sub">{sub}</span>}
+</span>
+<style>
+  .kyde-logo { display: inline-flex; align-items: center; gap: 10px; color: inherit; line-height: 1; font-family: var(--font-sans, system-ui, sans-serif); }
+  .kyde-logo svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1; }
+  .kyde-logo :is(rect, path) { vector-effect: non-scaling-stroke; }
+  .kyde-logo b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+  .kyde-logo-sub { font-size: 1.0625rem; color: var(--color-ink-2, #5E585A); margin-left: -4px; }
+  @media (max-width: 700px) { .kyde-logo-sub { display: none; } }
+</style>

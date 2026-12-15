@@ -1,9 +1,9 @@
 ---
 title: "Webhooks"
-description: "KYDE Score webhooks: the events and their fields, verifying the signature, Slack in one step, test events, the delivery log and the retry rules."
+description: "Kyde Score webhooks: the events and their fields, verifying the signature, Slack in one step, test events, the delivery log and the retry rules."
 ---
 
-KYDE Score sends you a POST when one of your agents changes. A webhook serves every agent under the key. Each event names its agent in `service_name`.
+Kyde Score sends you a POST when one of your agents changes. A webhook serves every agent under the key. Each event names its agent in `service_name`.
 
 ## Set it up
 
@@ -27,7 +27,7 @@ To get one: in Slack, create an app, turn on **Incoming Webhooks**, choose a cha
 
 | `event` | When |
 | --- | --- |
-| `first_data` | The first run of a new agent arrives |
+| `first_data` | The first task of a new agent arrives |
 | `band_change` | The band changes, including the first score and a recovery to `normal` |
 | `loop` | A runaway loop while the agent is still learning (no score yet) |
 | `rebaseline` | A baseline was reset. Every reset is announced |
@@ -81,7 +81,7 @@ Which `band_change` and `loop` events reach the webhook is set in the alert matr
 }
 ```
 
-## Verify the signature
+## Check the signature
 
 Every POST carries `x-kyde-signature: sha256=<hex>`. That is HMAC-SHA256 of the raw request body, keyed with your scoring key. Compute it over the bytes you received, before parsing the JSON.
 

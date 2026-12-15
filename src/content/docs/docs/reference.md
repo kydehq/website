@@ -20,7 +20,7 @@ dashboard see the [user manual](/docs/user-manual/).
 ## Multi-provider routing
 
 One proxy instance handles all providers simultaneously. Routing is
-**path-based** — no configuration, environment variables, or headers needed.
+**path-based**: no configuration, environment variables, or headers needed.
 The proxy detects the upstream from the request path.
 
 ### Routing rules
@@ -91,8 +91,8 @@ curl -sS http://localhost:8080/anthropic/v1/messages \
 
 ## MCP routing
 
-The proxy also routes **Model Context Protocol** traffic — JSON-RPC over
-Streamable HTTP — alongside the LLM upstreams. MCP routes are declared before
+The proxy also routes **Model Context Protocol** traffic (JSON-RPC over
+Streamable HTTP) alongside the LLM upstreams. MCP routes are declared before
 the catch-all proxy route so `/mcp/...` isn't swallowed as a chat-completions
 path.
 
@@ -101,7 +101,7 @@ path.
 | `/mcp/{server_name}` | GET, POST, DELETE | Resolve `{server_name}` against the per-tenant registry, walk the JSON-RPC envelope through DLP, forward to the upstream, and record a signed ledger row. |
 | `/mcp` (aggregator) | GET, POST, DELETE | Serve the union of every backend's tools; route `tools/call` by `{server}__{tool}` namespace to the right backend. `tools/list` is served from a per-tenant in-memory catalog (5-minute TTL). |
 
-- The agent's `Authorization` header is forwarded unchanged — the gateway is
+- The agent's `Authorization` header is forwarded unchanged: the gateway is
   transparent on upstream auth and never caches or refreshes credentials.
 - DLP on the MCP path is observe-only by default (findings land in
   `dlp_alerts` with `source_type='mcp'`); per-tool allow/deny policy is handled
@@ -111,8 +111,7 @@ path.
 ## Custom and local upstreams
 
 The upstream registry can be extended or overridden via a `config.yaml` file in
-the project root. New upstream names become valid path prefixes automatically —
-no code changes required.
+the project root. New upstream names become valid path prefixes automatically: no code changes required.
 
 ### Config file location
 
@@ -250,20 +249,20 @@ Beyond logging, the proxy can **block** requests inline before they reach the
 upstream. Inline DLP prevention runs on the request hot path and returns a
 `403` when a payload matches an enforced policy:
 
-- **Regex prevention** — a pattern match survives the allowlist, clears
+- **Regex prevention**: a pattern match survives the allowlist, clears
   `DLP_REGEX_THRESHOLD`, and the pattern is explicitly opted into prevention
   (per-pattern, via a `dlp_prevention_patterns` row).
-- **BERT prevention** — the classifier score clears `DLP_BERT_THRESHOLD` for a
+- **BERT prevention**: the classifier score clears `DLP_BERT_THRESHOLD` for a
   non-allowlisted label.
 
 Design points:
 
-- **Fail-open** — if the scanner is unreachable, the request is forwarded and a
+- **Fail-open**: if the scanner is unreachable, the request is forwarded and a
   high-severity incident is raised rather than taking the gateway down.
-- **Delta-only** — since LLM clients re-send the whole conversation each turn,
+- **Delta-only**: since LLM clients re-send the whole conversation each turn,
   only messages appended since the last *forwarded* entry are scanned, so a
   match in earlier history doesn't permanently block a session.
-- Block responses never echo matched values — only pattern ids/names/severities.
+- Block responses never echo matched values: only pattern ids/names/severities.
 
 The post-hoc scanner (`dlp.py`) still detects and alerts *after* forwarding;
 inline prevention (`dlp_prevention.py`) is the enforcement counterpart.
@@ -318,7 +317,7 @@ src/kyde/
 
 The signing key in `~/.agent-ledger/signing.key` can be replaced with a PKCS#11
 interface to a hardware security module (HSM) or TPM. The `core/signing.py`
-module is the only component that needs to change — everything else stays identical.
+module is the only component that needs to change: everything else stays identical.
 
 ```python
 # Future: swap software key for HSM-backed key

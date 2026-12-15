@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: "What does the Moffatt v. Air Canada precedent mean for AI agent liability?",
-    a: "In 2024, British Columbia's Civil Resolution Tribunal held Air Canada liable for incorrect information its website chatbot gave a customer, and rejected the argument that the chatbot was responsible for its own actions. The case is a small-claims decision in Canada, not EU law, but its logic is widely cited: the organization that deploys an agent answers for what it says and does. It does not address what happens when the organization cannot reconstruct what the agent did. In the EU, the Product Liability Directive's disclosure rules and presumptions make that question more pressing.",
+    a: "In 2024, British Columbia's Civil Resolution Tribunal held Air Canada liable for incorrect information its website chatbot gave a customer, and rejected the argument that the chatbot was responsible for its own actions. The case is a small-claims decision in Canada and no part of EU law, yet its logic is widely cited: the organization that deploys an agent answers for what it says and does. It does not address what happens when the organization cannot reconstruct what the agent did. In the EU, the Product Liability Directive's disclosure rules and presumptions make that question more pressing.",
   },
   {
     q: "How quickly is the AI agent insurance market developing?",
@@ -260,7 +260,7 @@ const faqSchema = {
                   One development worth watching is <strong>parametric cover</strong>. Traditional liability cover requires showing that a specific system caused a specific harm, which is hard when several parties contribute to an agent's behavior. A parametric policy instead pays out when a predefined condition is met, such as performance falling below a threshold or an SLA being breached, without a dispute about causation.
                 </p>
                 <p>
-                  That structure suits AI agents well, provided both sides trust the measurement. The insurer does not have to reconstruct what happened. It has to verify that the monitored metric crossed the agreed threshold, which requires continuous and independent monitoring.
+                  That structure suits AI agents well, provided both sides trust the measurement. The insurer does not have to reconstruct what happened. It has to confirm that the monitored metric crossed the agreed threshold, which requires continuous and independent monitoring.
                 </p>
               </div>
             </div>
@@ -318,10 +318,10 @@ const faqSchema = {
                   AI agents change more often and less visibly. The underlying model is updated. <a href="/behavioral-drift/" class="text-ink-1 underline underline-offset-4 decoration-ink-0/20 hover:decoration-warn transition-colors">Behavioral drift</a> builds up over time. New attack techniques appear that the audit did not test for. An agent certified in February can carry a noticeably different risk in June without any single failure, simply because many small things changed.
                 </p>
                 <p>
-                  AIUC-1 recognizes this with quarterly testing. Quarterly testing is still a snapshot of a system that runs all the time, though. It tells you how the system behaved on the test date, not what it was doing on the day of an incident.
+                  AIUC-1 recognizes this with quarterly testing. Quarterly testing is still a snapshot of a system that runs all the time, though. It tells you how the system behaved on the test date. The day of an incident can look different.
                 </p>
                 <p>
-                  The law points the same way. The EU AI Act asks high-risk systems to log events automatically throughout their life, not only at audit time. And under the Product Liability Directive, a certification report describing a system four months before an incident says little about what happened on the day.
+                  The law points the same way. The EU AI Act asks high-risk systems to log events automatically throughout their life. And under the Product Liability Directive, a certification report describing a system four months before an incident says little about what happened on the day.
                 </p>
                 <p>
                   Car insurance offers a useful comparison. Before telematics, insurers priced risk from proxies such as age, location and vehicle type, because they could not observe driving directly. Usage-based insurance added data about how people actually drive. We expect AI agent insurance to move in a similar direction, adding behavioral data to certification as monitoring becomes common.
@@ -342,7 +342,7 @@ const faqSchema = {
                   {
                     num: "1",
                     title: "Complete",
-                    text: "It covers the agent's actions, model calls, tool calls and data access, not a sample. An investigation that has to stitch the sequence together from separate vendor consoles is slow and leaves gaps.",
+                    text: "It covers the agent's actions, model calls, tool calls and data access, in full. An investigation that has to stitch the sequence together from separate vendor consoles is slow and leaves gaps.",
                   },
                   {
                     num: "2",
@@ -431,14 +431,14 @@ const faqSchema = {
               </div>
 
               <div class="mt-8 border border-line-0 bg-bg-1 p-8">
-                <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-4 inline-block">Start with an audit</p>
+                <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-4 inline-block">Start with one agent</p>
                 <p class="text-ink-1 mb-6 text-sm leading-relaxed">
-                  We take one process area and the infrastructure behind it, and hand you a dated readout of what your agents actually did, in hash-chained, tamper-evident records. Two weeks, fixed price, credited against your first automation project.
+                  Kyde scores every task of an agent against its own baseline and keeps a record of each alert and each human decision. Free, no card, no account. For a regulated setup, talk to us.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-3">
-                  <button onclick="openModal()" class="inline-flex items-center gap-2 bg-white text-cta-ink px-5 py-2.5 text-xs font-mono uppercase tracking-[0.1em] hover:bg-cta-hover transition-all">
-                    Contact sales →
-                  </button>
+                  <a href="/#start" class="inline-flex items-center gap-2 bg-white text-cta-ink px-5 py-2.5 text-xs font-mono uppercase tracking-[0.1em] hover:bg-cta-hover transition-all">
+                    Start free →
+                  </a>
                   <a href="/blog/confidence-infrastructure-part-3/" class="inline-flex items-center gap-2 border border-line-1 text-ink-0 px-5 py-2.5 text-xs font-mono uppercase tracking-[0.1em] hover:border-line-1 transition-all">
                     Technical Architecture →
                   </a>

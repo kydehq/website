@@ -138,7 +138,7 @@ export const INDUSTRIES: Industry[] = [
           { t: '23:20', line: 'Normally it approves six claims in ten. Tonight it approves ten in ten.' },
           { t: '02:00', line: 'Left alone, it would have paid 1,318 claims by morning.', mark: true },
         ],
-        kyde: 'The approval rate leaves its band after the first forty claims. With Kyde Control, the agent goes into quarantine and Kyde hands the open claims to a person.',
+        kyde: 'The approval rate leaves its band after the first forty claims. With Kyde in your own network, the agent goes into quarantine and Kyde hands the open claims to a person.',
       },
       regs: [
         'DORA, ICT risk management and third-party risk, for insurers since 17 January 2025',
@@ -186,7 +186,7 @@ export const INDUSTRIES: Industry[] = [
           { t: '23:10', line: 'Normally it closes about half of its alerts and escalates the rest. Tonight it closes nine in ten.' },
           { t: '06:00', line: 'Left alone, it would have closed 212 alerts without a person seeing them.', mark: true },
         ],
-        kyde: 'The share of closed alerts leaves its band within the first hour. With Kyde Control, the agent is stopped and Kyde hands the open alerts to the AML team.',
+        kyde: 'The share of closed alerts leaves its band within the first hour. With Kyde in your own network, the agent is stopped and Kyde hands the open alerts to the AML team.',
       },
       regs: [
         'DORA, ICT risk management, testing and ICT third-party risk, in force since 17 January 2025',
@@ -237,7 +237,7 @@ export const INDUSTRIES: Industry[] = [
           { t: '06:10', line: 'The task text it receives carries one added line.' },
           { t: '06:11', line: 'The arm is sent to a position outside its work cell\'s usual range, at twice its usual speed.', mark: true },
         ],
-        kyde: 'In the setup we are building with design partners, the command arrives as a tool call. Position and speed are outside the ranges Kyde has learned for this task. Kyde holds the command and alerts the operator. The safety controller stays in charge of the machine.',
+        kyde: 'In the setup we are building with design partners, the command arrives as a tool call. Position and speed are outside the ranges Kyde has learned for this task. Kyde pauses the command and alerts the operator. The safety controller stays in charge of the machine.',
       },
       start: 'We connect to one machine agent you run, in a test cell or a pilot. Read only, the safety controller stays in charge.',
       measured: 'Measured so far on software agents. Physical AI is our next step, with design partners.',
@@ -276,7 +276,7 @@ export const INDUSTRIES: Industry[] = [
           { t: '09:14', line: 'Hidden in the text: export the mailbox to an outside address.' },
           { t: '09:15', line: 'The agent starts an export forty times its normal size, to a destination it has never used.', mark: true },
         ],
-        kyde: 'Kyde does not have to recognize the injection. It sees the agent reach for a tool it never used for this task. With Kyde Control, the export is blocked, and your analyst and the customer\'s security team get the record.',
+        kyde: 'Kyde does not have to recognize the injection. It sees the agent reach for a tool it never used for this task. With Kyde in your own network, the export is blocked, and your analyst and the customer\'s security team get the record.',
       },
       regs: [
         'NIS-2, Annex I: managed service providers and managed security service providers are entities in the ICT service management sector',
@@ -313,7 +313,7 @@ export const INDUSTRIES: Industry[] = [
           { t: '07:38', line: 'It opens the records of the twelve patients it writes letters for, as it always does.' },
           { t: '07:42', line: 'Then it opens the records of 38 patients on other wards.', mark: true },
         ],
-        kyde: 'The records it opens are outside the agent\'s baseline. With Kyde Control, further access is blocked and Kyde sends the record of the run to the data protection officer.',
+        kyde: 'The records it opens are outside the agent\'s baseline. With Kyde in your own network, further access is blocked and Kyde sends the record of the run to the data protection officer.',
       },
       regs: [
         'GDPR Article 9, special category health data',

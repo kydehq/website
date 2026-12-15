@@ -7,12 +7,12 @@
      The old token names stay, so every page that was written against them
      picks the new look up without its markup changing. "white" is still the
      semantic maximum-contrast ink, which on paper means near-black. */
-  --color-bg-0: #FFFFFF;   /* paper, the page: white, as in the pitch */
-  --color-bg-1: #FFFFFF;   /* panels are paper too: sections split by a fine ink rule, not by tint */
-  --color-bg-2: #EFECE8;   /* wells, code blocks */
-  --color-bg-3: #E7E3DE;   /* hover, chips */
+  --color-bg-0: #F4F3F1;   /* paper, the page: warm off-white (Contract Society, Joerg 13.12.2026) */
+  --color-bg-1: #F4F3F1;   /* panels are paper too: sections split by a fine ink rule, not by tint */
+  --color-bg-2: #EAE8E5;   /* wells, code blocks */
+  --color-bg-3: #E0DDD8;   /* hover, chips */
 
-  --color-line-0: #D8D3CE; /* hairlines on older pages; sections draw fine ink rules */
+  --color-line-0: #D9D6D1; /* hairlines on older pages; sections draw fine ink rules */
   --color-line-1: #1C1A1B;
 
   --color-ink-0: #1C1A1B;  /* text, lines, tags */
@@ -23,28 +23,28 @@
   /* Brand accents. Pink is never text on paper (contrast); pink text only on
      ink or dark card. Neon is never a surface bigger than a mark, a tag, a
      table row or a circle. */
-  --color-paper: #FFFFFF;
+  --color-paper: #F4F3F1;
   --color-ink: #1C1A1B;
   --color-ink-pink: #2B2226; /* text and lines on a pink surface */
   --color-card: #1E1E1E;     /* the dark: cards, tags, buttons, footer */
-  --color-violet: #302749;   /* a surface of its own, one per page at most: the evidence chapter */
+  --color-violet: #1C1A1B;   /* the one dark chapter per page; was violet, ink since Contract Society */
   --color-pink: #F8D9D4;      /* the pitch has no strong pink: the old accent role is the rosé too (marks, light type on dark) */
   --color-blush: #F8D9D4;     /* the one rosé: full-bleed surfaces and the highlight mark alike */
-  --color-neon: #DEFD7E;
+  --color-neon: #F8D9D4;   /* was lime; rosé since Contract Society (Joerg 13.12.2026) */
 
   /* The old accent names, folded into the new system. Numbering and
      category labels are ink now, the way the deck sets them in mono. */
-  --color-acid: #DEFD7E;
+  --color-acid: #F8D9D4;
   --color-gold: #1C1A1B;
   --color-ember: #1C1A1B;
   --color-live: #1C1A1B;   /* status: on paper a positive state is a neon tag, not green */
   --color-alert: #C4263A;
   --color-warn: #6F6A6C;    /* "not yet" states read as grey on paper; the palette has no orange */
 
-  --color-cta-ink: #F7F5F2;    /* text on the primary (ink) button */
+  --color-cta-ink: #F4F3F1;    /* text on the primary (ink) button */
   --color-cta-hover: #3A3638;
 
-  --color-black: #F7F5F2;
+  --color-black: #F4F3F1;
   --color-white: #1C1A1B;
 
   --color-blue-400: #4472c4;
@@ -72,7 +72,9 @@
      every other page read these, so a headline sits at the same height,
      on the same edge, at the same size wherever it is. */
   --kx-max: 1440px;                           /* page width */
-  --kx-pad: clamp(20px, 5.5vw, 80px);         /* side margin */
+  --kx-pad: clamp(20px, 5.5vw, 72px);         /* side margin: rail, pages, home, footer */
+  --kx-h1-page: var(--kx-h1);                 /* page title, the size the home shows */
+  --kx-h1-article: clamp(2.1rem, 3.4vw, 3.25rem); /* article, glossary, legal title */
   --kx-nav: 66px;                             /* fixed nav height */
   --kx-hero-top: clamp(32px, 4.5vw, 64px);    /* nav to the first label */
   --kx-hero-bottom: clamp(72px, 8vw, 128px);
@@ -108,7 +110,7 @@
 
   --color-gold: #F389A3;
   --color-ember: #F389A3;
-  --color-live: #DEFD7E;
+  --color-live: #F8D9D4;
   --color-alert: #FF7A8A;
   --color-warn: #FFB84D;
 
@@ -126,7 +128,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -134,7 +136,7 @@
     color: var(--color-ink-0);
     font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
     line-height: 1.45;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -179,7 +181,8 @@ a.gap-2:hover, button.gap-2:hover {
   gap: 0.75rem;
 }
 
-/* Scroll reveal: sections fade in with 12px translate, once */
+/* Scroll reveal: sections fade in with 12px translate, once. Print shows all. */
+@media print { .reveal { opacity: 1 !important; transform: none !important; } }
 .reveal {
   opacity: 0;
   transform: translateY(12px);
@@ -318,7 +321,6 @@ section.revealed path.draw, .no-reveal path.draw { stroke-dashoffset: 0; }
 }
 
 /* Footer dot-matrix wordmark: theme-aware ink instead of a fixed rgba. */
-.wordmark-dot { fill: color-mix(in srgb, var(--color-ink-0) 13%, transparent); }
 
 /* Logo asset is a white-on-transparent SVG; invert it on light ground.
    Excluded inside .dark-island, which stays dark regardless of theme. */
@@ -326,7 +328,6 @@ section.revealed path.draw, .no-reveal path.draw { stroke-dashoffset: 0; }
 
 /* Footer: the one dark full-bleed surface on the site, the anchor at the
    end. The deck forbids dark slides; a website needs a floor. */
-.site-footer .wordmark-dot { fill: var(--color-blush); }
 .dark-island .logo-mark { filter: none; }
 
 .hero-noise {
@@ -508,7 +509,7 @@ main:not(.kx) :is(.flex.items-end.justify-between, .flex.items-center.justify-be
 /* Chapters are separated by space, never by a rule: a full-width line
    between sections is what makes a page read like a slide deck. Rules stay
    where they structure content (over columns, between list rows, tables). */
-main > section, main > div > section, main section:has(> .max-w-7xl) { border-top-width: 0 !important; border-bottom-width: 0 !important; }
+main:not(.lg-main) > section, main:not(.lg-main) > div > section, main:not(.lg-main) section:has(> .max-w-7xl) { border-top-width: 0 !important; border-bottom-width: 0 !important; }
 main section > .max-w-7xl:is(.border-t, .border-b) { border-top-width: 0; border-bottom-width: 0; }
 main:not(.kx) .grid:is(.border-t) { border-top-width: 0; }
 .page-close .h-px, .page-hero .h-px { display: none; }
@@ -575,3 +576,62 @@ main [class*="border-ember"], main [class*="border-gold"] { color: var(--color-b
   main:not(.kx) :has(> svg#spine-fig) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   main:not(.kx) svg#spine-fig { min-width: 720px; }
 }
+
+/* ── Contract Society pass (Joerg 13.12.2026, local) ─────────────
+   Every page written before the new home takes its look: the page opens on
+   warm paper, not on a rosé band; no corner brackets, no dot band; labels
+   and chapter numbers are small uppercase mono under a fine ink rule, never
+   a black box; rosé is the close of a page and the small marks, nothing
+   more. The nav sits on paper with a hairline, as on the home. */
+.page-hero { background: var(--color-paper); --color-ink-0: #1C1A1B; --color-line-0: #D9D6D1; --color-line-1: #1C1A1B; }
+.page-hero h1::before, .page-hero h1::after { display: none !important; }
+.page-hero h1 { padding-left: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; font-size: clamp(3rem, 6vw, 6.6rem) !important; line-height: 0.9 !important; letter-spacing: -0.058em !important; max-width: 14ch; }
+.hero-label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); }
+.kicker-tag { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.kicker-num { background: transparent; color: var(--color-ink-0); padding: 0; }
+.kicker-num::after { content: " ·"; }
+/* section heads of the older pages: label left, headline right, under one ink rule */
+main:not(.kx) .grid[class*="grid-cols-[200px"] { border-top: 1px solid var(--color-ink-0); padding-top: 14px; }
+main:not(.kx) .grid[class*="grid-cols-[200px"] > div:first-child > p:first-child { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+/* a rule beside a block is a rule over it */
+main:not(.kx) .border-l-2 { border-left-width: 0 !important; padding-left: 0 !important; border-top: 1px solid var(--color-line-0); padding-top: 14px; }
+/* the second action is an underlined mono link, as on the home */
+main :is(a, button).inline-flex.items-center.gap-2.border:not(.bg-white) { border-width: 0 0 1px 0 !important; border-color: currentColor !important; padding: 0 0 2px !important; background: transparent !important; font-size: 0.9375rem !important; }
+
+/* ── Relaunch type (Joerg 13.12.2026): headlines in the serif of the home
+   (Newsreader, stand-in for Freight Display), body and UI stay sans, labels
+   mono. Paper is a neutral light grey. The home styles itself (.lg). */
+:root { --font-serif: "Newsreader Variable", "Times New Roman", serif; }
+body main:not(:has(.lg)) :is(h1, h2) {
+  font-family: var(--font-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.015em !important;
+  font-variation-settings: "opsz" 60;
+}
+body main:not(:has(.lg)) h1 { line-height: 1.04 !important; }
+body main:not(:has(.lg)) h2 { line-height: 1.08 !important; }
+body main:not(:has(.lg)) h3 { letter-spacing: -0.01em; }
+/* One nav for all pages (SiteRail, 14.12.2026): no fixed top bar any more,
+   so nothing needs to clear one. */
+body:has(.site-rail) { --kx-nav: 0px; }
+
+/* ── One page grid (15.12.2026) ─────────────────────────────────
+   Every page shares one side edge (--kx-pad), two title sizes (page and
+   article, both in the home's serif setting) and one start: the kicker
+   sits --kx-hero-top under the top, the text follows the title closely. */
+.bg-grid { display: none; }
+:is(.page-hero h1, .hero-title, .p-title, .ig-title, .m-title, .d-title, .ph-title, .sf-title, .hero-h, .hero .display-2, .ab-h1) {
+  font-size: var(--kx-h1-page) !important; line-height: 1.04 !important; letter-spacing: -.018em !important; font-variation-settings: "opsz" 72;
+}
+main:not(.kx):not(.lg-main) section:not(.page-hero) h1 {
+  font-size: var(--kx-h1-article) !important; line-height: 1.06 !important; letter-spacing: -.015em !important; font-variation-settings: "opsz" 72; text-transform: none !important;
+}
+main:not(.kx):not(.lg-main) > section:first-of-type:not(.page-hero) > .max-w-7xl { padding-top: calc(var(--kx-nav) + var(--kx-hero-top)) !important; padding-bottom: clamp(24px, 3vw, 40px) !important; }
+main:not(.kx):not(.lg-main) > section:first-of-type:not(.page-hero) + section > .max-w-7xl { padding-top: clamp(24px, 3vw, 40px) !important; }
+main:not(.kx):not(.lg-main) > section:first-of-type:not(.page-hero) h1 { margin-bottom: clamp(16px, 2vw, 24px) !important; }
+.kx p:not(.mono):not(.label) { max-width: 65ch; }
+/* The kicker over a title: one form on every page, mono, small caps size, as on the product pages. */
+main:not(.kx):not(.lg-main) > section:first-of-type :is(.font-mono, p.mb-6):is(.uppercase, .text-xs) { font-family: var(--font-mono); font-size: .75rem !important; letter-spacing: .08em !important; text-transform: uppercase !important; color: var(--color-ink-2); }
+/* A page hero with only a title: the first chapter follows at article distance. */
+main:not(.kx) .page-hero:not(:has(h1 + *)) > .max-w-7xl { padding-bottom: clamp(24px, 3vw, 40px) !important; }
+main:not(.kx) .page-hero:not(:has(h1 + *)) + section > .max-w-7xl { padding-top: clamp(24px, 3vw, 40px) !important; }

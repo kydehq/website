@@ -86,7 +86,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               When an AI agent causes harm, the evidence is more fragile. Say it approves a fraudulent payment, relies on an outdated policy document, or is manipulated through prompt injection into leaking data. The agent's behavior comes from the interaction of a model, its context, retrieved documents, a sequence of tool calls and an input that may have been crafted by an attacker. The model may have been updated since. The context may never have been logged. Each downstream system may hold a record of its own part of the event, but none holds the whole sequence.
             </p>
             <p>
-              In Moffatt v. Air Canada, decided in 2024, British Columbia's Civil Resolution Tribunal held the airline responsible for incorrect information its website chatbot gave a customer, and rejected the argument that the chatbot was responsible for its own actions. It is a small-claims decision in Canada, not EU law, but its logic is widely cited: the organization that deploys an agent answers for it. The case did not have to consider what happens when the organization cannot reconstruct what its agent did.
+              In Moffatt v. Air Canada, decided in 2024, British Columbia's Civil Resolution Tribunal held the airline responsible for incorrect information its website chatbot gave a customer, and rejected the argument that the chatbot was responsible for its own actions. It is a small-claims decision in Canada and no part of EU law, yet its logic is widely cited: the organization that deploys an agent answers for it. The case did not have to consider what happens when the organization cannot reconstruct what its agent did.
             </p>
             <p>
               In the EU, the Product Liability Directive makes that question more pressing. Where its conditions are met, a defendant who cannot produce relevant evidence may face a presumption of defect or causation. Missing records are not a neutral fact.
@@ -114,7 +114,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               Its limit is time. A SOC 2 report describes controls at the time of the audit, which works well for software that changes on planned release cycles. AI agents change more continuously. The model is updated, <a href="/behavioral-drift/" class="text-ink-1 underline underline-offset-4 decoration-ink-0/20 hover:decoration-warn transition-colors">behavior drifts</a> and new attack techniques appear. An agent certified in February can carry a different risk in June without any single failure.
             </p>
             <p>
-              AIUC-1 responds with quarterly testing, which helps. But a quarterly test still shows what the system looked like on the test date, not what it was doing on the day of an incident.
+              AIUC-1 responds with quarterly testing, which helps. But a quarterly test shows what the system looked like on the test date. The day of an incident can look different.
             </p>
 
             <h2>What a useful record needs</h2>
@@ -122,7 +122,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               No law prescribes exactly how an agent's behavior must be recorded. In our view, a record that can support incident reporting, a liability dispute or meaningful human oversight needs four properties.
             </p>
             <p>
-              <strong>It is complete.</strong> It covers the agent's actions, model calls, tool calls and data access, not a sample. Reconstructing a sequence from separate vendor consoles is slow and leaves gaps.
+              <strong>It is complete.</strong> It covers the agent's actions, model calls, tool calls and data access, in full. Reconstructing a sequence from separate vendor consoles is slow and leaves gaps.
             </p>
             <p>
               <strong>It is continuous.</strong> It exists from the day the agent goes live. A record assembled after an incident cannot show that controls were in place before it.
@@ -155,7 +155,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
                   <span class="font-mono text-warn shrink-0 mt-0.5">←</span>
                   <div>
                     <span class="font-mono text-[10px] text-ink-1 uppercase tracking-wider block mb-0.5">Part I</span>
-                    <span class="font-medium">Trust Is Not a Property of Technology</span>
+                    <span class="font-medium">Trust Is a Property of Infrastructure</span>
                   </div>
                 </a>
                 <a href="/blog/confidence-infrastructure-part-3/" class="group flex items-start gap-3 text-sm text-ink-1 hover:text-ink-0 transition-colors">
@@ -170,7 +170,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <!-- KYDE callout -->
             <div class="not-prose mt-6 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">KYDE Gateway</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">Kyde Gateway</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde scores how AI agents behave. Kyde Control writes a continuous, independent, hash-chained record of every agent action routed through it, across every provider it fronts. Signing each entry with your own Ed25519 keys is an Enterprise capability. That record can support your evidence under the Product Liability Directive and your DORA incident reporting. It does not discharge either obligation on its own.
               </p>

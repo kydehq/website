@@ -30,8 +30,8 @@ someone else's training data.
 
 | | What it does | Setup |
 |---|---|---|
-| 🔍 **Observe** (start here) | Logs everything, blocks nothing. Zero risk, zero code changes. In week one you know: what your agents do, what leaves your house, what it costs. | One line: `export OPENAI_BASE_URL=http://localhost:4000/v1` — [Quickstart](/docs/quickstart/) |
-| 🛡️ **Enforce** (when ready) | Flip DLP prevention per pattern and MCP tool allow/deny — out-of-scope requests get a 403 before they reach the upstream. | [Policy enforcement](/docs/reference/#policy-enforcement-dlp-prevention) |
+| 🔍 **Observe** (start here) | Logs everything, blocks nothing. Zero risk, zero code changes. In week one you know: what your agents do, what leaves your house, what it costs. | One line: `export OPENAI_BASE_URL=http://localhost:4000/v1`: [Quickstart](/docs/quickstart/) |
+| 🛡️ **Enforce** (when ready) | Flip DLP prevention per pattern and MCP tool allow/deny - out-of-scope requests get a 403 before they reach the upstream. | [Policy enforcement](/docs/reference/#policy-enforcement-dlp-prevention) |
 
 ## What it does
 
@@ -49,12 +49,11 @@ Agent ──► your-proxy:4000/v1 ──► OpenAI/Anthropic/Gemini/Copilot/any
 ```
 
 Each entry is:
-- **Hash-chained** — tampering with any past entry breaks all subsequent hashes
-- **Causally linked** — captures the reasoning context (*why*) before every tool call
+- **Hash-chained**: tampering with any past entry breaks all subsequent hashes
+- **Causally linked**: captures the reasoning context (*why*) before every tool call
 - **Signed** with Ed25519 on the Enterprise edition (hardware-rootable via PKCS#11 / HSM)
 
-One gateway instance proxies **all supported providers simultaneously** —
-OpenAI, Anthropic, Gemini, Copilot, and any local LLM. The upstream is
+One gateway instance proxies **all supported providers simultaneously**: OpenAI, Anthropic, Gemini, Copilot, and any local LLM. The upstream is
 auto-detected from the request path; auth headers pass through untouched.
 Full routing table: [reference](/docs/reference/#multi-provider-routing).
 
@@ -64,7 +63,7 @@ The [quickstart](/docs/quickstart/) runs the **Starter** edition, the public
 images from the [open GitHub repository](https://github.com/kydehq/gateway):
 hash-chained but unsigned ledger, observe-only DLP. The **Enterprise** edition
 adds Ed25519/TPM audit signing and inline enforcement, on the same compose
-files — the edition is just an env-file switch. See
+files: the edition is just an env-file switch. See
 [deployment guide §3](/docs/deployment/#3-the-two-knobs-edition-and-posture)
 and [enterprise support](/docs/deployment/#12-enterprise-support).
 
@@ -73,8 +72,8 @@ and [enterprise support](/docs/deployment/#12-enterprise-support).
 | Guide | Covers |
 | --- | --- |
 | [Quickstart](/docs/quickstart/) | From `git clone` to your first ledger entry in about five minutes |
-| [User manual](/docs/user-manual/) | Using the dashboard — roles, DLP alerts and policies, users, settings |
-| [Deployment guide](/docs/deployment/) | Installing and operating the full stack — Docker Compose, editions, TLS, backups, upgrades |
+| [User manual](/docs/user-manual/) | Using the dashboard - roles, DLP alerts and policies, users, settings |
+| [Deployment guide](/docs/deployment/) | Installing and operating the full stack - Docker Compose, editions, TLS, backups, upgrades |
 | [Reference](/docs/reference/) | Provider routing, MCP routing, `config.yaml`, CLI, agent identity, ledger format |
 
 Contributor documentation ([building images](https://github.com/kydehq/gateway/blob/main/docs/building-images.md),
@@ -89,7 +88,7 @@ Contributor documentation ([building images](https://github.com/kydehq/gateway/b
 - Streaming reassembly for tool call extraction (tool calls in streamed responses
   are captured but reconstruction is partial)
 
-**This is our public Starter release — we want your feedback.**
+**This is our public Starter release: we want your feedback.**
 Broke during setup? Missing a provider? Wondering whether you'd ever
 flip enforcement on? [Open an issue](https://github.com/kydehq/gateway/issues/new/choose)
 or write us: **feedback@kyde.com**. We read everything.

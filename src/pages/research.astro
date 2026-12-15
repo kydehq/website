@@ -8,10 +8,7 @@
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
-import { labFooterLinks } from "../data/lab-footer";
 import { studies, RESULTS, REPO, MEASURED, METHOD } from "../data/research";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
 // Draft: every study shows. Live: only studies with status "live".
@@ -45,14 +42,14 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
   description="Empirical research on how AI agents behave: model changes, run length, prompt injection, reward hacking and tool updates. Measured on public agent records, with corpus, runs and source."
 >
   <link slot="head" rel="alternate" type="application/json" href="/research.json" />
-  <LabNav active="research" />
+  <LabNav />
 
   <main class="kx">
     <!-- ══════════ HERO ══════════ -->
     <section class="surface-rose">
       <div class="wrap m-hero">
         <div class="brackets">
-          <p class="mono label">(Kyde Research)</p>
+          <p class="mono label">Kyde Research</p>
           <h1 class="m-title">Measuring how AI agents behave.</h1>
           <p class="hero-line">Empirical research on AI behavior. We study how they change, using execution records from public agent benchmarks and real Claude Code sessions.</p>
           <p class="m-topics mono">Model changes · Run length · Prompt injection · Reward hacking · Behavioral stability</p>
@@ -71,7 +68,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
         <nav class="m-toc" aria-label="Studies">
           {list.map((m, i) => (<a href={`#${m.id}`}><span class="m-n mono">T{i + 1}</span>{m.name}</a>))}
         </nav>
-        {DRAFT && <p class="mono m-draft">Draft. Numbers from the open detector repo, not yet confirmed for publication.</p>}
+        {DRAFT && <p class="mono m-draft">Draft. Numbers from the open detector repo, still to be confirmed for publication.</p>}
       </div>
 
       {list.map((m, i) => (
@@ -116,7 +113,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
             <p class="mono label">Survey · v0.3</p>
             <h3>Behavioral Drift in Autonomous LLM-driven Systems: A Survey of Detection Approaches and the Case for Deterministic Detection</h3>
             <ul class="r-points">
-              <li>Separates seven drift phenomena and maps them onto the EU AI Act (Art. 3(23), Art. 12, Art. 72). Prompt injection is placed as a cause, not a phenomenon.</li>
+              <li>Separates seven drift phenomena and maps them onto the EU AI Act (Art. 3(23), Art. 12, Art. 72). Prompt injection appears there as a cause of drift.</li>
               <li>Surveys eight recent detection approaches and shows their reported numbers are not comparable.</li>
               <li>A detectability matrix: which phenomenon call records alone can establish.</li>
               <li>The case for determinism: an LLM judge is itself a drifting system, and a disputed verdict must be recomputable from the record.</li>
@@ -147,7 +144,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
         <p class="sub">All results come from recorded agent executions. Every study names its corpus, its sample size, its method and its limitations. The detector implementations and analysis scripts are open source.</p>
         <div class="r-methods">
           <div>
-            <p class="mono label">(Detectors)</p>
+            <p class="mono label">Detectors</p>
             <dl class="r-dl">
               <div><dt class="mono">Frozen baseline</dt><dd>Learned from the first runs, then fingerprinted. A drifting system never becomes its own reference.</dd></div>
               <div><dt class="mono">Gradual drift</dt><dd>Jensen-Shannon divergence over a window, smoothed with an exponential moving average.</dd></div>
@@ -156,7 +153,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
             </dl>
           </div>
           <div>
-            <p class="mono label">(What a record contains)</p>
+            <p class="mono label">What a record contains</p>
             <dl class="r-dl">
               <div><dt class="mono">L0 Call records</dt><dd>Tool name, hashed parameters, status, timing. Never content. What Kyde Score stores.</dd></div>
               <div><dt class="mono">L1 Parameters</dt><dd>The plain parameters of each call, for example command lines.</dd></div>
@@ -166,7 +163,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
           </div>
         </div>
         <div class="r-corpora">
-          <p class="mono label">(Public corpora)</p>
+          <p class="mono label">Public corpora</p>
           <ul>
             <li><b>SWE-bench</b> submission logs of agent frameworks on different models (T1)</li>
             <li><b>TRAIL</b> GAIA agent runs with error status per step (T2)</li>
@@ -187,11 +184,11 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
     <section class="surface-rose">
       <div class="wrap sec m-close">
         <div>
-          <p class="mono label">(Measure your AI)</p>
+          <p class="mono label">Measure your AI</p>
           <p class="m-cta-line">Public benchmarks describe AI in general. Not yours.</p>
         </div>
         <div>
-          <p class="m-close-p">They cannot tell you how your own AI behaves in production. Kyde Score learns its normal behavior from its own runs and scores every run against it, with the same detectors.</p>
+          <p class="m-close-p">They cannot tell you how your own AI behaves in production. Kyde Score learns its normal behavior from its own tasks and scores every task against it, with the same detectors.</p>
           <div class="m-cta">
             <a href="/" class="btn btn-ink">Explore Kyde Score →</a>
             <a href="/drift/" class="mono m-json">Drift table</a>
@@ -202,7 +199,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
     </section>
   </main>
 
-  <Footer links={labFooterLinks} />
+  <Footer />
 
   <style is:global>
     .m-hero { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: end; padding-block: var(--kx-hero-top) clamp(40px, 5vw, 72px); }
@@ -250,7 +247,7 @@ const LADDER_PDF = `${REPO}/blob/main/paper-followup/observability-ladder.pdf`;
     .surface-violet .h1 { color: #fff; }
     .surface-violet .sub { color: rgba(255,255,255,.72); }
     .surface-violet .label { color: var(--color-blush); }
-    .kicker-violet .num { background: #fff; color: var(--color-violet); }
+    .kicker-violet .num { background: var(--color-paper); color: var(--color-violet); }
     .r-papers { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 40px); margin-top: clamp(48px, 6vw, 80px); }
     .r-paper { border-top: 1px solid rgba(255,255,255,.4); padding-top: 20px; }
     .r-paper h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; margin: 10px 0 18px; color: #fff; }

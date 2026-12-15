@@ -1,8 +1,8 @@
 # A2A Extension: Behavioral Score
 
 **Extension URI:** `https://kyde.com/score/ext/behavioral-score/v0.1`
-**Status:** Draft v0.1, open for comment. This is a proposed extension by KYDE, not part of the A2A specification. The KYDE scorer currently issues demo attestations for four synthetic agents only.
-**Editors:** Joerg Radehaus, Jürgen Eckel (KYDE)
+**Status:** Draft v0.1, open for comment. This is a proposed extension by Kyde, not part of the A2A specification. The Kyde scorer currently issues demo attestations for four synthetic agents only.
+**Editors:** Joerg Radehaus, Jürgen Eckel (Kyde)
 **License:** Apache-2.0
 
 ## Why this exists
@@ -18,11 +18,11 @@ This extension lets an agent carry a **behavioral score**: a number computed fro
 ## Design rules
 
 1. **Measured, not rated.** The score comes from boundary call records (tool, parameter hash, status, order, model version), compared against the agent's own frozen baseline. No reviews, no votes.
-2. **Deterministic.** Same records and same method version give the same score. No LLM in the scoring path. The KYDE scorer uses the detectors of the public reference implementation (github.com/kydehq/behavioral-drift-detection), so a risk team or auditor can recompute it.
+2. **Deterministic.** Same records and same method version give the same score. No LLM in the scoring path. The Kyde scorer uses the detectors of the public reference implementation (github.com/kydehq/behavioral-drift-detection), so a risk team or auditor can recompute it.
 3. **Short-lived.** A score is valid for at most 24 hours. A stale score is the gap a patient attacker uses: build a good history, then strike. Clients should prefer a live lookup.
 4. **Bound to the agent.** The score names the agent's signing key. A score lifted from one card and pasted into another fails verification.
 5. **Honest about evidence.** Every score states what it rests on. A score from declared data is labelled as such.
-6. **Scorer-neutral.** Any scorer can implement this extension under its own issuer URL. KYDE runs one scorer with the issuer URL `https://kyde.com/score`.
+6. **Scorer-neutral.** Any scorer can implement this extension under its own issuer URL. Kyde runs one scorer with the issuer URL `https://kyde.com/score`.
 
 ## Declaring the extension in an Agent Card
 

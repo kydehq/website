@@ -15,7 +15,7 @@ Set up score.kyde.com/skill.md
 
 The agent reads the skill, checks for an existing key, creates one if needed, sets the environment variables and verifies that data arrives. It asks you for a webhook URL and tells you if the key stays poll-only.
 
-This works for any agent with a shell or an OpenTelemetry SDK, not only Claude Code: Grok CLI, Codex, OpenCode, or your own agent in Python or Node. The agent integrates itself; it should never install Claude Code or another agent product as a substitute. Setup is done when your agent appears in `get_scores`, not when the key or dashboard is active.
+This works for any agent with a shell or an OpenTelemetry SDK, Claude Code included, for example your own agent in Python or Node. The agent integrates itself; it should never install Claude Code or another agent product as a substitute. Setup is done when your agent appears in `get_scores`. An active key or dashboard alone does not count.
 
 ## Skill file
 
@@ -57,7 +57,7 @@ Any other MCP client:
 | `get_scores` | Current score of every agent under the key |
 | `set_webhook` | Adds or changes the webhook while the key is unclaimed. After the claim, only the human sets it in the dashboard |
 | `claim_key` | Attaches a human's email for the dashboard and human-only controls |
-| `rebaseline` | Forgets an agent's baseline and relearns it from the next 30 runs over at least 3 days. History stays |
+| `rebaseline` | Forgets an agent's baseline and relearns it from the next 30 tasks over at least 3 days. History stays |
 | `revoke_key` | Deletes the key and all its data. Requires `confirm: true` |
 
 The key can also go in an `Authorization: Bearer` header or the `key` tool argument.

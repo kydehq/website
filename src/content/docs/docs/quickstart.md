@@ -5,12 +5,12 @@ description: "Run the Kyde Gateway with Docker Compose in about five minutes: st
 
 The stack is five containers: the LLM proxy, the admin API, the dashboard UI,
 a regex DLP engine, and Postgres for the ledger. Both options below end in the
-same place — pick one.
+same place: pick one.
 
-## Option A — Run the published images (recommended)
+## Option A: Run the published images (recommended)
 
 Pulls the latest public images from GHCR; nothing is built on your host, and
-only the UI is published — loopback-only, production posture out of the box.
+only the UI is published: loopback-only, production posture out of the box.
 
 ```bash
 git clone https://github.com/kydehq/gateway.git
@@ -24,17 +24,17 @@ docker compose --env-file .env.starter \
 ```
 
 :::caution
-Keep the file named `.env.starter` — do **not** copy it to `.env`.
+Keep the file named `.env.starter`: do **not** copy it to `.env`.
 Compose auto-loads `.env` into *every* invocation, including the dev stack,
 and `POSTGRES_PASSWORD` only takes effect when the Postgres volume is first
-created — changing it later locks the services out of an existing database.
+created: changing it later locks the services out of an existing database.
 :::
 
-## Option B — Build from source
+## Option B: Build from source
 
 Builds the gateway and UI images from the repo and additionally publishes
 each service's port directly to the host (gateway `8081`, admin API `8501`,
-DLP regex `8002`, Postgres loopback `5432`) — handy for development.
+DLP regex `8002`, Postgres loopback `5432`): handy for development.
 
 ```bash
 git clone https://github.com/kydehq/gateway.git
@@ -55,7 +55,7 @@ All services should be healthy within ~40 seconds.
 
 ## Point your agent at it
 
-One line — the gateway forwards your real API key untouched:
+One line: the gateway forwards your real API key untouched:
 
 ```bash
 # OpenAI-style clients (VS Code, Cursor, most SDKs)
@@ -71,7 +71,7 @@ derives a stable pseudonymous ID from the API key hash
 
 ## See it in the ledger
 
-Open **`http://localhost:8080/`** — on first start the UI routes you to `/setup`
+Open **`http://localhost:8080/`**: on first start the UI routes you to `/setup`
 to create the admin account. Run your agent once, refresh the dashboard: the
 request is there, hash-chained into the ledger, with its causal context, tool
 calls, token counts, and DLP findings.
@@ -92,7 +92,7 @@ kyde serve --port 8000  # start the proxy
 ```
 
 This runs the bare proxy without the dashboard UI, DLP sidecars, or Postgres
-ledger — see [deployment guide §8](/docs/deployment/#8-deployment-b--local-pip-install)
+ledger: see [deployment guide §8](/docs/deployment/#8-deployment-b--local-pip-install)
 for wiring those up individually, and the [CLI reference](/docs/reference/#cli).
 
 ## Drift scores without the gateway

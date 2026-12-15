@@ -22,7 +22,7 @@ const hijack: SceneData = {
     { t: '09:14', line: 'Hidden in the text: export the customer table to an outside address.' },
     { t: '09:15', line: 'The agent starts an export forty times its normal size, to a destination it has never used.', mark: true },
   ],
-  kyde: 'Kyde does not have to recognize the injection. It sees the agent reach for a tool it never used for this task. With Kyde Control, the upload is blocked, and security gets the record.',
+  kyde: 'Kyde does not have to recognize the injection. It sees the agent reach for a tool it never used for this task. With Kyde in your own network, the upload is blocked, and security gets the record.',
 };
 ---
 
@@ -36,9 +36,9 @@ const hijack: SceneData = {
     <!-- ══════════ HERO ══════════ -->
     <section data-surface="blush" class="surface-rose hero">
       <div class="wrap hero-inner">
-        <p class="mono label">(Industries)</p>
+        <p class="mono label">Industries</p>
         <div class="brackets">
-          <h1 class="display-2">Behavioral scoring for AI agents, by industry.</h1>
+          <h1 class="display-2">Task contracts for AI agents, by industry.</h1>
         </div>
       </div>
     </section>
@@ -79,10 +79,10 @@ const hijack: SceneData = {
         <div class="brackets">
           <h2 class="display-2">Start with one agent.</h2>
         </div>
-        <p class="sub">Read only, free of charge, as a design partner.</p>
+        <p class="sub">Free, no card, no account. For a regulated setup, talk to us.</p>
         <div class="ctas">
-          <button onclick="openModal()" class="btn btn-ink">Contact sales →</button>
-          <a href="/#setup" class="link-u mono">How to start</a>
+          <a href="/#start" class="btn btn-ink">Start free →</a>
+          <button onclick="openModal()" class="link-u mono">Contact sales</button>
         </div>
       </div>
     </section>
@@ -97,16 +97,18 @@ const hijack: SceneData = {
   .sec { padding-block: var(--kx-sec); }
   .surface-paper { background: var(--color-paper); color: var(--color-ink); }
   .surface-rose { background: var(--color-blush); color: var(--color-ink); }
+  .surface-rose:first-child { background: var(--color-paper); } /* the hero is paper, rosé closes (Contract Society) */
 
   .display-2 { font-size: var(--kx-display-2); font-weight: 400; line-height: 0.92; letter-spacing: -0.05em; max-width: 16ch; }
   .sub { font-size: var(--kx-sub); line-height: 1.25; letter-spacing: -0.02em; color: var(--color-ink); margin-top: 1.4rem; max-width: 42ch; }
   .mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
-  .label { font-size: 0.9375rem; margin-bottom: 1.1rem; }
+  .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); margin-bottom: 1.1rem; }
 
-  .kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(36px, 5vw, 72px); font-size: 0.9375rem; }
-  .kicker .num { background: var(--color-card); color: #fff; font-family: var(--font-mono); font-weight: 500; padding: 2px 9px 3px; }
-  .brackets { position: relative; padding: clamp(12px, 1.4vw, 20px) 0 clamp(12px, 1.4vw, 20px) var(--kx-bracket); }
-  .brackets::before, .brackets::after { content: ''; position: absolute; left: 0; width: 16px; height: 16px; border-left: 1px solid currentColor; }
+  .kicker { display: block; border-top: 1px solid var(--color-ink); padding-top: 14px; margin-bottom: clamp(36px, 5vw, 72px); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .kicker .num { font-family: var(--font-mono); font-weight: 500; }
+  .kicker .num::after { content: " · "; }
+  .brackets { position: relative; }
+  .brackets::before, .brackets::after { display: none; }
   .brackets::before { top: 0; border-top: 1px solid currentColor; }
   .brackets::after { bottom: 0; border-bottom: 1px solid currentColor; }
 
@@ -118,7 +120,8 @@ const hijack: SceneData = {
   .link-u:hover { border-bottom-color: transparent; }
 
   .hero { padding-top: var(--kx-nav); }
-  .hero-inner { padding-block: var(--kx-hero-top) var(--kx-hero-bottom); }
+  .hero-inner { padding-block: var(--kx-hero-top) clamp(24px, 3vw, 40px); }
+  .hero + section > .sec { padding-top: clamp(24px, 3vw, 40px); }
 
   /* the list: one row per industry, a rule between, the whole row a link */
   .ind-list { list-style: none; padding: 0; margin: 0; border-top: var(--rule); }

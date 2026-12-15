@@ -11,9 +11,6 @@
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
-import { labFooterLinks } from "../data/lab-footer";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
 const PATH = "/pause-claude-code-tool-calls/";
@@ -57,8 +54,8 @@ const decisions = [
 const faq = [
   { q: "What is the difference between deny and ask in a PreToolUse hook?", a: "Deny stops the call and shows your reason to Claude. Ask shows the call to the person at the terminal, who confirms or rejects it. Ask needs someone watching the session; deny does not." },
   { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. What Kyde adds is the rule per agent: a task contract you confirm, and a decision by mail when a call falls outside it." },
-  { q: "Does Kyde hold calls on the free plan?", a: "No. On every plan Kyde warns both your agent and you. Holding a call before it runs starts with Pro. Detect on Free, pause on Pro." },
-  { q: "What does Kyde see of a held call?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a salted hash. Amounts arrive only as a salted hash as well. The salt stays on your machine." },
+  { q: "Does Kyde pause actions on the free plan?", a: "No. On every plan Kyde warns both your agent and you. Pausing an action before it runs starts with Pro. Detect on Free, pause on Pro." },
+  { q: "What does Kyde see of a paused action?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. Amounts arrive only as a one-way fingerprint as well. The secret behind the fingerprint stays on your machine." },
 ];
 
 const breadcrumb = {
@@ -76,7 +73,7 @@ const faqSchema = {
 
 <Base
   title={`${TITLE} | Kyde`}
-  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to hold only the risky calls, those outside the agent's task contract, until a person decides by mail."
+  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to pause only the risky actions, those outside the agent's task contract, until a person decides by mail."
   datePublished="2026-12-04"
   headline={TITLE}
 >
@@ -89,9 +86,9 @@ const faqSchema = {
   <main class="kx ph">
     <section class="surface-rose">
       <div class="wrap ph-hero">
-        <p class="mono label">(Guide) Claude Code hooks</p>
+        <p class="mono label">Guide · Claude Code hooks</p>
         <h1 class="ph-title">{TITLE}</h1>
-        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's task contract, confirmed by a person: a call outside it is held before it runs, and you decide by mail.</p>
+        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's task contract, confirmed by a person: an action outside it is paused before it runs, and you decide by mail.</p>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
     </section>
@@ -149,8 +146,8 @@ const faqSchema = {
             <p>You confirm the agent's contract by mail, on a page or in settings. It is a table: each limit, what it means, and what Kyde found when it checked the limit against the agent's stored history. Without history it says so: “No history yet, so Kyde can't check this against past behavior.”</p>
           </li>
           <li>
-            <h3>A call falls outside the contract.</h3>
-            <p>On every plan, Kyde warns both your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. On Pro, the hook holds the call before it runs.</p>
+            <h3>An action falls outside the contract.</h3>
+            <p>On every plan, Kyde warns both your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. On Pro, the hook pauses the action before it runs.</p>
           </li>
           <li>
             <h3>You decide by mail.</h3>
@@ -165,10 +162,10 @@ const faqSchema = {
       <div class="wrap sec sec-tight">
         <div class="kicker"><span class="num">04</span><span class="mono">What to know</span></div>
         <ul class="ph-limits">
-          <li><strong>Recipients stay on your machine.</strong> Kyde gets only a salted hash of a recipient, and amounts only as a salted hash. An amount limit works only with holding.</li>
-          <li><strong>Holding needs a confirmed contract.</strong> Limits for all agents cap each agent's contract and work only on agents with a confirmed contract. They do not hold or alert on their own.</li>
+          <li><strong>Recipients stay on your machine.</strong> Kyde gets only a one-way fingerprint of a recipient, and amounts only as a one-way fingerprint. An amount limit works only with pausing.</li>
+          <li><strong>Pausing needs a confirmed contract.</strong> Every contract sits under your charter, the rules for all your agents, and never allows more than the charter. The charter works only on agents with a confirmed contract. On its own it does not pause or alert.</li>
           <li><strong>Not counted yet.</strong> The limit “new recipients per week” is stored but not counted yet.</li>
-          <li><strong>Claude Code only.</strong> The hook holds Claude Code calls. For other agents, <a href="/control/">Kyde Control</a> stops calls in your own network.</li>
+          <li><strong>Claude Code only.</strong> The hook pauses Claude Code actions. For other agents, Kyde stops actions when it <a href="/control/">runs in your own network</a>.</li>
         </ul>
       </div>
     </section>
@@ -184,16 +181,16 @@ const faqSchema = {
 
     <section class="surface-rose">
       <div class="wrap sec ph-close">
-        <h2 class="h1">Hold the calls that do not fit the job.</h2>
+        <h2 class="h1">Pause the actions that do not fit the job.</h2>
         <p class="ctas">
-          <a href="/#q" class="btn btn-ink" data-umami-event="hook-page-start-free">Start free →</a>
+          <a href="/#start" class="btn btn-ink" data-umami-event="hook-page-start-free">Start free →</a>
           <a href={QS} class="link-u mono">Quickstart, Claude Code tab</a>
         </p>
       </div>
     </section>
   </main>
 
-  <Footer links={labFooterLinks} />
+  <Footer />
 </Base>
 
 <style>

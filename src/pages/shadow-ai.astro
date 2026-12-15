@@ -21,11 +21,11 @@ const faqs = [
   },
   {
     q: "Is it a GDPR violation to use Shadow AI tools that process personal data?",
-    a: "Yes. Under GDPR, processing personal data through a third-party processor requires a Data Processing Agreement (DPA) with that processor. Using an unauthorized LLM tool to process customer PII, employee data, or other personal data without a DPA in place is a GDPR violation regardless of whether a data incident occurs. The violation is the unauthorized processing, not the incident."
+    a: "Yes. Under GDPR, processing personal data through a third-party processor requires a Data Processing Agreement (DPA) with that processor. Using an unauthorized LLM tool to process customer PII, employee data, or other personal data without a DPA in place is a GDPR violation regardless of whether a data incident occurs. The violation is the unauthorized processing itself."
   },
   {
     q: "How common is Shadow AI in enterprise environments?",
-    a: "Data from 2024–2025 consistently shows 60–80% of enterprise AI usage is outside IT-managed tools. A Microsoft survey found 78% of AI users bring their own tools to work. A Salesforce study found 55% of employees use AI tools without formal company guidance. These numbers are almost certainly underestimates, they reflect what employees are willing to self-report, not what network analysis reveals."
+    a: "Data from 2024–2025 consistently shows 60–80% of enterprise AI usage is outside IT-managed tools. A Microsoft survey found 78% of AI users bring their own tools to work. A Salesforce study found 55% of employees use AI tools without formal company guidance. These numbers are almost certainly underestimates, they reflect only what employees are willing to self-report."
   },
   {
     q: "Can I stop Shadow AI by blocking LLM provider domains at the firewall?",
@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: "What is a Shadow AI governance proxy?",
-    a: "A governance proxy is a network layer that sits between your users and agents and the external LLM providers they call. AI inference traffic you route through the proxy is logged and policy-checked there: it records every request and response on that path with a tamper-evident record, enforces policy rules (blocking requests that violate data classification, scope, or provider restrictions), and gives you one view across every provider it routes to. It requires no code changes in applications, typically a single environment variable or network routing rule. It sees what is routed through it, not what bypasses it, but it is the only approach that covers the routed traffic in full without requiring enumeration of every AI tool in use."
+    a: "A governance proxy is a network layer that sits between your users and agents and the external LLM providers they call. AI inference traffic you route through the proxy is logged and policy-checked there: it records every request and response on that path with a tamper-evident record, enforces policy rules (blocking requests that violate data classification, scope, or provider restrictions), and gives you one view across every provider it routes to. It requires no code changes in applications, typically a single environment variable or network routing rule. It sees only what is routed through it, but it is the only approach that covers the routed traffic in full without requiring enumeration of every AI tool in use."
   },
 ];
 
@@ -138,7 +138,7 @@ const faqSchema = {
               Shadow AI is any use of AI models, tools, or agents within an organization that has not been approved, provisioned, or is not visible to IT and security teams. It is the AI equivalent of Shadow IT, but with two properties that make it considerably more dangerous: it generates outputs that influence real decisions, and it processes data that may be sensitive, regulated, or confidential.
             </p>
             <p>
-              Shadow AI is not primarily a problem of malicious intent. Most employees using unauthorized AI tools are doing so because the tools make them faster and more effective. The risk is not the intent. It is the absence of governance, no logging, no attribution, no scope control, no audit trail.
+              Shadow AI is not primarily a problem of malicious intent. Most employees using unauthorized AI tools are doing so because the tools make them faster and more effective. The risk lies in the absence of governance, no logging, no attribution, no scope control, no audit trail.
             </p>
             <p>
               The distinction from Shadow IT matters: an unauthorized SaaS tool might store data in the wrong jurisdiction. An unauthorized AI agent might draft a customer communication, summarize a legal document, evaluate a CV, or recommend a financial product, all without any record that it did so, or what it was shown.
@@ -175,7 +175,7 @@ const faqSchema = {
             </p>
 
             <p>
-              <strong>Data security.</strong> Every prompt sent to an external LLM provider is data leaving your perimeter. Customer PII, internal financial data, legal strategy documents, source code, HR records, all of it can be processed by external models over which you have no data processing agreement, no deletion guarantee, and no audit trail. The 2024 Samsung incident, engineers pasting proprietary chip designs into ChatGPT, is not an edge case. It is the median case, repeated daily, in organizations with no Shadow AI visibility.
+              <strong>Data security.</strong> Every prompt sent to an external LLM provider is data leaving your perimeter. Customer PII, internal financial data, legal strategy documents, source code, HR records, all of it can be processed by external models over which you have no data processing agreement, no deletion guarantee, and no audit trail. The 2024 Samsung incident, engineers pasting proprietary chip designs into ChatGPT, is the median case, repeated daily, in organizations with no Shadow AI visibility.
             </p>
 
             <p>
@@ -191,10 +191,10 @@ const faqSchema = {
               The EU AI Act creates a specific compliance problem for Shadow AI that is worth understanding precisely.
             </p>
             <p>
-              Under the Act, <strong>deployers</strong> of High-Risk AI systems bear compliance obligations, not just providers. If an employee in your organization uses an AI tool for recruitment screening, credit assessment, or insurance risk classification without IT visibility, your organization is the deployer of a High-Risk AI system that has not been classified, registered, or equipped with the required audit infrastructure. The fact that deployment was unauthorized internally is not a regulatory defense.
+              Under the Act, <strong>deployers</strong> of High-Risk AI systems bear compliance obligations, as providers do. If an employee in your organization uses an AI tool for recruitment screening, credit assessment, or insurance risk classification without IT visibility, your organization is the deployer of a High-Risk AI system that has not been classified, registered, or equipped with the required audit infrastructure. The fact that deployment was unauthorized internally is not a regulatory defense.
             </p>
             <p>
-              This creates an unusual obligation: you must govern AI systems you did not know existed. The only way to satisfy that obligation is to establish visibility before enforcement begins, not after the first competent authority request arrives.
+              This creates an unusual obligation: you must govern AI systems you did not know existed. The only way to satisfy that obligation is to establish visibility before enforcement begins.
             </p>
             <p>
               <a href="/eu-ai-act-compliance/">Full breakdown of EU AI Act obligations for enterprises deploying AI agents →</a>
@@ -242,7 +242,7 @@ const faqSchema = {
             </p>
 
             <p>
-              <strong>Phase 2, Classify the landscape.</strong> Once you can see what is running, classify each AI tool and use case against your regulatory obligations. Which of these are potentially High-Risk under EU AI Act Annex III? Which are processing personal data that requires a DPIA? Which are accessing systems that require audit trails under DORA? This classification exercise determines where governance controls are obligatory versus optional.
+              <strong>Phase 2, Classify what you found.</strong> Once you can see what is running, classify each AI tool and use case against your regulatory obligations. Which of these are potentially High-Risk under EU AI Act Annex III? Which are processing personal data that requires a DPIA? Which are accessing systems that require audit trails under DORA? This classification exercise determines where governance controls are obligatory versus optional.
             </p>
 
             <p>
@@ -250,7 +250,7 @@ const faqSchema = {
             </p>
 
             <p>
-              <strong>Phase 4, Enforce at the governance layer, not the application layer.</strong> Rather than blocking access at the network edge, enforce scope controls through a governance proxy. AI traffic you can route, approved and unapproved, goes through the proxy. Approved traffic passes through with logging. Traffic that violates policy (wrong data categories, unapproved tools in regulated workflows, scope violations) is blocked before it reaches the model. On that path, enforcement happens automatically, not by an IT ticket.
+              <strong>Phase 4, Enforce at the governance layer.</strong> Rather than blocking access at the network edge, enforce scope controls through a governance proxy. AI traffic you can route, approved and unapproved, goes through the proxy. Approved traffic passes through with logging. Traffic that violates policy (wrong data categories, unapproved tools in regulated workflows, scope violations) is blocked before it reaches the model. On that path, enforcement happens automatically, with no IT ticket.
             </p>
 
             <h2 id="faq">Frequently asked questions</h2>
@@ -323,7 +323,7 @@ const faqSchema = {
 
             <!-- KYDE CTA -->
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">KYDE Gateway</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">Kyde Gateway</p>
               <p class="text-base font-semibold text-ink-0 mb-2">See every AI inference call routed through it, from day one.</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde is behavioral scoring for AI agents. The Kyde Gateway is a model-agnostic governance proxy that records every agent call routed through it, across every provider it routes to. Shadow AI doesn't disappear, what you route through Kyde becomes visible, logged, and policy-enforced. One environment variable or network routing rule. No code changes. Any provider.

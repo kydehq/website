@@ -13,7 +13,7 @@ These are the limits the service enforces, per key. There are no accounts.
 | Ingest requests | 60 a minute | Retryable `429`; OTLP exporters retry on their own |
 | Agents | 200 per key | One `service.name` each |
 | Request size | 4 MB | Batch below that |
-| New keys | 5 an hour per IP | Use one key per team, not per agent |
+| New keys | 5 an hour per IP | Use one key per team for all its agents |
 | Retention | 90 days | Older records are deleted |
 | Idle keys | 30 days | A key that never received data expires |
 

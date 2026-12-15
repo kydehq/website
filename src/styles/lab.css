@@ -1,15 +1,12 @@
 /* Shared styles for the new pages (home, products, pricing, research).
    Tokens from global.css, rules from DESIGN.md. */
-  /* global.css sets overflow-x: hidden on html and body, which breaks the
-     sticky nav. clip cuts the same overflow without a scroll container. */
-  html, body { overflow-x: clip; }
 
   .kx .wrap { max-width: var(--kx-max); margin: 0 auto; padding-inline: var(--kx-pad); }
   .kx .sec { padding-block: var(--kx-sec); }
   .kx .sec-tight { padding-top: 0; }
   .surface-paper { background: var(--color-paper); color: var(--color-ink); }
   .surface-rose { background: var(--color-blush); color: var(--color-ink); }
-  .kx .mono, .lab-nav .mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
+  .kx .mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
   .kx .label { font-size: 0.9375rem; margin: 0 0 0.6rem; }
   .kx .note { font-size: 0.9375rem; line-height: 1.5; color: var(--color-ink-2); margin: 0; }
   .kx .h1 { font-size: var(--kx-h1); font-weight: 400; line-height: 0.98; letter-spacing: -0.045em; max-width: 18ch; margin: 0; text-wrap: balance; }
@@ -27,28 +24,14 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; font-family: var(--font-mono); font-weight: 500; font-size: 1rem; padding: 14px 22px 15px; border: 0; cursor: pointer; text-decoration: none; }
   .btn-ink { background: var(--color-card); color: #fff; }
   .btn-ink:hover { background: #000; color: var(--color-blush); }
-  .btn-paper { background: #fff; color: var(--color-ink); }
+  .btn-paper { background: var(--color-paper); color: var(--color-ink); }
   .btn-paper:hover { background: var(--color-blush); }
   .btn-s { font-size: 0.875rem; padding: 8px 14px 9px; }
   .link-u { color: inherit; text-decoration: none; font-size: 0.9375rem; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
   .link-u:hover { border-bottom-color: transparent; }
+  button.link-u { background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0 0 2px; cursor: pointer; color: inherit; }
   .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: 2.5rem 0 0; }
 
-  /* Nav: sits on rosé like the hero under it. */
-  .lab-nav { position: sticky; top: 0; z-index: 40; background: var(--color-blush); }
-  .nav-row { display: flex; align-items: center; gap: 32px; height: var(--kx-nav); max-width: var(--kx-max); margin: 0 auto; padding-inline: var(--kx-pad); }
-  .logo img { height: 26px; width: auto; display: block; filter: invert(1); }
-  .nav-row { display: grid; grid-template-columns: auto auto 1fr; }
-  .nav-main { display: flex; justify-content: flex-start; gap: 28px; margin-left: 12px; font-size: 0.875rem; }
-  .nav-side { display: flex; justify-content: flex-end; align-items: center; gap: 20px; font-size: 0.875rem; }
-  .nav-main a, .nav-side a { color: var(--color-ink-2); text-decoration: none; }
-  .nav-main a:hover, .nav-side a:hover { color: var(--color-ink); }
-  .nav-side a.btn-ink, .nav-menu a.btn-ink { color: #fff; }
-  .nav-side .btn { white-space: nowrap; }
-  .nav-side a.btn-ink:hover, .nav-menu a.btn-ink:hover { color: var(--color-blush); }
-  .nav-text { background: none; border: 0; padding: 0; font: inherit; color: var(--color-ink-2); cursor: pointer; white-space: nowrap; }
-  .nav-text:hover { color: var(--color-ink); }
-  .nav-main a[aria-current="page"] { color: var(--color-ink); border-bottom: 1px solid var(--color-ink); padding-bottom: 2px; }
   .plan-name { font-size: var(--kx-h3); font-weight: 400; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 16px; }
 
   /* Hero */
@@ -77,16 +60,12 @@
   .field input:focus { background: #262626; }
   #key-result { margin-top: 24px; }
   .console .code:not(.code-big) { font-size: 0.72rem; padding-right: 44px; overflow-wrap: normal; word-break: normal; }
-  .lab-nav.on-paper { background: var(--color-paper); border-bottom: 1px solid var(--color-line-0); }
-  @media (min-width: 861px) { .nav-menu { display: none !important; } }
 
   /* Code: wraps instead of scrolling sideways. */
   .code { position: relative; background: var(--color-bg-2); padding: 16px 48px 16px 18px; font: 400 0.84rem/1.65 var(--font-mono); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .code code { font-family: inherit; }
   .code-dark { background: #2a2a2a; color: #f2f2f2; }
   .code-big { font-size: clamp(1.05rem, 1.5vw, 1.3rem); padding-block: 20px; color: var(--color-neon); }
-  .copy-ic { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: transparent; border: 1px solid currentColor; color: inherit; opacity: .45; cursor: pointer; }
-  .copy-ic:hover, .copy-ic:focus-visible { opacity: 1; }
 
   /* Two-column chapter: headline left, the thing right. */
   .split { display: grid; grid-template-columns: 1fr; gap: 40px; }
@@ -163,26 +142,8 @@
   .lim-v { font-size: 1.05rem; }
   .surface-rose .note { color: var(--color-ink-1); }
 
-  /* Mobile menu: burger and a full-height panel under the bar. */
-  .nav-burger { display: none; flex-direction: column; justify-content: center; gap: 6px; width: 36px; height: 36px; margin-right: -6px; padding: 6px; background: none; border: 0; cursor: pointer; color: var(--color-ink); }
-  .nav-burger span { display: block; height: 1.5px; width: 24px; background: currentColor; transition: transform .2s ease, opacity .2s ease; }
-  .menu-open .nav-burger span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
-  .menu-open .nav-burger span:nth-child(2) { opacity: 0; }
-  .menu-open .nav-burger span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
-  .nav-menu { display: flex; flex-direction: column; gap: 22px; padding: 28px var(--kx-pad) 40px; height: calc(100dvh - var(--kx-nav)); overflow-y: auto; background: inherit; border-top: 1px solid var(--color-line-0); }
-  .nav-menu[hidden] { display: none; }
-  .nav-menu a { color: var(--color-ink-2); text-decoration: none; font-size: 1.75rem; letter-spacing: -0.03em; }
-  .nav-menu a.mono { font-size: 0.9375rem; margin-top: 8px; }
-  .nav-menu .nav-text { font-size: 0.9375rem; text-align: left; align-self: flex-start; }
-  .nav-menu .nav-menu-key { font-size: 0.9375rem; letter-spacing: 0; align-self: flex-start; margin-top: 8px; }
-  .nav-menu a:hover, .nav-menu a[aria-current="page"] { color: var(--color-ink); }
 
   @media (max-width: 860px) {
-    .nav-main, .nav-side a, .nav-side .nav-text { display: none; }
-    .nav-side a.btn { display: inline-flex; }
-    .nav-burger { display: flex; }
-    .nav-side { gap: 16px; }
-    .nav-row { grid-template-columns: 1fr auto; }
     .triggers, .plans { grid-template-columns: 1fr; }
     .lims li, .fields div { grid-template-columns: 1fr; gap: 2px; }
     .row { grid-template-columns: 56px 1fr; }
@@ -203,12 +164,12 @@
 
 /* Home 01: one run as a timeline (dark strip under the hero). */
 .surface-ink { background: var(--color-card); color: #fff; }
-.surface-ink .kicker .num { background: #fff; color: var(--color-card); }
+.surface-ink .kicker .num { background: var(--color-paper); color: var(--color-card); }
 .surface-ink .note { color: #b5b5b5; }
 .surface-ink .link-u { color: #fff; }
 .kx .tl { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 1px solid #555; }
 .kx .tl-row { position: relative; padding: 0 0 18px; }
-.kx .tl-row::before { content: ''; position: absolute; left: -26px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.kx .tl-row::before { content: ''; position: absolute; left: -26px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-paper); }
 .kx .tl-agent::before { background: #2a2a2a; border: 1px solid #777; }
 .kx .tl-hit::before { background: #E5484D; box-shadow: 0 0 0 4px color-mix(in srgb, #E5484D 30%, transparent); }
 .kx .tl-meta { font-size: 0.75rem; color: #9a9a9a; margin: 0 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -242,3 +203,18 @@
 .kx .study-link:hover .study-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .kx .study-meta { display: block; margin-top: 8px; font-size: 0.9375rem; color: var(--color-ink-2); }
 @media (max-width: 480px) { .kx #research .ctas .link-u { white-space: normal; } }
+
+/* ── Contract Society pass (Joerg 13.12.2026, local): the shared blocks of
+   the lab pages take the new home's look. The first rosé section of a page
+   (its hero) turns paper; rosé stays for the close. */
+.kx > section.surface-rose:first-child, .kx > section.surface-rose:first-of-type { background: var(--color-paper); }
+.dots-band { display: none; }
+.brackets { padding-left: 0; }
+.brackets::before, .brackets::after { display: none; }
+.kicker { display: block; border-top: 1px solid var(--color-ink); padding-top: 14px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.kicker .num, .surface-ink .kicker .num { background: transparent; color: inherit; padding: 0; }
+.kicker .num::after { content: " · "; }
+.kx .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); }
+.hero-title { font-size: clamp(3rem, 6vw, 6.6rem); line-height: 0.9; letter-spacing: -0.058em; }
+.band-normal { background: transparent; border-color: var(--color-ink); }
+.kx .tl-hit::before, .dot { background: var(--color-blush); box-shadow: none; }

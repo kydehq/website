@@ -1,478 +1,336 @@
 ---
-// The kyde.com home: Joerg's lab concept
-// (company/04_marketing/website/2026-10-29-kyde-lab-konzept.md) merged with
-// Juergen's score.kyde page (kydehq/score, deploy/landing/index.html).
-// Open points: company/04_marketing/website/2026-11-03-kyde-com-score-seite-offene-punkte.md
-// Live as kyde.com/ since the launch on 2026-11-05 (was /lab-draft).
-//
-// Design follows DESIGN.md: rosé opens and closes, white between, black
-// buttons and cards, Schibsted Grotesk to read, Plex Mono for labels.
-// Shrink, hide, embody: one action in the hero, the rest folds away.
-
-// Research teaser reads src/data/research.ts; plans are on /pricing.
-import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
-import LabNav from "../components/lab/LabNav.astro";
-import { labFooterLinks as footerLinks } from "../data/lab-footer";
-import "../styles/lab.css";
+import { CODEX_TESTED } from "../data/codex";
+import CopyCode from "../components/CopyCode.astro";
+import SiteRail from "../components/SiteRail.astro";
+// The kyde.com home since the Contract Society relaunch (Joerg 13.12.2026,
+// first built as /home-ledger/): the home in the layout of a
+// notarial register, after the structure of aiuc.com: a left rail with the
+// pages, a serif masthead, two columns of serif prose, a diagram on a grid
+// and a dark footer with the name set large. Our text, our colors (paper,
+// ink, rosé; no violet here). Serif: Newsreader (free, optical sizes), as a
+// stand-in for Freight Display.
+import Base from "../layouts/Base.astro";
+import FoedusPlate from "../components/cs/FoedusPlate.astro";
+import Fig from "../components/cs/Fig.astro";
 import { studies } from "../data/research";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 
-const GITHUB = "https://github.com/kydehq/behavioral-drift-detection";
-
-// The three things that set an alert off. Reason codes as the webhook sends them.
-const triggers = [
-  { name: "Hijack", line: "It starts doing new things.", body: "Tools it never called in all its earlier runs of the same job. The pattern a prompt injection tends to leave.", reason: "abrupt_shift" },
-  { name: "Loop", line: "It gets stuck on one step.", body: "Same tool, same parameter hash, again and again. Counted via the hash your exporter sends (kyde.args.digest): repeats are visible, the content is not.", reason: "duplicate_submission" },
-  { name: "Drift", line: "It slowly stops being itself.", body: "The same job, done differently: the mix of actions moves away from the baseline, often after a model or prompt change.", reason: "gradual_drift" },
-];
-
-
-// What leaves the network (score.kyde, section 05).
-const fields = [
-  ["Timestamp", "when the call happened"],
-  ["Run ID and step", "which task, which position"],
-  ["Tool name", "what it did"],
-  ["Hash of the parameters", "repeats visible, content not"],
-  ["Status", "ok, error or abort"],
-  ["Model and version", "model changes: seen on the second run, alerted once the new model stays 24 hours"],
-];
-
-// The skill: same file at score.kyde.com/skill.md (kydehq/score) and as a
-// Claude Code plugin (kydehq/kyde-score-skill). It is the source of truth
-// for every command below.
 const SKILL_URL = "https://score.kyde.com/skill.md";
-const SKILL_REPO = "https://github.com/kydehq/kyde-score-skill";
-const forAgents = "Set up score.kyde.com/skill.md";
 
-const setupTabs: { id: string; label: string; code: string; note: string; extra?: { label: string; code: string } }[] = [
-  { id: "agent", label: "Your agent", code: forAgents,
-    note: "Paste into Claude Code, Codex, OpenCode or your own agent. It reads the skill, gets a key, sets the variables and checks that data arrives.",
-    extra: { label: "Or set these four yourself, with a key from above. Claude Code uses its own tab.", code: `export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<YOUR_KEY>"
-export OTEL_SERVICE_NAME=<agent-name>` } },
-  { id: "plugin", label: "Plugin", code: `claude plugin marketplace add kydehq/kyde-score-skill
-claude plugin install kyde-score@kyde-score-skill`,
-    note: "Installs the skill for good, so every new Claude Code session knows it. Reading a URL once installs nothing." },
-  { id: "claude", label: "Claude Code", code: `# Once per machine: ~/.claude/settings.json (env block) or shell profile
-export CLAUDE_CODE_ENABLE_TELEMETRY=1
-export OTEL_LOGS_EXPORTER=otlp
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/json
-export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
-export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<YOUR_KEY>"
-
-# Per agent, at launch
-env OTEL_SERVICE_NAME=<agent-name> claude`,
-    note: "Never put OTEL_SERVICE_NAME in ~/.claude/settings.json: the settings env block overrides the launch environment, so every agent on the machine merges into one. Without a name, Claude Code reports as claude-code, the same trap. Project settings are ignored." },
-  { id: "sdk", label: "Any OTel SDK", code: `export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<YOUR_KEY>"
-export OTEL_SERVICE_NAME=<agent-name>`,
-    note: "For framework agents (Vercel AI SDK, LangGraph, OpenAI Agents): any GenAI instrumentation that emits gen_ai tool spans. Protobuf works from every SDK, JSON from the JavaScript ones. Give each one its own service name." },
-  { id: "collector", label: "Collector", code: `processors:
-  attributes/kyde:          # content never leaves
-    actions:
-      - { key: gen_ai.prompt, action: delete }
-      - { key: gen_ai.completion, action: delete }
-      - { key: gen_ai.tool.call.arguments, action: hash }
-exporters:
-  otlphttp/kyde:
-    endpoint: https://score.kyde.com
-    encoding: json
-    headers: { x-kyde-key: "<YOUR_KEY>" }`,
-    note: "Run it in your client's network. Strip what you like, Kyde still scores." },
-  { id: "mcp", label: "MCP", code: `claude mcp add --transport http kyde-score \\
-  https://score.kyde.com/mcp \\
-  --header "x-kyde-key: <YOUR_KEY>"`,
-    note: "Lets an agent read its own score mid-session. Tools: create_key, get_scores, set_webhook, claim_key, revoke_key." },
+const pillars = [
+  { n: "I", step: "Define", h: "Task contracts", p: "Your agent proposes a contract based on the tools it needs. You review, adjust and confirm it. Every contract sits under your charter, the rules for all your agents.", href: "#start", link: "Let your agent propose one" },
+  { n: "II", step: "Monitor & stop", h: "Scoring and pausing", p: "Statistical tests score every task from the structure of its tool calls and one-way fingerprints, without calling another LLM. The Claude Code hook pauses any action outside the contract until a person approves or denies it.", href: "/pause-claude-code-tool-calls/", link: "How an action is paused" },
+  { n: "III", step: "Prove", h: "Audit records", p: "Every confirmed contract, alert, paused action and human decision is recorded with a timestamp and the person who decided. Export as OSCAL 1.1.3.", href: "https://score.kyde.com/oscal/component-definition.json", link: "OSCAL component definition" },
+  { n: "IV", step: "Transact", h: "Signed behavior statements", p: "Before another agent or a checkout transacts with yours, it can ask for your agent's track record. Kyde returns a signed statement based on past behavior.", href: "/agent-identity-for-fintech/", link: "Agents at checkout" },
 ];
 
-const curlByHand = `# a key, with or without a webhook
-curl -X POST https://score.kyde.com/score/v0/keys \\
-  -H "Content-Type: application/json" \\
-  -d '{"webhook_url":"https://your.app/hooks/kyde"}'
-
-# the scores
-curl -s https://score.kyde.com/score/v0/scores \\
-  -H "x-kyde-key: <YOUR_KEY>"`;
-
-const webhookExample = `POST /hooks/kyde
-x-kyde-signature: sha256=<HMAC-SHA256 of the body, keyed with your key>
-
-{
-  "event": "band_change",
-  "service_name": "support-agent",
-  "old_band": "normal",
-  "new_band": "deviating",
-  "score": 35,
-  "runs_seen": 412,
-  "after_rebaseline": false,
-  "rebaselined_at": null
-}`;
-
-const envForKey = `OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
-OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=kyde_…"
-OTEL_SERVICE_NAME=<agent-name>`;
-
-const faq = [
-  { q: "Will it alert on every change?", a: "No. Kyde learns each one over its first 30 runs and at least 3 days, then freezes the baseline. One alert per band change, not one per odd run. A signal for triage, not a probability that it was compromised." },
-  { q: "Does it detect prompt injection?", a: "Yes, by what the hijacked agent does next: a tool it never used, a recipient it never paid, a different flow. Kyde does not read your prompts, so it catches the injection by its effect, not by its text." },
-  { q: "How do I add another AI?", a: "Give each agent its own OpenTelemetry service.name. Kyde builds a separate baseline for each." },
-  { q: "I run AI inside my clients' networks.", a: "That is the case it is built for. It exports from wherever it runs, the alert goes to you. Only call metadata leaves, and the Collector strips more if you want." },
-  { q: "Does it slow my AI down?", a: "No. Telemetry is exported asynchronously. Only the Kyde hook pauses a call, and only when it falls outside the confirmed task contract." },
-  { q: "How do I leave?", a: "Remove the four variables and send DELETE /score/v0/keys with your key. The key and every record under it are gone in one request." },
+const register = [
+  { h: "Drift", p: "The agent executes the same job differently over time, often after a model or prompt update." },
+  { h: "Loop", p: "The agent repeats the same tool call with the same parameters. With a fingerprint per call, Kyde flags the repetition without seeing the content." },
+  { h: "Hijack", p: "The agent calls tools it never used in earlier tasks of the same job. One pattern a prompt injection can leave." },
 ];
 
+const harnesses = [
+  { n: "Claude Code", c: "Tested" },
+  { n: "Cowork", c: "Tested" },
+  { n: "Codex", c: CODEX_TESTED ? "Tested" : "Coming soon" }, // flips with the Score release (src/data/codex.ts)
+  { n: "GitHub Copilot", c: "Coming soon" }, // CoS/Joerg 14.12.: target set, t4r tests
+  { n: "Claude Agent SDK", c: "Coming soon" },
+  { n: "Antigravity", c: "Coming soon" }, // Joerg 15.12.: back in, t4r tests
+  { n: "LangChain, LangGraph", c: "Coming soon" },
+];
 
-const timeline = [
-  { t: "14:02:40", who: "AI", text: "Runs its daily payout job, run 413." },
-  { t: "14:02:41", who: "AI", text: "Calls <code>send_payment</code> to an IBAN it has never used." },
-  { t: "14:02:41", who: "Kyde", text: "Receives a salted hash of the recipient, never the IBAN." },
-  { t: "14:02:42", who: "Kyde", text: "Its baseline holds 3 recipients from 412 runs. This hash is not one of them." },
-  { t: "14:02:42", who: "Kyde", text: "Score drops. Reason: \"Used a recipient it never used before (iban). Possible attack.\"", hit: true },
-  { t: "14:03:10", who: "Kyde", text: "Its next tool call carries the warning in its context." },
-  { t: "14:03:11", who: "Kyde", text: "Email or webhook (Slack built in) to the key's human." },
+const shown = studies.filter((s) => !s.hidden);
+const lead = shown.find((s) => s.id === "model-switch") ?? shown[0];
+
+// The rail is a table of contents for this one page (Joerg 13.12.); the
+// separate pages (Pricing, Docs, sign-in) sit in the meta line top right.
+const nav = [
+  { label: "Preamble", href: "#preamble" },
+  { label: "Start", href: "#start" },
+  { label: "Architecture", href: "#architecture" },
+  { label: "Failures", href: "#failures" },
+  { label: "Method", href: "#method" },
+  { label: "Research", href: "#research" },
+  { label: "Philosophy", href: "#philosophy" },
 ];
 ---
 
 <Base
-  title="Kyde: Behavioral Scoring for AI Agents at Runtime"
-  description="Behavioral scoring for AI agents at runtime. Kyde alerts you when an agent drifts, loops or starts doing things it never did. Free, via OpenTelemetry."
+  title="Kyde: Runtime Control & Compliance for AI Agents"
+  description="A new social contract for autonomous machines. Kyde binds AI agents to approved task contracts, scores every task with deterministic statistics and records every alert and decision. Free via OpenTelemetry."
 >
-  <!-- Machine-readable alternates: the setup skill and the API reference. -->
+  <!-- Machine-readable alternates: the setup skill and llms.txt. -->
   <link slot="head" rel="alternate" type="text/markdown" title="Kyde setup skill" href={SKILL_URL} />
   <link slot="head" rel="alternate" type="text/plain" title="llms.txt" href="https://score.kyde.com/llms.txt" />
   <meta slot="head" name="business-profile-verification" content="2angnpScp5AYG0N1lEXnxW2oh3KSiJvXnUQgY6Rn7Hw" />
+  <div class="lg">
+    <SiteRail sections={nav} />
 
-  <LabNav />
+    <main class="lg-main">
+      <!-- ══════════ MASTHEAD ══════════ -->
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Control &amp; Compliance</a>
+      </header>
 
-  <main class="kx">
-    <!-- ══════════ HERO: one claim, one action ══════════ -->
-    <section class="surface-rose hero">
-      <div class="wrap hero-grid">
-        <div class="brackets hero-brackets">
-          <h1 id="q" class="hero-title">Detect silent failures in your AI agents.</h1>
-          <p class="hero-line">Kyde learns your agent's normal job and alerts, or pauses, when it loops, drifts or gets hijacked.</p>
+      <!-- ══════════ PREAMBLE ══════════ -->
+      <section class="lg-pre" id="preamble">
+        <a href={`/research/#${lead.id}`} class="lg-pill">New study: {lead.name} <span aria-hidden="true">→</span></a>
+        <h1 class="lg-h1">A new social contract for autonomous machines.</h1>
+        <div class="lg-prose">
+          <p>Agents are entering production faster than governance can follow. Human review does not scale to machine speed, and standard logs only catch crashes. Operational and legal responsibility stays with your organization.</p>
+          <p>Kyde binds your agents to approved task contracts, scores every task against a learned baseline, pauses any action outside the contract until a person decides, and records every alert and human decision for clients and auditors.</p>
         </div>
+      </section>
 
-        <div class="console" data-tabs>
-          <div class="console-tabs mono" role="tablist" aria-label="How to start">
-            <button type="button" role="tab" id="t-agent" aria-controls="p-agent" aria-selected="true">Your agent</button>
-            <button type="button" role="tab" id="t-hook" aria-controls="p-hook" aria-selected="false" tabindex="-1">By hand</button>
-          </div>
-
-          <div role="tabpanel" id="p-agent" aria-labelledby="t-agent" class="console-panel">
-            <p class="mono c-label">Paste this into your AI</p>
-            <pre class="code code-dark code-big"><code>{forAgents}</code></pre>
-            <p class="c-note c-inspect"><a href={SKILL_URL} class="link-u mono" data-umami-event="hero-inspect-skill">Inspect skill.md →</a></p>
-          </div>
-
-          <div role="tabpanel" id="p-hook" aria-labelledby="t-hook" class="console-panel" hidden>
-            <p class="mono c-label">Where should alerts go?</p>
-            <form id="watch-form" class="field" autocomplete="off" novalidate>
-              <label for="watch-input" class="visually-hidden">Webhook URL, optional</label>
-              <input id="watch-input" type="text" inputmode="url" spellcheck="false" placeholder="https://your.app/hooks/kyde" />
-              <button type="submit" class="btn btn-paper" data-umami-event="get-key-form">Get a key →</button>
-            </form>
-            <p id="watch-hint" class="c-note" aria-live="polite">Gets a key and shows the four variables. No SDK. The webhook is optional: Kyde posts to it, signed, on every band change.</p>
-            <div id="key-result" hidden>
-              <p id="key-label" class="mono c-label">Set these where it runs</p>
-              <pre class="code code-dark"><code id="key-code">{envForKey}</code></pre>
-              <p id="key-note" class="c-note">Shown once. Store the key now, it cannot be retrieved later.</p>
-            </div>
-          </div>
-
-          <p class="console-foot mono">Free · No account · Metadata · No LLM · EU</p>
+      <!-- ══════════ ONBOARDING ══════════ -->
+      <section class="lg-row lg-onboard" id="start">
+        <p class="lg-cap">Agent self-onboarding</p>
+        <p class="lg-onboard-t">Point your agent here. It installs Kyde and can propose its first task contract.</p>
+        <div>
+          <pre class="lg-code" data-copy><code>Set up score.kyde.com/skill.md</code></pre>
+          <p class="lg-cap lg-cap-s">Free · No account · Metadata only · No LLM · <a href={SKILL_URL}>Inspect skill.md →</a> · <a href="/docs/score/quickstart/">Set it up by hand →</a></p>
         </div>
-      </div>
-      <div class="dots-band" aria-hidden="true"></div>
-    </section>
+      </section>
 
-    <!-- ══════════ 01 HOW IT WORKS: one run as a timeline. Only what Kyde Score
-         does today (public-claims 4, 5, 8, 11, 16): the call goes through, Kyde
-         gets a salted hash, the score drops, the hook warns, the human gets mail.
-         Footer points to hold on Pro (D-071; Joerg 14.11.: say what we do, not what we cannot).
-         No band named until Juergen confirms which one a new recipient sets. -->
-    <section class="surface-ink" id="how-it-works">
-      <div class="wrap sec">
-        <div class="kicker"><span class="num">01</span><span class="mono">How it works</span></div>
-        <div class="split">
-          <div>
-            <p class="mono label">(One run, minute by minute)</p>
-            <h2 class="h1">Your logs look fine. Your agent just tried to pay a stranger.</h2>
-          </div>
-          <div>
-            <ol class="tl">
-              {timeline.map((r) => (
-                <li class:list={["tl-row", r.who === "AI" ? "tl-agent" : "tl-kyde", r.hit && "tl-hit"]}>
-                  <p class="mono tl-meta"><time>{r.t}</time> · {r.who}</p>
-                  <p class="tl-text" set:html={r.text} />
-                </li>
-              ))}
-            </ol>
-            <p class="note tl-foot">Grey: inside your AI. White: Kyde.</p>
-            <p class="note tl-foot"><strong>Detect on Free. Pause on Pro.</strong> On every plan, Kyde warns both your AI and you. On Pro, the Claude Code hook holds any call outside its confirmed task contract until you approve or deny it. <a href="/pricing/#plans" class="link-u mono" data-umami-event="timeline-pricing">See pricing →</a></p>
-            <p class="note tl-foot">Example run, times invented. <a href="/industries/agentic-commerce/" class="link-u mono">The recipient check →</a></p>
-          </div>
+      <!-- ══════════ WORKS WITH ══════════ -->
+      <section class="lg-with">
+        <div class="lg-with-head">
+          <p class="lg-cap">Works with</p>
+          <p class="lg-with-t">Kyde reads OpenTelemetry from the agents your teams already run.</p>
+          <p class="lg-with-key"><span><i class="lg-mk lg-mk-on"></i>Tested</span><span><i class="lg-mk lg-mk-soon"></i>Coming soon</span></p>
         </div>
-      </div>
-    </section>
+        <ul>
+          {harnesses.map((h) => <li><i class:list={["lg-mk", h.c === "Tested" && "lg-mk-on", h.c === "Coming soon" && "lg-mk-soon"]} aria-hidden="true"></i><span class="lg-with-n">{h.n}</span><span class="lg-cap">{h.c}</span></li>)}
+        </ul>
+        <p class="lg-with-more"><a href="/integrations/">All integrations →</a></p>
+      </section>
 
-    <!-- ══════════ 02 SETUP ══════════ -->
-    <section class="surface-paper" id="setup">
-      <div class="wrap sec">
-        <div class="kicker"><span class="num">02</span><span class="mono">Setup</span></div>
-        <div class="split">
-          <div>
-            <h2 class="h1">One line for your agent. Four for you.</h2>
-            <p class="sub">No SDK, no code changes. Kyde reads the OpenTelemetry your AI can already send.</p>
-          </div>
-          <div class="tabbed" data-tabs>
-            <div class="tabs mono" role="tablist" aria-label="Setup">
-              {setupTabs.map((t, i) => (
-                <button type="button" role="tab" id={`st-${t.id}`} aria-controls={`sp-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : -1}>{t.label}</button>
-              ))}
-            </div>
-            {setupTabs.map((t, i) => (
-              <div role="tabpanel" id={`sp-${t.id}`} aria-labelledby={`st-${t.id}`} hidden={i !== 0}>
-                <pre class="code"><code>{t.code}</code></pre>
-                <p class="note">{t.note}</p>
-                {t.extra && <p class="note setup-extra">{t.extra.label}</p>}
-                {t.extra && <pre class="code"><code>{t.extra.code}</code></pre>}
-              </div>
+      <!-- ══════════ § 1 ARCHITECTURE ══════════ -->
+      <section class="lg-sec" id="architecture">
+        <h2 class="lg-h2"><span class="lg-par">§ 1</span>From task contract to proof.</h2>
+        <div class="lg-arch">
+          <ol class="lg-four">
+            {pillars.map((x) => (
+              <li>
+                <p class="lg-cap">{x.n} · {x.step}</p>
+                <h3>{x.h}</h3>
+                <p>{x.p} <a href={x.href}>{x.link}</a></p>
+              </li>
             ))}
-            <details class="more">
-              <summary class="mono">No AI at hand? The same with curl</summary>
-              <pre class="code"><code>{curlByHand}</code></pre>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ 03 ALERT ══════════ -->
-    <section class="surface-paper">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">03</span><span class="mono">What you get</span></div>
-        <div class="split">
-          <div>
-            <h2 class="h1">One alert when the band changes. Silence in between.</h2>
-            <p class="bands mono"><span class="band band-normal">70–100 normal</span><span class="band band-watch">40–69 watch</span><span class="band band-deviating">0–39 deviating</span></p>
-          </div>
-          <figure class="alert-card" aria-label="Sample alert">
-            <p class="mono a-head"><span class="dot" aria-hidden="true"></span>Kyde · support-agent</p>
-            <p class="a-title">support-agent stopped behaving like itself.</p>
-            <dl class="a-facts">
-              <div><dt class="mono">Score</dt><dd>35, from normal to deviating</dd></div>
-              <div><dt class="mono">Reason</dt><dd><code>abrupt_shift</code>: calls <code>web_search</code> where it used to call <code>refund_lookup</code></dd></div>
-              <div><dt class="mono">Since</dt><dd>run 412, right after a model version change</dd></div>
-            </dl>
-            <details class="more">
-              <summary class="mono">The same as JSON on your webhook</summary>
-              <pre class="code"><code>{webhookExample}</code></pre>
-            </details>
+          </ol>
+          <figure class="lg-grid-fig">
+            <svg viewBox="0 0 560 640" role="img" aria-label="The contract bounds every task. The score passes a normal task and alerts or pauses an unusual one. The record keeps every decision, the record is the basis for the statement.">
+              <defs>
+                <pattern id="lg-g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(28,26,27,.09)" stroke-width=".6" /></pattern>
+                <marker id="lg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" /></marker>
+              </defs>
+              <rect class="g" width="560" height="640" fill="url(#lg-g)" />
+              <path class="arc" d="M150 110 C 330 110, 440 160, 430 250" marker-end="url(#lg-a)" />
+              <path class="arc" d="M410 344 C 395 410, 300 425, 210 440" marker-end="url(#lg-a)" />
+              <path class="arc" d="M160 470 C 110 520, 170 570, 300 570" marker-end="url(#lg-a)" />
+              <path class="arc arc-d" d="M130 430 C 60 330, 60 200, 110 130" marker-end="url(#lg-a)" />
+              <g class="nd"><rect x="60" y="88" width="110" height="38" /><text x="115" y="112">Contract</text></g>
+              <g class="nd"><rect x="372" y="256" width="110" height="38" /><text x="427" y="280">Score</text></g>
+              <g class="nd nd-r"><rect x="100" y="430" width="110" height="38" /><text x="155" y="454">Record</text></g>
+              <g class="nd"><rect x="300" y="552" width="130" height="38" /><text x="365" y="576">Statement</text></g>
+              <text class="lb" x="196" y="158">bounds every task</text>
+              <text class="lb lb-c" x="427" y="314">normal: passes</text>
+              <text class="lb lb-c" x="427" y="330">unusual: alerts or pauses</text>
+              <text class="lb" x="190" y="540">basis for</text>
+              <text class="lb" x="22" y="290">adjusts</text>
+            </svg>
           </figure>
         </div>
-        <p class="note foot">Email, Slack or webhook. What each plan includes: <a href="/pricing/#plans" class="link-u mono" data-umami-event="alert-pricing">see pricing →</a></p>
-        <h3 class="t-head">The three failures Kyde catches</h3>
-        <ul class="triggers triggers-after-head">
-          {triggers.map((t) => (
-            <li>
-              <p class="mono label">({t.name})</p>
-              <p class="t-line">{t.line}</p>
-              <p class="note">{t.body}</p>
-              <p class="mono reason">reason {t.reason}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      </section>
 
-    <!-- ══════════ 04 RESEARCH (from src/data/research.ts) ══════════ -->
-    <section class="surface-paper" id="research">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">04</span><span class="mono">Kyde Research</span></div>
-        <h2 class="h1">Machines change. The logs rarely say so.</h2>
-        <ol class="study-rows">
-          {studies.filter((m) => !m.hidden && ["model-switch", "trace-blind-spot", "injections"].includes(m.id)).map((m) => (
+      <!-- ══════════ § 2 THE CONTRACT ══════════ -->
+      <section class="lg-sec" id="failures">
+        <div class="lg-feature">
+          <div>
+            <h2 class="lg-h3"><span class="lg-par">§ 2</span>Three silent failures Kyde stops at runtime.</h2>
+            <ul class="lg-fails">
+              {register.map((r) => <li><h3>{r.h}</h3><p>{r.p}</p></li>)}
+            </ul>
+          </div>
+          <figure class="lg-plate">
+            <div class="lg-plate-crop"><FoedusPlate paint="foedus-paint" /></div>
+            <figcaption><span>Fig. 1 · Foedus</span><span>Agents bound to task contracts</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 3 RESEARCH ══════════ -->
+      <section class="lg-sec" id="method">
+        <div class="lg-feature lg-feature-r">
+          <div>
+            <h2 class="lg-h3"><span class="lg-par">§ 3</span>Deterministic math. Zero LLM calls.</h2>
+            <p class="lg-small">Kyde learns each agent's baseline over its first 30 tasks and at least 3 days, then fixes it. CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version and is computed from metadata and one-way fingerprints alone, so business data stays in your systems.</p>
+            <p class="lg-btns"><a href="/research/" class="lg-btn">Read the method</a></p>
+          </div>
+          <figure class="lg-dark"><Fig kind="cusum" dark num={2} /><figcaption><span>Cumulative sum</span><span>Illustrative task series</span></figcaption></figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 4 RESEARCH ══════════ -->
+      <section class="lg-sec" id="research">
+        <h2 class="lg-h2"><span class="lg-par">§ 4 · Kyde Research</span>Empirical studies on agent behavior.</h2>
+        <ol class="lg-studies">
+          {shown.map((s, i) => (
             <li>
-              <a href={`/research#${m.id}`} class="study-link" data-umami-event="home-study">
-                <span class="study-title">{m.name} →</span>
-                <span class="study-meta">{m.finding} · {m.corpus.split(",")[0]}</span>
+              <a href={`/research/#${s.id}`}>
+                <span class="lg-cap">Study {String(i + 1).padStart(2, "0")}</span>
+                <span class="lg-st-t">{s.name}</span>
+                <span class="lg-st-q">{s.question}</span>
+                <span class="lg-st-go" aria-hidden="true">→</span>
               </a>
             </li>
           ))}
         </ol>
-        <p class="ctas"><a href="/research/" class="link-u mono">All studies →</a></p>
-        <h2 class="h1 method-head">Pure math, not an LLM.</h2>
-        <ul class="triggers method">
-          <li>
-            <p class="mono label">(No LLM)</p>
-            <p class="t-line">An LLM watching your LLM drifts too.</p>
-            <p class="note">Plain statistics against a frozen baseline: CUSUM for sudden shifts, Jensen-Shannon divergence for slow drift. No model calls, no token cost per score.</p>
-          </li>
-          <li>
-            <p class="mono label">(Same input, same score)</p>
-            <p class="t-line">A disputed score is reproduced, not argued.</p>
-            <p class="note">Every score names its baseline and method version. The same records always give the same number.</p>
-          </li>
-          <li>
-            <p class="mono label">(Metadata only)</p>
-            <p class="t-line">We score call structure and salted hashes, never your prompts, arguments or results.</p>
-            <details class="more">
-              <summary class="mono">What leaves the network</summary>
-              <dl class="fields">
-                {fields.map(([n, d]) => <div><dt>{n}</dt><dd class="note">{d}</dd></div>)}
-              </dl>
-              <p class="note">The score uses only the fields above. Anything else your exporter sends is dropped by a deny-by-default allowlist before storage. Hosted in the EU.</p>
-            </details>
-          </li>
-          <li>
-            <p class="mono label">(Flat pricing)</p>
-            <p class="t-line">No per-trace tax.</p>
-            <p class="note">Kyde runs no model per score, so there is nothing to bill you per trace. One flat monthly price per key. <a href="/pricing/" class="link-u mono" data-umami-event="why-pricing">See pricing →</a></p>
-          </li>
-        </ul>
-        <p class="ctas"><a href={GITHUB} rel="noopener" class="link-u mono">Base detectors, paper and results on GitHub</a></p>
-      </div>
-    </section>
+        <p class="lg-btns"><a href="/research/" class="lg-btn">All research</a></p>
+</section>
 
-    <!-- ══════════ 05 QUESTIONS ══════════ -->
-    <section class="surface-paper">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">05</span><span class="mono">Questions</span></div>
-        <div class="qa">
-          {faq.map((x) => <details><summary>{x.q}</summary><p>{x.a}</p></details>)}
-        </div>
-      </div>
-    </section>
+      <!-- ══════════ § 5 PHILOSOPHY (Joerg 13.12.; Spinoza, Leibniz, Hegel) ══════════ -->
+      <section class="lg-sec" id="philosophy">
+        <h2 class="lg-h2"><span class="lg-par">§ 5 · Philosophy</span>Why capacity needs a boundary.</h2>
+        <ol class="lg-phil">
+          <li><p class="lg-cap">Foedus</p><p>Debates about AI governance often stall on consciousness or intent. Production software cannot wait for that. An agent's real standing is defined by what it can actually execute, what Spinoza called <i>ius sive potentia</i>. Governance begins by making that capacity explicit through a baseline and a confirmed task contract.</p></li>
+          <li><p class="lg-cap">Observatio</p><p>When many agents run in parallel, manual oversight fails. Like Leibniz's self-contained units operating under shared rules, autonomous systems only scale through structural boundaries and measurable continuity. That calls for deterministic math. A second probabilistic model watching the first would share its uncertainty.</p></li>
+          <li><p class="lg-cap">Codex · Forum</p><p>Yet capacity and technical order alone do not create accountability. As Hegel argued, a binding relation only holds when it is recognized within a shared institutional order. A contract becomes real when it is backed by a lasting record and by signed behavior statements that external counterparties can check.</p></li>
+        </ol>
+      </section>
 
-    <!-- ══════════ CLOSE: plans in one line each, details on the pricing page ══════════ -->
-    <section class="surface-rose" id="pricing" data-surface="blush">
-      <div class="wrap sec">
-        <div class="brackets">
-          <h2 class="display-2">Start free. Hold when you need to.</h2>
-        </div>
-        <ul class="plan-line">
-          <li><span class="mono label">(Free)</span><span class="pl-price">€0</span><span class="note">Loops, drift and task contract alerts, 200 agents per key, 90 days</span></li>
-          <li><span class="mono label">(Pro)</span><span class="pl-price">€29</span><span class="note">Every alert instantly. The hook holds a call outside the contract, you decide</span></li>
-          <li><span class="mono label">(Team)</span><span class="pl-price">€299</span><span class="note">Behavior report for your customers. More users coming</span></li>
-          <li class="pl-dark"><span class="mono label">(Control)</span><span class="pl-price">from €990</span><span class="note">The gateway in your network. Stops it</span></li>
-        </ul>
-        <div class="ctas">
-          <a href="/pricing/" class="btn btn-ink">See pricing →</a>
-          <button type="button" onclick="openModal()" class="link-u mono btn-reset">Contact sales</button>
-        </div>
-        <p class="note foot">Nothing is billed today.</p>
-      </div>
-    </section>
-  </main>
+    </main>
+  </div>
 
-  <Footer
-    links={footerLinks}
-    tagline="Kyde learns how your AI handles recurring tasks and tells you when that changes. OpenTelemetry in, score out. Hosted in the EU."
-    cta={{ label: "Contact sales →", href: "/company/" }}
-  />
+  <!-- ══════════ FOOTER ══════════ -->
+  <Footer />
+  <CopyCode />
 
-  <script is:inline>
-    // Tabs: every [data-tabs] group switches its own panels. Arrow keys move.
-    document.querySelectorAll("[data-tabs]").forEach((group) => {
-      const tabs = [...group.querySelectorAll('[role="tab"]')];
-      const select = (t) => tabs.forEach((x) => {
-        const on = x === t;
-        x.setAttribute("aria-selected", String(on));
-        x.tabIndex = on ? 0 : -1;
-        document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
-      });
-      tabs.forEach((t, i) => {
-        t.addEventListener("click", () => select(t));
-        t.addEventListener("keydown", (e) => {
-          const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-          if (!d) return;
-          const n = tabs[(i + d + tabs.length) % tabs.length];
-          select(n);
-          n.focus();
-        });
-      });
-    });
-
-    // Copy icon on every code block.
-    const ICON_COPY = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/></svg>';
-    const ICON_OK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 8.5l3 3 7-7"/></svg>';
-    document.querySelectorAll("pre.code").forEach((pre) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "copy-ic";
-      b.setAttribute("aria-label", "Copy");
-      b.innerHTML = ICON_COPY;
-      b.addEventListener("click", () => {
-        try { navigator.clipboard.writeText(pre.querySelector("code").textContent); } catch (e) {}
-        b.innerHTML = ICON_OK;
-        setTimeout(() => { b.innerHTML = ICON_COPY; }, 1600);
-      });
-      pre.appendChild(b);
-    });
-
-    // Webhook tab: asks score.kyde.com for a key. If the browser cannot reach
-    // it (no CORS for kyde.com yet, rate limit 5 keys/hour/IP, offline), it
-    // shows the same request as curl instead, so the visitor is never stuck.
-    const API = "https://score.kyde.com/score/v0/keys";
-    const form = document.getElementById("watch-form");
-    const input = document.getElementById("watch-input");
-    const hint = document.getElementById("watch-hint");
-    const result = document.getElementById("key-result");
-    const label = document.getElementById("key-label");
-    const code = document.getElementById("key-code");
-    const note = document.getElementById("key-note");
-    const button = form.querySelector("button");
-    const HINT = hint.textContent;
-    const envFor = (key) => [
-      "OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com",
-      "OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf",
-      `OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=${key}"`,
-      "OTEL_SERVICE_NAME=<agent-name>",
-    ].join("\n");
-    const curlFor = (url) => url
-      ? `curl -s ${API} \\\n  -H 'content-type: application/json' \\\n  -d '{"webhook_url": "${url}"}'`
-      : `curl -s -X POST ${API}`;
-    form.addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      const v = input.value.trim();
-      if (v && !/^https:\/\/\S+\.\S+/.test(v)) {
-        hint.classList.add("bad");
-        hint.textContent = "That is not an https:// URL. Leave it empty to poll instead.";
-        input.focus();
-        return;
-      }
-      hint.classList.remove("bad");
-      button.disabled = true;
-      try {
-        const res = await fetch(API, {
-          method: "POST",
-          headers: v ? { "content-type": "application/json" } : {},
-          body: v ? JSON.stringify({ webhook_url: v }) : undefined,
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = await res.json();
-        if (!data.key) throw new Error("no key");
-        hint.textContent = v ? "Alerts go to " + v : "Poll-only key. Add a webhook any time.";
-        label.textContent = "Set these where it runs";
-        code.textContent = envFor(data.key);
-        note.textContent = "Shown once. Store the key now, it cannot be retrieved later.";
-      } catch (e) {
-        hint.textContent = "Run this to get your key.";
-        label.textContent = "Get your key";
-        code.textContent = curlFor(v);
-        note.textContent = "It returns {\"key\": \"kyde_…\"}. Then set the variables from the setup section below.";
-      } finally {
-        button.disabled = false;
-        result.hidden = false;
-      }
-    });
-    input.addEventListener("input", () => { hint.classList.remove("bad"); if (!input.value) hint.textContent = HINT; });
-
-  </script>
 </Base>
+
+<style>
+  :global(body:has(.lg)) { background: #F4F3F1; }
+  .lg {
+    --paper: #F4F3F1; --tint: #EAE8E5; --ink: #1C1A1B; --ink-2: #5E585A; --ink-3: #6F6A6C;
+    --rule: rgba(28, 26, 27, .14); --rose: #F8D9D4; --rose-2: #F2C4BD;
+    --serif: "Newsreader Variable", "Times New Roman", serif;
+    --rail: 200px;
+  }
+  .lg { color: var(--ink); background: var(--paper); }
+
+  :global(html:has(.lg)) { scroll-behavior: smooth; }
+  .lg [id] { scroll-margin-top: 24px; }
+  @media (max-width: 1000px) { .lg [id] { scroll-margin-top: 84px; } }
+
+  .lg-main { padding-bottom: clamp(110px, 11vw, 170px); margin-left: var(--kx-pad); margin-right: var(--kx-pad); max-width: 1150px; }
+
+  /* masthead */
+  .lg-mast { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 26px; }
+  .lg-word { font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.01em; color: var(--ink-2); text-decoration: none; margin-top: 4px; }
+  .lg-word b { font-weight: 600; color: var(--ink); margin-right: .25em; }
+
+  /* preamble */
+  .lg-pre { padding: clamp(80px, 10vw, 150px) 0 clamp(64px, 7vw, 100px); }
+  .lg-pill { display: inline-block; font-family: var(--serif); font-size: .9375rem; background: var(--rose); border-left: 1px solid var(--ink); padding: 6px 12px; color: var(--ink); text-decoration: none; }
+  .lg-pill:hover { background: var(--rose-2); }
+  .lg-h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -.018em; max-width: 17ch; margin: 28px 0 0; font-variation-settings: "opsz" 72; }
+  .lg-prose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 44px); max-width: 760px; margin-top: clamp(40px, 5vw, 64px); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.45; font-variation-settings: "opsz" 14; }
+  .lg-prose p { margin: 0 0 1.1em; }
+  .lg-prose > p:first-child { text-indent: 2em; }
+
+
+
+  /* rows */
+  .lg-row { border-top: 1px solid var(--rule); padding: 28px 0; }
+  .lg-cap { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+  .lg-cap a { color: var(--ink); }
+  .lg-cap-s { margin-top: 10px; text-transform: none; letter-spacing: .02em; }
+  .lg-onboard > .lg-cap { hyphens: none; }
+  .lg-onboard { display: grid; grid-template-columns: minmax(max-content, 1fr) 1.4fr 1.6fr; gap: 32px; align-items: start; }
+  .lg-onboard-t { font-family: var(--serif); font-size: 1.125rem; line-height: 1.35; margin: 0; }
+  .lg-code { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: .875rem; padding: 12px 14px; }
+
+  .lg-with { padding: clamp(72px, 8vw, 120px) 0 0; }
+  .lg-with-head { display: grid; grid-template-columns: 1fr 2fr auto; gap: 32px; align-items: end; margin-bottom: 18px; }
+  .lg-with-t { font-family: var(--serif); font-size: 1.25rem; line-height: 1.35; margin: 0; max-width: 34ch; }
+  .lg-with-key { display: flex; gap: 18px; margin: 0; font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); }
+  .lg-with-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg-with ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--rule); }
+  @media (max-width: 1280px) { .lg-with ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lg-with li:last-child:nth-child(4n+3) { grid-column: span 2; } }
+  .lg-with li { position: relative; display: grid; gap: 8px; align-content: start; padding: 18px 16px 20px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: #F8F7F5; min-height: 112px; }
+  .lg-with-n { font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; margin-top: 14px; }
+  .lg-mk { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--ink); }
+  .lg-mk-on { background: var(--ink); }
+  .lg-mk-soon { border-style: dashed; border-color: var(--ink-3); }
+  .lg-with li .lg-mk { position: absolute; top: 18px; right: 16px; }
+  .lg .lg-with-more { display: flex; justify-content: flex-end; margin: 12px 0 0; max-width: none !important; width: 100%; font-family: var(--font-mono); font-size: .75rem; }
+  .lg-with-more a { color: var(--ink); }
+  .lg-studies { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .lg-studies a { display: grid; grid-template-columns: 110px minmax(0, 1.1fr) minmax(0, 1.4fr) 24px; gap: 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+  .lg-studies a:hover .lg-st-t { text-decoration: underline; text-underline-offset: 3px; }
+  .lg-st-t { font-family: var(--serif); font-size: 1.25rem; line-height: 1.25; font-variation-settings: "opsz" 24; }
+  .lg-st-q { font-size: .9375rem; line-height: 1.5; color: var(--ink-2); }
+  .lg-st-go { justify-self: end; font-family: var(--font-mono); }
+
+  /* sections */
+  .lg-sec { padding: clamp(96px, 10vw, 150px) 0 0; }
+  .lg-par { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 18px; }
+  .lg-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.06; letter-spacing: -.015em; margin: 0 0 clamp(44px, 5vw, 72px); max-width: 20ch; font-variation-settings: "opsz" 60; }
+  .lg-h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.5rem, 2vw, 1.85rem); line-height: 1.15; letter-spacing: -.01em; margin: 0; max-width: 20ch; font-variation-settings: "opsz" 36; }
+  .lg-small { font-size: .9375rem; line-height: 1.55; color: var(--ink-2); max-width: 36ch; margin: 18px 0 0; }
+
+  .lg-arch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .lg-four { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+  .lg-four h3 { font-family: var(--serif); font-weight: 500; font-size: 1.1875rem; margin: 6px 0 6px; font-variation-settings: "opsz" 24; }
+  .lg-four p:last-child { font-size: .875rem; line-height: 1.55; color: var(--ink-2); margin: 0; }
+  .lg-four a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .lg-grid-fig { margin: 0; border: 1px solid var(--rule); background: #F8F7F5; }
+  .lg-grid-fig svg { display: block; width: 100%; height: auto; }
+  .lg-grid-fig .g path { fill: none; stroke: rgba(28, 26, 27, .08); stroke-width: .5; }
+  .lg-grid-fig :is(path, rect) { vector-effect: non-scaling-stroke; }
+  .lg-grid-fig .arc { fill: none; stroke: var(--ink); stroke-width: .8; }
+  .lg-grid-fig .arc-d { stroke-dasharray: 4 5; stroke: var(--ink-3); }
+  .lg-grid-fig marker path { fill: var(--ink); }
+  .lg-grid-fig .nd rect { fill: #F8F7F5; stroke: var(--ink); stroke-width: .8; }
+  .lg-grid-fig .nd-r rect { fill: var(--rose); }
+  .lg-grid-fig .lb-c { text-anchor: middle; }
+  .lg-grid-fig .nd text { font-family: var(--font-mono); font-size: 12px; text-anchor: middle; fill: var(--ink); }
+  .lg-grid-fig .lb { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; fill: var(--ink-3); }
+
+  .lg-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 3vw, 48px); align-items: start; border-top: 1px solid var(--rule); padding-top: 28px; }
+  .lg-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 26px 0 0; }
+  .lg-btn { font-family: var(--font-mono); font-size: .75rem; padding: 6px 11px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; background: transparent; }
+  .lg-btn:hover { border-color: var(--ink); }
+  .lg-btn-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .lg-plate, .lg-dark { margin: 0; }
+  .lg-plate-crop { aspect-ratio: 16 / 10; overflow: hidden; position: relative; }
+  .lg-plate-crop :global(.fp) { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+  .lg-plate figcaption, .lg-dark figcaption { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding-top: 10px; }
+  .lg-dark { background: var(--ink); padding: 28px 28px 14px; }
+  .lg-dark figcaption { color: rgba(244, 243, 241, .55); }
+
+
+
+  .lg-fails { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 22px; }
+  .lg-fails li { border-top: 1px solid var(--rule); padding-top: 12px; }
+  .lg-fails h3 { font-family: var(--serif); font-weight: 500; font-size: 1.125rem; margin: 0 0 4px; font-variation-settings: "opsz" 18; }
+  .lg-fails p { margin: 0; font-family: var(--serif); font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+  .lg-phil { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; max-width: 900px; }
+  .lg-phil li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; border-top: 1px solid var(--rule); padding-top: 18px; }
+  .lg-phil li p:last-child { margin: 0; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.5; max-width: 60ch; font-variation-settings: "opsz" 18; }
+
+
+
+  @media (max-width: 1000px) {
+    .lg-main { margin: 0 var(--kx-pad); }
+    .lg-mast { flex-direction: column; gap: 14px; }
+      .lg-prose, .lg-arch, .lg-feature, .lg-onboard, .lg-with { grid-template-columns: minmax(0, 1fr); }
+    .lg-with ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg-with-head { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .lg-studies a { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .lg-st-go { display: none; }
+      .lg-phil li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  }
+  @media (max-width: 1000px) { .lg-word { display: none; } }
+</style>

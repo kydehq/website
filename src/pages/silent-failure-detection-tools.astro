@@ -12,9 +12,6 @@
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
-import { labFooterLinks } from "../data/lab-footer";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
 const CHECKED = "3 December 2026";
@@ -69,10 +66,10 @@ const tools: Tool[] = [
   },
   {
     id: "kyde", name: "Kyde", maker: "Our product", ours: true,
-    what: "A behavior score for each agent. Kyde learns what an agent normally does from its own runs and alerts when that changes: a loop, a hijack (a new tool, a new recipient), a different flow.",
-    reads: "Only OpenTelemetry metadata. No prompts, arguments or results; recipients only as a salted hash.",
-    finds: "Statistics on each agent's own runs, no LLM. Loops from the first run; the first score after 30 runs over at least 3 days.",
-    pause: "Yes. The Claude Code hook holds a call outside the agent's confirmed task contract until a person decides. Kyde Control stops and quarantines in your own network (on request).",
+    what: "A behavior score for each agent. Kyde learns what an agent normally does from its own tasks and alerts when that changes: a loop, a hijack (a new tool, a new recipient), a different flow.",
+    reads: "Only OpenTelemetry metadata. No prompts, arguments or results; recipients only as a one-way fingerprint.",
+    finds: "Statistics on each agent's own tasks, no LLM. Loops from the first task; the first score after 30 tasks over at least 3 days.",
+    pause: "Yes. The Claude Code hook pauses a call outside the agent's confirmed task contract until a person decides. Run in your own network, Kyde also stops and quarantines (on request).",
     otel: "Yes, OpenTelemetry in. Setup: tell your agent “Set up score.kyde.com/skill.md”.",
     pricing: "Flat monthly price per key, within fixed limits per key. No per-trace pricing.",
     stronger: [],
@@ -140,10 +137,10 @@ const tools: Tool[] = [
 ];
 
 const faq = [
-  { q: "What is a silent failure in an AI agent?", a: "A run that throws no error but goes wrong. Either the content is wrong (a wrong answer, forgotten context) while the run looks normal, or the behavior changes (a loop, a new tool, a new recipient, a different flow). Error trackers see neither, because nothing crashes." },
+  { q: "What is a silent failure in an AI agent?", a: "A task that throws no error but goes wrong. Either the content is wrong (a wrong answer, forgotten context) while the task looks normal, or the behavior changes (a loop, a new tool, a new recipient, a different flow). Error trackers see neither, because nothing crashes." },
   { q: "Which tools find wrong answers?", a: "Tools that read prompts and outputs: Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop, mostly with evals, LLM-as-judge or classifiers. Kyde does not read content and does not see a wrong answer inside the same flow." },
   { q: "Can I use Kyde together with one of the others?", a: "Yes. They all take OpenTelemetry, so one OpenTelemetry Collector can send the same traces to both. Kyde only uses the metadata." },
-  { q: "Does Kyde read my prompts?", a: "No. Kyde reads only OpenTelemetry metadata: no prompts, arguments or results. Recipients arrive only as a salted hash." },
+  { q: "Does Kyde read my prompts?", a: "No. Kyde reads only OpenTelemetry metadata: no prompts, arguments or results. Recipients arrive only as a one-way fingerprint." },
   { q: "How do the pricing models differ?", a: "Most tools here bill by volume beyond an included amount: events, traces, spans, units or processed data, and LangSmith also per seat. Kyde charges a flat monthly price per key, within fixed limits per key. Amounts change, so see each vendor's pricing page." },
 ];
 
@@ -196,10 +193,10 @@ service:
     <!-- ══════════ HEAD + SHORT ANSWER ══════════ -->
     <section class="surface-rose">
       <div class="wrap sf-hero">
-        <p class="mono label">(List) Checked {CHECKED}</p>
+        <p class="mono label">List · Checked {CHECKED}</p>
         <h1 class="sf-title">Tools to detect silent failures in AI agents</h1>
         <p class="sf-answer">
-          A silent failure is an agent run that throws no error but goes wrong. There are two kinds: wrong content in a run that looks normal, such as a wrong answer or forgotten context, and changed behavior, such as a loop, a new tool, a new recipient or a different flow. Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop read prompts and outputs and judge content, mostly with evals, LLM-as-judge or classifiers. Kyde reads only OpenTelemetry metadata, learns each agent's normal behavior and alerts when it changes. Kyde does not see a wrong answer inside the same flow. All six take OpenTelemetry, so many teams run a content tool and a behavior tool on the same traces.
+          A silent failure is an agent task that throws no error but goes wrong. There are two kinds: wrong content in a task that looks normal, such as a wrong answer or forgotten context, and changed behavior, such as a loop, a new tool, a new recipient or a different flow. Braintrust, Datadog LLM Observability, Langfuse, LangSmith and Raindrop read prompts and outputs and judge content, mostly with evals, LLM-as-judge or classifiers. Kyde reads only OpenTelemetry metadata, learns each agent's normal behavior and alerts when it changes. Kyde does not see a wrong answer inside the same flow. All six take OpenTelemetry, so many teams run a content tool and a behavior tool on the same traces.
         </p>
         <p class="mono sf-disclose">We make Kyde. The list is alphabetical. Every statement about another tool links to that tool's own page, as of {CHECKED}. Prices are given as a model only; amounts are on each vendor's pricing page.</p>
       </div>
@@ -225,7 +222,7 @@ service:
             </tbody>
           </table>
         </section>
-        <p class="note sf-dated">Facts about other tools as of {CHECKED}, sources in each entry below. "Not on the pages listed" means we did not find it there, not that it does not exist.</p>
+        <p class="note sf-dated">Facts about other tools as of {CHECKED}, sources in each entry below. "Not on the pages listed" means we did not find it there. The tool may still offer it.</p>
       </div>
     </section>
 
@@ -248,7 +245,7 @@ service:
               <div><dt class="mono">OpenTelemetry</dt><dd>{t.otel}</dd></div>
               <div><dt class="mono">Pricing model</dt><dd>{t.pricing}</dd></div>
               {t.stronger.length > 0 && <div><dt class="mono">Stronger than Kyde at</dt><dd><ul>{t.stronger.map((s) => <li>{s}</li>)}</ul></dd></div>}
-              {t.ours && <div><dt class="mono">What Kyde does not do</dt><dd><ul><li>It does not see a wrong answer inside the same flow. It catches a silent failure only when the behavior changes.</li><li>It sees a prompt injection only by its effect, such as a new tool or a new recipient.</li><li>Changes other than loops show after a learning phase of 30 runs over at least 3 days.</li></ul></dd></div>}
+              {t.ours && <div><dt class="mono">What Kyde does not do</dt><dd><ul><li>It does not see a wrong answer inside the same flow. It catches a silent failure only when the behavior changes.</li><li>It sees a prompt injection only by its effect, such as a new tool or a new recipient.</li><li>Changes other than loops show after a learning phase of 30 tasks over at least 3 days.</li></ul></dd></div>}
               <div><dt class="mono">Best for</dt><dd>{t.bestFor}</dd></div>
             </dl>
             <p class="mono sf-src">{t.ours ? "More:" : `Sources, as of ${CHECKED}:`} {t.sources.map((s, i) => <>{i > 0 && " · "}<a href={s.url} rel={t.ours ? undefined : "noopener"}>{s.label}</a></>)}</p>
@@ -268,7 +265,7 @@ service:
           </div>
           <div class="sf-choose">
             <p><strong>A wrong or unhelpful answer to a user.</strong> You need a tool that reads the content: Raindrop, LangSmith, Langfuse, Braintrust or Datadog, depending on where you build and what you already run.</p>
-            <p><strong>An agent that suddenly does something else.</strong> It loops, calls a tool it never used, pays or writes to a new recipient, or takes a different path. Kyde alerts on that without reading content, and can hold the call.</p>
+            <p><strong>An agent that suddenly does something else.</strong> It loops, calls a tool it never used, pays or writes to a new recipient, or takes a different path. Kyde alerts on that without reading content, and can pause the call.</p>
             <p><strong>Both.</strong> Send the same OpenTelemetry traces to two tools. One OpenTelemetry Collector with two exporters is enough:</p>
             <pre class="code"><code>{collector}</code></pre>
             <p class="note">Kyde's exporter as in the <a href="/docs/score/quickstart/">quickstart</a>. You can drop or hash attributes in the Collector first; Kyde still scores.</p>
@@ -293,14 +290,14 @@ service:
       <div class="wrap sec sf-close">
         <h2 class="h1">Try Kyde on your own agent.</h2>
         <p class="ctas">
-          <a href="/#q" class="btn btn-ink" data-umami-event="list-start-free">Start free →</a>
+          <a href="/#start" class="btn btn-ink" data-umami-event="list-start-free">Start free →</a>
           <a href="/pricing/" class="link-u mono">See pricing</a>
         </p>
       </div>
     </section>
   </main>
 
-  <Footer links={labFooterLinks} />
+  <Footer />
 </Base>
 
 <style>

@@ -1,5 +1,5 @@
 
-**Version 1.1 · Effective 11 November 2026**
+**Version 1.2 · Effective 15 December 2026**
 
 These terms govern your use of Kyde Score: the hosted service at score.kyde.com, its API and MCP endpoint, the dashboard, the installer, the hook and the agent skill (together, the **Service**). The Service is provided by Jürgen Eckel and Jörg Radehaus, Klenzestraße 57, 80469 Munich, Germany, hello@kyde.com (**Kyde**, **we**).
 
@@ -19,19 +19,19 @@ These terms govern your use of Kyde Score: the hosted service at score.kyde.com,
 
 ## 3. What the Service does, and what it does not do
 
-3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later runs against it with deterministic detectors. It can warn your agent through the hook and notify you. Pausing or blocking an agent's tool calls is not part of the Service yet; it is offered through a waitlist and will be added with an update of these terms.
+3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later tasks against it with deterministic detectors. It can warn your agent through the hook and notify you. On a paid plan, the hook can also pause a tool call that falls outside a task contract you confirmed (section 3.3).
 
 3.2 **The Service gives a signal, not a guarantee.** A score describes how far an agent's observed behaviour departs from its own baseline. It does not certify that an agent is safe, correct, compliant or authorised. We do not promise that the Service detects every deviation, misuse or attack, or that it never flags legitimate work.
 
-3.3 **You decide what happens on a deviation.** The hook only adds a warning to your agent's context. It does not stop the agent. Whether you or your agent act on a warning is your decision and your responsibility.
+3.3 **You decide what happens on a deviation.** On the free plan, and on any plan without a confirmed task contract, the hook only adds a warning to your agent's context and does not stop the agent. On a paid plan with a confirmed task contract, the hook pauses a tool call outside the contract before it runs. A person on your side then allows it once, allows it and extends the contract, or denies it, by email or in the dashboard. Whether and how you act on a warning or a paused call is your decision and your responsibility.
 
-3.4 **The hook fails open.** If the Service is unreachable, slow or returns an error, the hook does not stop your agent, and the agent continues unchecked. Do not use the Service as your only safety control for actions that can cause irreversible harm.
+3.4 **The hook fails open.** If the Service is unreachable, slow or returns an error, the hook does not stop your agent, and the agent continues unchecked. If the confirmed contract cannot be fetched, pausing does not start. A call the hook has already paused stays paused until a person allows it. Do not use the Service as your only safety control for actions that can cause irreversible harm.
 
 3.5 The Service is not a high-risk AI system and is not designed for decisions about natural persons.
 
 ## 4. Free tier, limits and changes
 
-4.1 The Service is currently free. Usage limits, retention and other free-tier terms are published at https://score.kyde.com/llms.txt. Over a limit, the Service drops excess data rather than failing.
+4.1 The Service is currently free of charge, including the paid-plan features we switch on for your key at your request (https://kyde.com/pricing/). Usage limits, retention and other free-tier terms are published at https://score.kyde.com/llms.txt. Over a limit, the Service drops excess data rather than failing.
 
 4.2 We may change, limit or end the free tier or individual features. For material changes that reduce the Service we give at least 30 days' notice by email to claimed keys, unless security or the law requires faster action.
 

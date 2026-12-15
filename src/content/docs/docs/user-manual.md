@@ -11,9 +11,9 @@ For deployment, upgrades, and backups, see the
 
 Two kinds of people log in every day and this manual addresses both:
 
-- **Admins** — configure policy, manage users, read the audit surface
+- **Admins**: configure policy, manage users, read the audit surface
   without seeing message bodies.
-- **Auditors** — review DLP alerts, inspect prompts and responses,
+- **Auditors**: review DLP alerts, inspect prompts and responses,
   decide on dispositions.
 
 A third role, **viewer**, gets read-only browsing across the non-content
@@ -21,7 +21,7 @@ surfaces. Anything a viewer can do, an auditor and an admin can too.
 
 ---
 
-## Part 0 — Orientation
+## Part 0: Orientation
 
 ### When to reach for this manual
 
@@ -44,7 +44,7 @@ were issued.
 - **First login with a temp password.** New users (and users whose
   password an admin has just reset) land on `/change-password`
   immediately. You cannot reach any other page until you change the
-  password. This is deliberate — temp passwords are single-use.
+  password. This is deliberate: temp passwords are single-use.
 - **Locked out.** Three consecutive failed logins lock your account.
   Ask an admin to unlock you from the Users page. If every admin is
   locked out, see §3.4 for the CLI recovery path.
@@ -65,7 +65,7 @@ System" for auditors. See §1.4 for the full per-role menus.
 ```
   Admin sidebar                    Auditor sidebar
 +----------------------+        +----------------------+
-|  KYDE  (Governance)  |        |  KYDE  (Compliance)  |
+|  Kyde  (Governance)  |        |  Kyde  (Compliance)  |
 |  Fleet Status        |        |  Threats & Alerts    |
 |  Threats & Alerts    |        |  Policies            |
 |  Agent Chains        |        |  Sessions            |
@@ -95,38 +95,38 @@ page or to an entry by sequence number (type `#123`).
 
 ---
 
-## Part 1 — Roles
+## Part 1: Roles
 
 ### 1.1 The three roles
 
-**`admin`** is the operator role. Admins configure the gateway — DLP
+**`admin`** is the operator role. Admins configure the gateway (DLP
 policies & inline prevention, SMTP, user accounts, upstream providers,
-MCP servers, pricing — and read the governance surfaces (Fleet Status,
+MCP servers, pricing) and read the governance surfaces (Fleet Status,
 Compliance, Audit Log, Sessions, Usage & Cost, Network Map, Threats &
 Alerts). Admins **cannot see the contents of user conversations** (see
 §1.2); that's intentional.
 
 **`auditor`** is the review role. Auditors see the actual message
-bodies (request/response text, DLP finding contents) — the **only**
+bodies (request/response text, DLP finding contents): the **only**
 role that does. They are the ones who judge whether a DLP alert is a
 real leak, a benign true positive, or noise. Auditors can manage DLP
 regex policies (including per-pattern prevention) but cannot manage
-users, settings, MCP servers, or the prevention master switches — they
+users, settings, MCP servers, or the prevention master switches: they
 are reviewers, not operators. Auditors get their own sidebar and land
 on Threats & Alerts.
 
-**`viewer`** is the read-only baseline — simply "an authenticated user
+**`viewer`** is the read-only baseline: simply "an authenticated user
 with no elevated role". Viewers can browse the observability pages with
 conversation bodies redacted (same as admins) and have no triage or
 configuration rights. Good for SOC analysts or compliance staff who
 need a high-level picture but not the full content view. There is no
 separate viewer sidebar; it is the minimum role a user can hold.
 
-A single user can hold multiple roles — typical combinations:
-- `[admin]` — a pure operator.
-- `[auditor]` — a pure reviewer.
-- `[admin, auditor]` — small team where one person wears both hats.
-- `[viewer]` — the minimum role; required since a user must have at
+A single user can hold multiple roles: typical combinations:
+- `[admin]`: a pure operator.
+- `[auditor]`: a pure reviewer.
+- `[admin, auditor]`: small team where one person wears both hats.
+- `[viewer]`: the minimum role; required since a user must have at
   least one role to exist.
 
 ### 1.2 The "4-eyes" design principle
@@ -141,7 +141,7 @@ system from the ability to read what flows through it**.
   text inside a DLP finding, context snippets.
 - Viewers see the same metadata as admins, with no write access.
 
-This is enforced at the API — not just the UI. When a non-auditor opens
+This is enforced at the API: not just the UI. When a non-auditor opens
 an entry detail, the `why` and `full_messages` fields are stripped and
 a `content_redacted: true` flag is set on the response. When a
 non-auditor opens the Threats & Alerts page, each finding's
@@ -161,7 +161,7 @@ treats roles additively.
 
 **One deliberate carve-out.** The Compliance page's **Chain Signatures**
 export (and the ledger evidence export) is available to admin *or*
-auditor and, by design, includes the signed message content — it exists
+auditor and, by design, includes the signed message content: it exists
 so a compliance officer can hand a verifiable evidence bundle to an
 external party. This is the single path by which a non-auditor admin can
 obtain message content; everything in the live UI stays redacted for
@@ -173,7 +173,7 @@ them. Treat the export as sensitive.
 content hidden). ✗ = page/action not available to that role.
 
 The rows match the real page set and reflect what each role can reach in
-the UI. Note that `viewer` is a deliberately thin role — only three
+the UI. Note that `viewer` is a deliberately thin role: only three
 pages are open to it.
 
 | Capability / page | admin | auditor | viewer |
@@ -188,9 +188,9 @@ pages are open to it.
 | Agent Activity | ✓ | ✓ | ✗ |
 | Hosts | ✓ | ✓ | ✗ |
 | Sessions (list + detail) | ✓ | ✓ | ✗ |
-| ↳ session message content | **R** | ✓ | — |
+| ↳ session message content | **R** | ✓ | - |
 | Audit Log (list + entry metadata) | ✓ | ✓ | ✗ |
-| ↳ entry message bodies | **R** | ✓ | — |
+| ↳ entry message bodies | **R** | ✓ | - |
 | Compliance | ✓ | ✓ | ✗ |
 | Usage & Cost | ✓ | ✗ | ✗ |
 | **DLP triage (Threats & Alerts)** | | | |
@@ -260,7 +260,7 @@ A viewer sees only the always-open pages.
 
 ### 1.5 Guardrails the system enforces
 
-These rules protect you from misoperation — you can't disable them
+These rules protect you from misoperation: you can't disable them
 from the UI.
 
 - **Last-admin protection.** The system refuses to delete or disable
@@ -279,7 +279,7 @@ from the UI.
 
 ---
 
-## Part 2 — Features, page by page
+## Part 2: Features, page by page
 
 The pages below appear in sidebar order (admin sidebar). Each chapter
 says who can see the page, what it's for, and how to do the main things
@@ -294,22 +294,22 @@ The operational at-a-glance page. The top of the page is a large
 **status hero** that reads `OPERATIONAL` (green), `WARNING` (amber), or
 `BREACH` (red):
 
-- **BREACH** — the ledger chain failed verification, or there is at
+- **BREACH**: the ledger chain failed verification, or there is at
   least one open `CRITICAL` alert.
-- **WARNING** — open `HIGH` or `MEDIUM` alerts exist.
-- **OPERATIONAL** — none of the above.
+- **WARNING**: open `HIGH` or `MEDIUM` alerts exist.
+- **OPERATIONAL**: none of the above.
 
 Below the hero:
 
 - **Four KPI cards:** Active Agents · Open Alerts (click → Threats &
   Alerts) · Blocked Chains (24h) (click → Agent Chains) · Data Integrity
   (VERIFIED / BROKEN).
-- **Agent Activity (last 14 days)** — a line chart with a grey ±2σ
+- **Agent Activity (last 14 days)**: a line chart with a grey ±2σ
   baseline corridor, a dashed average line, and red dots marking
   anomalous days.
-- **Top 5 Active Agents** — a horizontal bar chart; each bar is colored
+- **Top 5 Active Agents**: a horizontal bar chart; each bar is colored
   green / amber / red by that agent's worst open alert.
-- **Recent Activity** — the last few open alerts with severity filter
+- **Recent Activity**: the last few open alerts with severity filter
   chips (All / CRITICAL / HIGH / MEDIUM / LOW, each with a count); each
   row links into Threats & Alerts.
 
@@ -403,16 +403,16 @@ duplicates. Two distinct emails stay two alerts; the same email across
 
 **Who can see it:** everyone.
 
-A **chain** is a session viewed as a tool-call trajectory — the ordered
+A **chain** is a session viewed as a tool-call trajectory: the ordered
 sequence of steps an agent took (chat → tool_call → tool_result → …),
 rendered to show where policy intervened.
 
 - **Status hero:** `BLOCKED` / `OBSERVED` / `ALLOWED`.
-  - `BLOCKED` — a step was stopped inline by DLP prevention (a
+  - `BLOCKED`: a step was stopped inline by DLP prevention (a
     `policy_block` entry / "Prevented" alert).
-  - `OBSERVED` — an open DLP alert exists on the chain but nothing was
+  - `OBSERVED`: an open DLP alert exists on the chain but nothing was
     blocked.
-  - `ALLOWED` — clean.
+  - `ALLOWED`: clean.
 - **KPIs** summarize the chain (steps, agents, alerts).
 - **Step visualizer:** a horizontal row of steps, each with a
   COMPLETED / BLOCKED / PREVENTED icon. Click a step to open its alert
@@ -422,7 +422,7 @@ rendered to show where policy intervened.
   Export; auditors see a Disposition select + Notes.
 
 Use this to see, for one agent task, exactly which step tripped a policy
-and what happened next — the narrative view that complements the flat
+and what happened next: the narrative view that complements the flat
 Audit Log (§2.9).
 
 ### 2.4 Network Map
@@ -431,19 +431,19 @@ Audit Log (§2.9).
 
 A network-shape view of where your agents actually sit. The ledger
 already knows **who** asked (agent_id) and **what** they asked; this
-page adds **where** — the proxy chain in front of the gateway,
+page adds **where**: the proxy chain in front of the gateway,
 classified into private (RFC1918 / CGNAT / IPv6 ULA) vs public
 segments, and parsed per-tool (Cursor, Copilot, Claude Code, raw
 SDKs).
 
 **Five KPIs** across the top: Total Nodes · Network Segments · AI
-Providers · Models · **Unknowns** (unattributed nodes — turns amber
+Providers · Models · **Unknowns** (unattributed nodes: turns amber
 when > 0; an "Investigate →" table appears when present).
 
 **The main view** is a five-layer Sankey:
 
 ```
-network segment  →  agent  →  KYDE Gateway  →  AI provider  →  model
+network segment  →  agent  →  Kyde Gateway  →  AI provider  →  model
 ```
 
 Each flow is sized by request count. Segment-layer nodes are colored by
@@ -454,18 +454,18 @@ seen, top agents, recent sessions). A time-window selector
 
 **What to read off it:**
 
-- **Many public segments from one customer** — their corp LB isn't
+- **Many public segments from one customer**: their corp LB isn't
   setting `X-Forwarded-For`, or a VPN is funneling everyone through
   one exit point. See §2.4.4 for the trust config that reveals more
   of the chain.
-- **One tool spread across many segments** — developers using the
+- **One tool spread across many segments**: developers using the
   same SDK from home, office, and VPN. Normal mobility.
-- **An AI provider you didn't know you had** — a misconfigured agent
+- **An AI provider you didn't know you had**: a misconfigured agent
   pointing at a provider you don't control, or shadow-IT that escaped
   the approved list.
-- **High Unknowns** — traffic the gateway couldn't attribute to a known
+- **High Unknowns**: traffic the gateway couldn't attribute to a known
   segment/agent; investigate via the unattributed-nodes table.
-- **Agents all on one RFC1918 segment** — if that segment is your
+- **Agents all on one RFC1918 segment**: if that segment is your
   Docker bridge (e.g. `172.18.0.0/24`), you're seeing the container
   network, not the real client. A deployment-config issue, not a data
   issue; see §2.4.4.
@@ -473,7 +473,7 @@ seen, top agents, recent sessions). A time-window selector
 #### 2.4.1 Segment drill-down
 
 Click any **segment** node in the Sankey (the leftmost layer) to
-open the segment detail page: three tables — agents, IPs, and
+open the segment detail page: three tables: agents, IPs, and
 recent sessions observed under that CIDR. Every `agent_id` and IP
 on the page is a link: clicking drops you into the corresponding
 detail view, so the graph becomes an investigative loop.
@@ -483,7 +483,7 @@ is anything new or unusual on it?"*
 
 #### 2.4.2 Agent view
 
-Reach it by clicking any `agent_id` — on the segment page, on an IP
+Reach it by clicking any `agent_id`: on the segment page, on an IP
 page, or from the Sessions page. Shows, for the selected time
 window:
 
@@ -492,16 +492,15 @@ window:
   working from home + office, a service hitting you from multiple
   pods, or a shared API key being reused across devices.
 - **IPs** the agent connected from, with request counts per IP.
-- **Tools / Upstreams / Models** breakdowns — what this agent
+- **Tools / Upstreams / Models** breakdowns: what this agent
   actually uses.
-- **Recent sessions** — each row links into the existing session
+- **Recent sessions**: each row links into the existing session
   detail (§2.8).
 
 Use this for: *"What does this one agent do, everywhere it
 appears?"*
 
-`agent_id` is the right lens when you care about a logical identity
-— it stays stable across IP changes, VPN toggles, and pod restarts,
+`agent_id` is the right lens when you care about a logical identity: it stays stable across IP changes, VPN toggles, and pod restarts,
 unlike the IP view.
 
 #### 2.4.3 IP view
@@ -509,15 +508,15 @@ unlike the IP view.
 Narrower, more forensic. Reach it by clicking any IP on the segment
 or agent view. Shows, for the selected time window:
 
-- The parent **segment** (class + CIDR) — click through to drill the
+- The parent **segment** (class + CIDR): click through to drill the
   whole segment back out.
 - **Agents** seen from this IP. *Multiple agents on one IP* catches
-  shared NAT egresses — one corp NAT address for many developers,
+  shared NAT egresses: one corp NAT address for many developers,
   one pod IP for many session workers.
-- Tools / Upstreams / Models / Sessions — same shape as the agent
+- Tools / Upstreams / Models / Sessions: same shape as the agent
   view, but scoped to a single physical address.
 
-Use this for: *"That one IP looks wrong — show me everything that
+Use this for: *"That one IP looks wrong: show me everything that
 came from it."*
 
 IPs are less stable than `agent_id` (DHCP, VPNs, re-scheduled pods)
@@ -531,7 +530,7 @@ trusting a hop only if the IP that added it sits in
 `TRUSTED_PROXY_CIDRS`. Anything before the first untrusted reporter
 is discarded as client-spoofable.
 
-Default trust list covers loopback + RFC1918 + IPv6 ULA — right for
+Default trust list covers loopback + RFC1918 + IPv6 ULA: right for
 gateways sitting behind a private load balancer. If your gateway is
 fronted by Cloudflare, Fastly, AWS ALB, or similar, you **must**
 extend `TRUSTED_PROXY_CIDRS` with those ranges in Settings →
@@ -540,16 +539,16 @@ and miss the real client.
 
 Config keys (see §2.20.2):
 
-- `TRUSTED_PROXY_CIDRS` — comma-separated CIDR list. Adding a range
+- `TRUSTED_PROXY_CIDRS`: comma-separated CIDR list. Adding a range
   means "I trust anything this range adds to `X-Forwarded-For`".
   Changes land within ~5 seconds; no redeploy.
-- `NETWORK_ORIGIN_ENABLED` — master switch. Default on. Turn it off
+- `NETWORK_ORIGIN_ENABLED`: master switch. Default on. Turn it off
   to skip per-request network capture; the page will still render
   historical data but new traffic won't appear.
 
 **Docker-compose quirk.** If you see your entire traffic funneled
 into a single Docker bridge range (typically `172.18.0.0/24`) and
-are testing from the host, that's not a bug — Docker's userland
+are testing from the host, that's not a bug: Docker's userland
 port-publishing proxy terminates the client connection at the
 bridge, so nginx sees the bridge gateway (`172.18.0.1`) as the
 peer. Two options to unmask it: (1) test from a second machine on
@@ -562,7 +561,7 @@ publishing to kernel NAT and preserves the real client IP.
 - **Inside the same corporate NAT.** If all of a customer's
   developers egress through one corp firewall IP (classic
   enterprise), you see one segment for the whole org. Use
-  `agent_id` for per-user granularity — the network view is a map
+  `agent_id` for per-user granularity: the network view is a map
   of infrastructure, not of people.
 - **Geography.** This release intentionally ships no GeoIP layer.
   Corporate egress IPs mostly identify a data center, not the
@@ -573,7 +572,7 @@ publishing to kernel NAT and preserves the real client IP.
   `X-Forwarded-For` is effectively invisible to this view.
 - **Pre-capture history on fresh installs.** On first run after
   upgrade, historical rows are backfilled from the stored
-  `client_ip` (one hop) — richer chains only appear for traffic
+  `client_ip` (one hop): richer chains only appear for traffic
   captured *after* the upgrade, when full headers are parsed.
 
 ### 2.5 Agents
@@ -593,17 +592,17 @@ With display name. Search filters the list; rows open the agent detail.
 - KPIs: Requests (30d) · Sessions · Tokens (30d) · Cost (30d).
 - Breakdown cards: Tools · AI providers · Models; a cost-by-model table;
   Segments observed; Hosts observed; Recent sessions.
-- **Traffic inventory** — per-agent metering (see below).
+- **Traffic inventory**: per-agent metering (see below).
 - **Admin-only controls:** inline rename, Block / Unblock. A blocked
   agent's requests are rejected at the proxy.
 
 **Traffic inventory (metering).** A table of per-endpoint counters for
-the agent — one row per request kind (chat, MCP, other) with a request
+the agent: one row per request kind (chat, MCP, other) with a request
 count, last-seen time, and a **mode badge**: `count only` or
 `full logging`. Admins get a per-row toggle to opt an endpoint into full
 ledger logging (the chat row is always logged, so its toggle is hidden).
 
-> Note: this is **Phase B1 — metadata-only**. The counters and mode flag
+> Note: this is **Phase B1: metadata-only**. The counters and mode flag
 > are live, but the proxy does not yet capture full bodies for
 > `full_logging` rows; that wiring lands in a later release. Don't rely
 > on full-logging capture for non-chat traffic yet.
@@ -643,19 +642,19 @@ per-turn content hashes (the `session_turns` table), so a long
 conversation that the client compacts still reads as a single session
 and survives restarts.
 
-**Left pane — session list:** a search box plus four filters — time
+**Left pane: session list:** a search box plus four filters: time
 window (1h / 24h / 7d / 30d / 90d / All), sort (Newest / Oldest / Most
 entries / Most agents), has-alert (Any / With alerts / No alerts), and
 an agent filter. Each session card shows the session ID (`SES-####`),
 entry count, a red "⚠ N" open-alert badge, a display name, agent count,
 and last-seen time. Infinite scroll.
 
-**Right pane — session detail:**
+**Right pane: session detail:**
 
 - Four MetricCards: Entries · Agents · Start · End.
 - Chips linking each distinct agent (→ agent detail) and each host
   (rendered "hostname (ip)" → host detail).
-- **🛡 Export Evidence** — a signed PDF for this session — and a
+- **🛡 Export Evidence**: a signed PDF for this session: and a
   "Full audit trail →" link into the Audit Log filtered to the session.
 - A vertical **entry timeline** with colored node dots per action type
   (chat, tool_call, tool_result, error, `policy_block`, auth). Each row
@@ -670,7 +669,7 @@ every entry after it, and signed on the Enterprise edition.
 
 **Who can see it:** admin or auditor.
 
-A paginated table of every ledger entry — the request/response
+A paginated table of every ledger entry: the request/response
 interactions that went through the gateway. (This is the page formerly
 called "Entry Timeline".)
 
@@ -685,15 +684,15 @@ called "Entry Timeline".)
   `why_preview` tooltip (auditor-only).
 - **Header actions:** Export CSV, 🛡 Export PDF.
 
-**Entry detail dialog** — click any row. Four tabs:
+**Entry detail dialog**: click any row. Four tabs:
 
-- *Metadata* (everyone) — seq, timestamps, agent ID, model, provider,
+- *Metadata* (everyone): seq, timestamps, agent ID, model, provider,
   client IP, session ID, token counts, user agent, entry ID.
-- *Messages* (**auditor only**) — the full captured request/response
+- *Messages* (**auditor only**): the full captured request/response
   history. Non-auditors get an empty tab and a `content_redacted` notice.
-- *Tools* (everyone) — extracted tool calls (function + args). Arg
+- *Tools* (everyone): extracted tool calls (function + args). Arg
   *values* follow the same redaction rule as Messages.
-- *Hashes* (everyone) — input/output/prev/entry hash + signature; what
+- *Hashes* (everyone): input/output/prev/entry hash + signature; what
   makes the ledger tamper-evident.
 
 Previous / Next chevrons step between entries without closing.
@@ -715,12 +714,12 @@ the result as compliance evidence.
 - **Detail cards:** Verification Details; Signing Status; Evidence Export
   (time-window picker + buttons: Full Compliance Report PDF, Ledger CSV,
   Chain Signatures JSON, Audit API → docs).
-- **Public Key Fingerprint** (copyable) — share with verifiers so they
+- **Public Key Fingerprint** (copyable): share with verifiers so they
   can independently check the ledger.
 - **Integrity Errors** list (entry IDs) when the chain is broken;
   **Verification History** (pass/fail rows from real verification runs).
-- **Evidence Coverage** cards per framework — EU AI Act, DORA, NIS-2,
-  GDPR Art. 30 — each with a COVERED / PARTIAL badge and per-article
+- **Evidence Coverage** cards per framework: EU AI Act, DORA, NIS-2,
+  GDPR Art. 30: each with a COVERED / PARTIAL badge and per-article
   check/✗ icons. These derive from live ledger / DLP / signing signals,
   not from alert counts. The badges are scoped to the agent layer: they say
   what the ledger can evidence for a given article, not that the article as a
@@ -738,11 +737,11 @@ Cost and usage analytics, with **EUR cost** as the headline metric.
 - **KPIs:** Total Cost (EUR, with the fx rate shown) · Total Tokens ·
   Prompt / Completion · Active Agents. A date-range picker scopes the
   page.
-- **Token Usage Over Time** — stacked bar (prompt + completion) with a
+- **Token Usage Over Time**: stacked bar (prompt + completion) with a
   dashed average line.
-- **By Agent / By Model / By AI Provider** — horizontal stacked-bar
+- **By Agent / By Model / By AI Provider**: horizontal stacked-bar
   breakdowns.
-- **Agent Breakdown table** — Agent · Prompt · Completion · Tokens ·
+- **Agent Breakdown table**: Agent · Prompt · Completion · Tokens ·
   Cost (EUR), with "Show N more agents".
 
 Use this to catch an agent or model suddenly burning tokens (and money)
@@ -761,17 +760,16 @@ allowlist.)
 **Prevention card (top).** Two global master switches, shown as red
 toggles:
 
-- **Policy Prevention** (`DLP_REGEX_PREVENTION`) — when active, any
+- **Policy Prevention** (`DLP_REGEX_PREVENTION`): when active, any
   regex/policy hit that is opted into prevention **blocks the request
   with HTTP 403** before it reaches the upstream. Opt-in is per pattern
   (see the table below).
-- **BERT Prevention** (`DLP_BERT_PREVENTION`) — gateway-wide neural
+- **BERT Prevention** (`DLP_BERT_PREVENTION`): gateway-wide neural
   blocking; not per-pattern.
 
 The card notes that scanner outages **fail open** (the request is
 forwarded and a high-severity incident is raised, rather than taking the
-gateway down). Two bulk buttons — **Enable all** / **Disable all** —
-flip prevention on every pattern at once. A **Re-sync to dlp-regex**
+gateway down). Two bulk buttons (**Enable all** / **Disable all**) flip prevention on every pattern at once. A **Re-sync to dlp-regex**
 button at the top of the page pushes pattern enable/disable state to the
 regex sidecar.
 
@@ -795,32 +793,32 @@ the master switch. See §3.6 for the end-to-end "turn on blocking" recipe.
 
 **Who can see it:** admin only.
 
-The **allowlist** — and *only* the allowlist. Each row says "findings
+The **allowlist**: and *only* the allowlist. Each row says "findings
 matching this are benign; drop them before they become alerts." There
 is no blocking/prevention control here; that lives on Policies (§2.12).
 
 Stated on the page: "Allowlist findings that are known to be benign so
 they no longer raise alerts or send emails."
 
-**Columns:** Kind (green `allow` badge — `allow` is the only v1 kind) ·
+**Columns:** Kind (green `allow` badge: `allow` is the only v1 kind) ·
 Scanner (regex / bert / any) · Entity type · Match (exact text, or blank
 for a broad rule) · Scope ("exact match" vs "entity type") · Note ·
 Hits · Last hit · Added by · Added · delete (trash → confirm).
 
 **Two ways to add a rule:**
 
-1. **From an alert finding** (preferred) — the **Allowlist** button on a
+1. **From an alert finding** (preferred): the **Allowlist** button on a
    finding card in Threats & Alerts (§2.2). It pre-fills scanner, entity
    type, and matched text, and offers a scope choice: "Only this exact
    match" vs "Every {type} match (broad)". *(Creating the rule is
    admin-only.)*
-2. **Add rule** on this page — pick Scanner, Entity type (required;
+2. **Add rule** on this page: pick Scanner, Entity type (required;
    case-insensitive), optional Match text (blank = allowlist every match
    of that type), optional Note.
 
 **Matching is forgiving.** For regex findings the rule's entity type is
 compared against the finding's `pattern_id`, `pattern_name`, and
-`entity_type` — whichever matches first wins, all case-insensitive — so
+`entity_type`: whichever matches first wins, all case-insensitive: so
 you don't need to know the internal naming.
 
 Hit counters include retrospective sweeps (the "Reapply allowlist"
@@ -837,9 +835,9 @@ sits at the top; a **Show deleted** checkbox reveals soft-deleted rows
 Email · Roles (color chips) · Status · Created · Actions (⋯).
 
 **Add a user.** Click **Add user**. Fill in username (unique), email
-(recommended — auditors need an email to receive alert notifications),
+(recommended: auditors need an email to receive alert notifications),
 password, and at least one role (checkboxes: admin / auditor / viewer).
-The dialog shows the new user's temp password — copy it, share it over a
+The dialog shows the new user's temp password: copy it, share it over a
 secure channel; on first login they're forced to change it.
 
 **Edit a user.** ⋯ → **Edit**. **Username is read-only** once created;
@@ -847,14 +845,14 @@ email and roles are editable. You cannot remove your own `admin` role if
 you're the only admin, and you cannot grant yourself `auditor` (another
 admin must).
 
-**Reset password.** ⋯ → **Reset password** — generates a new temp
+**Reset password.** ⋯ → **Reset password**: generates a new temp
 password (shown once), invalidates all that user's sessions, forces a
 change on next login.
 
 **Unlock.** ⋯ → **Unlock** clears the failed-login counter and the
 lockout timestamp (the `locked_at` field) after three failed logins.
 
-**Delete.** ⋯ → **Delete** — a *soft* delete (`deleted_at` set, sessions
+**Delete.** ⋯ → **Delete**: a *soft* delete (`deleted_at` set, sessions
 invalidated, dimmed in the list with Show deleted). You cannot delete
 yourself or the last admin.
 
@@ -869,12 +867,12 @@ any authenticated user).
 Manage the registry of Model Context Protocol servers the gateway
 proxies (see the [reference](/docs/reference/#mcp-routing), "MCP routing").
 
-- **Server list / add / edit / delete** — register a backend MCP server
+- **Server list / add / edit / delete**: register a backend MCP server
   by name and base URL; the name becomes the `/mcp/{name}` path prefix.
-- **Probe tools** — fetch a server's `tools/list` to populate the
+- **Probe tools**: fetch a server's `tools/list` to populate the
   aggregator catalog. You paste a one-off bearer token for the probe;
   it is **never stored**.
-- **Per-tool policies** — `(server, agent, tool) → allow / deny` rules
+- **Per-tool policies**: `(server, agent, tool) → allow / deny` rules
   (with `*` wildcards), enforced at proxy time. Use these to allow only
   specific agents to call specific tools.
 
@@ -886,7 +884,7 @@ A read-only grid of every upstream LLM provider (openai, anthropic,
 gemini, copilot, plus anything you added in `config.yaml`). Each card
 shows the base URL and a copy button, and you can copy the ready-made
 agent endpoint URL to hand to developers. To add or change a provider,
-edit `config.yaml` and restart the service — see [`deployment.md`](/docs/deployment/) §10.2.
+edit `config.yaml` and restart the service: see [`deployment.md`](/docs/deployment/) §10.2.
 
 ### 2.17 Labels
 
@@ -910,7 +908,7 @@ row to correct a price or add a newly used model.
 
 **Who can see it:** admin.
 
-The admin audit log — a record of privileged actions (user
+The admin audit log: a record of privileged actions (user
 create/edit/delete, role changes, settings updates, DLP policy and
 prevention toggles, agent blocks, MCP changes), each with the acting
 admin, target, and timestamp. This is your "who changed what" trail,
@@ -925,7 +923,7 @@ that *most* configuration is file-based (see `docker-compose.yml` and
 `config.yaml`) and read-only from the UI; the subsections below are the
 exceptions.
 
-#### 2.20.1 Overview — system & operational metrics
+#### 2.20.1 Overview: system & operational metrics
 
 Read-only dashboards: service version, uptime, started-at, ledger size
 on disk, total entries, entries/hour (24h and 1h), signature success
@@ -952,7 +950,7 @@ is signed into the audit ledger.
 #### 2.20.3 Email notifications (SMTP)
 
 This section configures alert emails to auditors. Recipients are
-derived automatically from the Users table — every user with the
+derived automatically from the Users table: every user with the
 `auditor` role and a non-empty email gets the alerts. There is **no
 separate mailing list**.
 
@@ -972,7 +970,7 @@ Email notifications
 |  Password         [••••••••] [Replace]      |
 |                                             |
 |  From address     [alerts@company.com    ]  |
-|  From display     [KYDE Gateway Alerts   ]  |
+|  From display     [Kyde Gateway Alerts   ]  |
 |  Reply-To         [security@company.com  ]  |
 |  Timeout (sec)    [10]                      |
 |                                             |
@@ -989,7 +987,7 @@ Email notifications
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `SMTP_ENABLED` | `false` | Master kill switch. When off, no alert emails go out regardless of other settings. |
-| `SMTP_HOST` | — | Your relay, e.g. `smtp.sendgrid.net`. |
+| `SMTP_HOST` | - | Your relay, e.g. `smtp.sendgrid.net`. |
 | `SMTP_PORT` | `587` | 587 for STARTTLS, 465 for implicit TLS, 25 only for test. |
 | `SMTP_ENCRYPTION` | `starttls` | `none` \| `starttls` \| `tls`. Must match your relay and port. |
 | `SMTP_USERNAME` | empty | Leave blank for IP-authenticated relays. |
@@ -1004,26 +1002,26 @@ Email notifications
 
 **The three trigger policies:**
 
-- **`first_detection`** (default and recommended) — email on the very
+- **`first_detection`** (default and recommended): email on the very
   first time a unique leak is detected. Dedup repeats (same PII in
   later turns of the same conversation) bump the alert's
   `seen_count` but do **not** re-send. Lowest noise.
-- **`first_detection_min_score`** — same as above, but only when the
+- **`first_detection_min_score`**: same as above, but only when the
   alert's score is ≥ `SMTP_MIN_SCORE`. Use this to squelch
   low-confidence noise when your auditors complain.
-- **`every_scan`** — email on every detection, including dedup
+- **`every_scan`**: email on every detection, including dedup
   repeats. Noisy; useful only as a short-term diagnostic tool.
 
 **Saving and testing.** Fill the form, click **Save**. Then click
-**Send test email** — a canned message goes to every auditor using
+**Send test email**: a canned message goes to every auditor using
 the current config. If it fails, the error toast tells you why:
 
-- `SMTP_ENABLED is off` — flip the toggle.
-- `no users with the 'auditor' role have an email set` — the recipient
+- `SMTP_ENABLED is off`: flip the toggle.
+- `no users with the 'auditor' role have an email set`: the recipient
   list is empty. Go to the Users page and give at least one user the
   `auditor` role with an email.
 - SMTP-level errors (auth failed, TLS handshake failed, connection
-  refused) — fix the config and try again.
+  refused): fix the config and try again.
 
 **AES-GCM key caveat.** The SMTP password is encrypted at rest with a
 key stored in `kyde-store:~/.agent-ledger/smtp_aes.key`. The key is
@@ -1042,14 +1040,13 @@ key type, the public-key fingerprint (copyable), and the paths to the
 key files on the `kyde-store` volume.
 
 To generate or regenerate keys, use the `kyde keygen` CLI inside
-the container — see [`deployment.md`](/docs/deployment/) §7.2 (signing
+the container: see [`deployment.md`](/docs/deployment/) §7.2 (signing
 key generation and backup).
 
 #### 2.20.5 Ledger
 
 Read-only panel showing the ledger storage backend and the current
-entry count. (The upstream LLM provider grid moved to its own page —
-see AI Providers, §2.16.)
+entry count. (The upstream LLM provider grid moved to its own page: see AI Providers, §2.16.)
 
 ### 2.21 Profile
 
@@ -1057,9 +1054,9 @@ see AI Providers, §2.16.)
 
 Self-service page to change your own email and password.
 
-- **Email form** — one field, Save button. Updates immediately.
-- **Password form** — current password (required), new password
-  (must meet the policy — 12+ chars, upper/lower/digit/special),
+- **Email form**: one field, Save button. Updates immediately.
+- **Password form**: current password (required), new password
+  (must meet the policy: 12+ chars, upper/lower/digit/special),
   confirm. Eye icons toggle visibility while typing.
 
 Changing your password does **not** log you out of other sessions.
@@ -1068,7 +1065,7 @@ invalidates every session for your account).
 
 ---
 
-## Part 3 — Common workflows
+## Part 3: Common workflows
 
 These recipes stitch multiple pages together for real tasks.
 
@@ -1079,7 +1076,7 @@ These recipes stitch multiple pages together for real tasks.
 1. Go to **Users** → **Add user**.
 2. Fill in username and the auditor's email. Set a temp password or
    let the dialog generate one.
-3. Check **auditor** role (and any others you want — typical is just
+3. Check **auditor** role (and any others you want: typical is just
    `auditor`). Save.
 4. The dialog displays the temp password. Copy it; share it with the
    auditor through a secure out-of-band channel (password manager,
@@ -1089,7 +1086,7 @@ These recipes stitch multiple pages together for real tasks.
 6. Confirm: have them open an existing alert on **Threats & Alerts**.
    As an auditor they should see finding content (no
    `<redacted — auditor role required>` placeholders). As an admin
-   you'll still see those placeholders on your own login — that's the
+   you'll still see those placeholders on your own login: that's the
    4-eyes principle working.
 7. If SMTP is enabled, the auditor now starts receiving alert emails
    automatically. Send a test (**Settings → Email → Send test email**)
@@ -1106,7 +1103,7 @@ These recipes stitch multiple pages together for real tasks.
 3. Review each finding card. The matched text and context are visible
    to you as an auditor.
 4. If you need more information (e.g. ask the agent owner what the
-   prompt was for), click **Need info** — status goes to
+   prompt was for), click **Need info**: status goes to
    `pending_info`. The alert waits for you to come back.
 5. Once you have enough to decide, click **Close** → pick a
    disposition:
@@ -1131,12 +1128,12 @@ on every query containing a `*`. There are two ways to quiet it,
 depending on whether you want to suppress *specific benign values* or
 *turn the whole pattern off*.
 
-**Option A — allowlist benign matches (surgical, keeps the pattern on).**
+**Option A: allowlist benign matches (surgical, keeps the pattern on).**
 
 1. Open a noisy alert in **Threats & Alerts** and click **Add to
    Policy** on the offending finding card.
 2. Scope picker: choose **Every `sql_injection_attempt` match (broad)**
-   since the whole pattern is the problem. Add a note. Save — the rule
+   since the whole pattern is the problem. Add a note. Save: the rule
    appears on **DLP Rules** (§2.13).
 3. New findings matching the rule are dropped before they alert. (Open
    alerts already raised stay until closed; a "Reapply allowlist" sweep
@@ -1144,7 +1141,7 @@ depending on whether you want to suppress *specific benign values* or
 4. To undo, delete the rule on **DLP Rules**; matches start alerting
    again.
 
-**Option B — disable the pattern outright (blunt, stops all alerting).**
+**Option B: disable the pattern outright (blunt, stops all alerting).**
 
 1. Go to **Policies** (§2.12) and find `sql_injection_attempt` (groups
    are by source; OWASP CRS here).
@@ -1156,7 +1153,7 @@ depending on whether you want to suppress *specific benign values* or
 
 Use Option A when only some matches are noise; Option B when the pattern
 is wrong for your environment entirely. Neither option blocks
-requests — that's prevention, covered next.
+requests: that's prevention, covered next.
 
 ### 3.4 Recover when all admins are locked out
 
@@ -1187,14 +1184,12 @@ requests — that's prevention, covered next.
 2. Click **Replace**. The field becomes editable and empty.
 3. Paste the new password. The eye icon lets you verify you typed it
    correctly.
-4. Click **Save**. The field goes back to `••••••••` on success —
-   the plaintext is never returned by the API.
+4. Click **Save**. The field goes back to `••••••••` on success: the plaintext is never returned by the API.
 5. Click **Send test email**. A successful toast means delivery works
    with the new credentials. A "authentication failed" error means
    the password you entered was wrong or your relay rejected it.
 
-Saving with the field empty leaves the stored password unchanged —
-this is the expected UX when you're editing other fields without
+Saving with the field empty leaves the stored password unchanged: this is the expected UX when you're editing other fields without
 rotating the password.
 
 ### 3.6 Turn on inline DLP blocking (prevention)
@@ -1208,21 +1203,20 @@ they reach the upstream. Roll it out carefully:
 1. Go to **Policies** (§2.12).
 2. Decide the scope first. For regex/policy blocking, opt the specific
    patterns you want to enforce into prevention via each row's
-   **Prevention** toggle (start narrow — e.g. only high-severity
+   **Prevention** toggle (start narrow: e.g. only high-severity
    credential patterns). For neural blocking, you'll use the BERT
    master switch instead.
 3. Flip the master switch:
-   - **Policy Prevention** (`DLP_REGEX_PREVENTION`) — activates blocking
+   - **Policy Prevention** (`DLP_REGEX_PREVENTION`): activates blocking
      for the regex patterns you opted in at step 2.
-   - **BERT Prevention** (`DLP_BERT_PREVENTION`) — activates neural
+   - **BERT Prevention** (`DLP_BERT_PREVENTION`): activates neural
      blocking gateway-wide (no per-pattern opt-in).
-   (Or use **Enable all** to opt every pattern into prevention at once —
-   blunt; prefer per-pattern at first.)
+   (Or use **Enable all** to opt every pattern into prevention at once: blunt; prefer per-pattern at first.)
 4. Test from an agent: send a request that trips an enforced pattern.
    You should get a **403** back, and a new alert appears on **Threats &
    Alerts** carrying a red **"Prevented"** badge.
 5. Remember the safety behavior: if a DLP scanner is unreachable,
-   prevention **fails open** — the request is forwarded and a
+   prevention **fails open**: the request is forwarded and a
    high-severity incident is raised rather than blocking all traffic.
 
 To stop blocking, turn the master switch off (detection/alerting
@@ -1230,11 +1224,11 @@ continues) or clear the per-pattern Prevention toggles.
 
 ---
 
-## Part 4 — Appendix
+## Part 4: Appendix
 
 ### 4.1 Glossary
 
-- **Agent ID.** Who sent the request — either the `X-Agent-ID` header
+- **Agent ID.** Who sent the request: either the `X-Agent-ID` header
   the client set, or a hash of the API key if the client didn't
   identify itself explicitly.
 - **Session.** A logical conversation, reconstructed from message
@@ -1245,7 +1239,7 @@ continues) or clear the per-pattern Prevention toggles.
   Enterprise edition.
 - **Ledger chain.** The full series of entries, linked by
   `entry_hash` → `prev_hash`. Tampering with any entry breaks every
-  subsequent hash — the Compliance page surfaces this immediately.
+  subsequent hash: the Compliance page surfaces this immediately.
 - **Dedup hash.** A fingerprint of a DLP finding's matched content.
   Two detections of the same leak across different entries share a
   dedup hash and collapse to one alert with `seen_count` > 1.
@@ -1276,7 +1270,7 @@ continues) or clear the per-pattern Prevention toggles.
 - **Detection vs prevention.** *Detection* means a DLP finding raises an
   alert (controlled by a pattern's **Enabled** toggle and thresholds).
   *Prevention* means an offending request is **blocked with HTTP 403**
-  before reaching the upstream — controlled on the Policies page (§2.12)
+  before reaching the upstream: controlled on the Policies page (§2.12)
   by the per-pattern **Prevention** toggle plus a global master switch.
 - **Policy Prevention / BERT Prevention.** The two global master
   switches on Policies that turn blocking on. `DLP_REGEX_PREVENTION`
@@ -1307,10 +1301,10 @@ continues) or clear the per-pattern Prevention toggles.
 
 - **Per-service docker logs** on the host:
   `docker compose -f docker-compose.yml --env-file .env logs -f <service>`.
-- **Incident store** — ledger integrity issues and signing failures
+- **Incident store**: ledger integrity issues and signing failures
   are emitted to an in-memory incident list; the Compliance page
   is the most visible surface for them.
-- **SMTP worker logs** — the notification worker prints every send
+- **SMTP worker logs**: the notification worker prints every send
   attempt with `✉ notifications: alert <id> sent to N recipient(s)`,
   skips as `◦`, and failures with the exact error. Tail the
   `kyde-api` logs to watch it live.
@@ -1342,10 +1336,10 @@ For a topic not covered here, see [`deployment.md`](/docs/deployment/):
 The gateway is SDK-agnostic: it governs an agent through two interception
 points, so "supported" means the framework lets you hit both.
 
-- **LLM leg** — point the model client's **`base_url`** at the gateway
+- **LLM leg**: point the model client's **`base_url`** at the gateway
   (→ ledger `chat` / `tool_call` rows). Nearly every framework exposes
   this, so the LLM leg is close to universal.
-- **MCP leg** — point the framework's MCP client at the gateway's
+- **MCP leg**: point the framework's MCP client at the gateway's
   **`/mcp/<server>`** route. This requires the client to speak
   **Streamable HTTP**. The gateway does **not** yet bridge
   **stdio**-transport MCP servers.

@@ -68,7 +68,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               <li>For credit, insurance, and employment decisions: the log must capture enough context to explain the decision</li>
             </ul>
             <p>
-              Article 14 adds a human oversight requirement that has teeth: enterprises must be able to meaningfully intervene in or override AI decisions. That's impossible without a complete causal record, not just what the agent did, but what it was shown, what it retrieved, and why it decided what it decided.
+              Article 14 adds a human oversight requirement that has teeth: enterprises must be able to meaningfully intervene in or override AI decisions. That takes a complete causal record: what the agent did, what it was shown, what it retrieved, and why it decided what it decided.
             </p>
 
             <h2>Where most enterprises currently stand</h2>
@@ -76,7 +76,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               Most AI deployments today rely on one of three logging approaches, all of which fall short:
             </p>
             <p>
-              <strong>Provider-native logs.</strong> OpenAI, Anthropic, and Azure all offer some form of request logging. The problem is structural: a log that lives on the provider's infrastructure, signed by the provider's keys, and accessible only through the provider's console is not an independent audit trail. It is a vendor report. Regulators and courts treat them differently.
+              <strong>Provider-native logs.</strong> OpenAI, Anthropic, and Azure all offer some form of request logging. The problem is structural: a log that lives on the provider's infrastructure, signed by the provider's keys, and accessible only through the provider's console is a vendor report. Regulators and courts treat them differently.
             </p>
             <p>
               <strong>Application-layer logging.</strong> Many teams log at the application level, capturing inputs and outputs in their own database. This is better than nothing, but software-layer logs can be altered. A compromised host OS can rewrite them silently. They have no cryptographic integrity guarantee.
@@ -90,7 +90,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               The <span class="font-mono text-ink-1">EU AI Act</span> doesn't use the phrase "tamper-evident" directly · but the requirement is implicit. A log that can be altered after the fact does not satisfy the regulation's intent. When BaFin or the European Commission asks for the audit trail from a challenged automated decision, "we had logs but they may have been modified" is not an acceptable answer.
             </p>
             <p>
-              Tamper-evidence requires cryptographic integrity at the point of capture. Every entry must be signed at the moment it is written, and each entry must be chained to the previous one, so that any alteration is detectable. This is not a software configuration. It is an architectural property.
+              Tamper-evidence requires cryptographic integrity at the point of capture. Every entry must be signed at the moment it is written, and each entry must be chained to the previous one, so that any alteration is detectable. This is an architectural property.
             </p>
 
             <h2>The causal context requirement</h2>
@@ -110,7 +110,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               <strong>Second,</strong> ensure your audit trail is architecturally independent of your LLM provider. Independence is not a feature you can request from your provider, it requires a separate governance layer.
             </p>
             <p>
-              <strong>Third,</strong> verify cryptographic integrity. If your logs can be modified without detection, they will not withstand regulatory scrutiny.
+              <strong>Third,</strong> check cryptographic integrity. If your logs can be modified without detection, they will not withstand regulatory scrutiny.
             </p>
             <p>
               2027 is closer than it looks. The enterprises that treat audit infrastructure as an afterthought will build it under pressure. The ones that treat it as operational infrastructure will have it before they need it.
@@ -118,7 +118,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <!-- KYDE callout -->
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">KYDE</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde is behavioral scoring for AI agents. The Kyde Gateway is a model-agnostic governance proxy that writes a hash-chained record of every agent action routed through it, across every provider it fronts, from day one. Signing each entry with your own Ed25519 keys is an Enterprise capability. That record is the evidence for the agent layer of the Act's logging and oversight duties. It does not discharge those duties on its own.
               </p>

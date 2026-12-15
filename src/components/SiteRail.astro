@@ -1,0 +1,157 @@
+---
+// The one navigation of kyde.com since the relaunch (Joerg 14.12.2026: "a page
+// with another nav makes no sense"). Desktop: a fixed rail on the left with
+// the mark, the pages and the one action. On the home, "Home" unfolds into
+// the sections of the page and the current one is marked while scrolling.
+// Below 1001px the rail is a bar (mark, action, menu) and the list opens as
+// a panel. LabNav and Navbar render this, so every page carries it.
+import KydeLogo from "./KydeLogo.astro";
+
+interface Props {
+  /** anchors of the current page, shown under "Home" (home only) */
+  sections?: { label: string; href: string }[];
+  /** the same page in the other language, if it exists */
+  alt?: { href: string; lang: string };
+}
+const { sections = [], alt } = Astro.props;
+const path = Astro.url.pathname;
+const pages = [
+  { label: "Home", href: "/" },
+  { label: "Pricing", href: "/pricing/" },
+  { label: "Research", href: "/research/" },
+  { label: "Docs", href: "/docs/" },
+];
+const isOn = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const SIGN_IN = "https://score.kyde.com/dashboard";
+---
+
+<header class="site-rail">
+  <a href="/" class="sr-mark" aria-label="Kyde home"><KydeLogo /></a>
+  <nav aria-label="Main" class="sr-nav">
+    <ul>
+      {pages.map((p) => (
+        <li>
+          <a href={p.href} aria-current={isOn(p.href) ? "page" : undefined}>{p.label}</a>
+          {p.href === "/" && sections.length > 0 && (
+            <ol class="sr-sections">
+              {sections.map((s) => <li><a href={s.href} data-spy>{s.label}</a></li>)}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="sr-side">
+      <a href="/#start" class="sr-key" data-umami-event="nav-get-key">Start free →</a>
+      <a href={SIGN_IN} class="sr-sign" data-umami-event="nav-sign-in">Sign in</a>
+      {alt && <a href={alt.href} hreflang={alt.lang} class="sr-sign sr-lang">{alt.lang.toUpperCase()}</a>}
+    </p>
+  </nav>
+  <a href="/#start" class="sr-key sr-key-bar" data-umami-event="nav-get-key">Start free →</a>
+  <button type="button" class="sr-burger" aria-label="Open menu" aria-expanded="false" aria-controls="sr-menu"><span></span><span></span><span></span></button>
+  <nav id="sr-menu" class="sr-menu" aria-label="Main (mobile)" hidden>
+    {sections.length > 0 && (
+      <ol class="sr-menu-sections">
+        {sections.map((s, i) => <li><a href={s.href}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</a></li>)}
+      </ol>
+    )}
+    <ul class="sr-menu-pages">
+      {pages.map((p) => <li><a href={p.href} aria-current={isOn(p.href) ? "page" : undefined}>{p.label}</a></li>)}
+    </ul>
+    <p class="sr-menu-side">
+      <a href="/#start" class="sr-key">Start free →</a>
+      <a href={SIGN_IN} class="sr-sign">Sign in</a>
+      {alt && <a href={alt.href} hreflang={alt.lang} class="sr-sign sr-lang">{alt.lang.toUpperCase()}</a>}
+    </p>
+  </nav>
+</header>
+
+<script is:inline>
+  (function () {
+    var rail = document.querySelector(".site-rail");
+    if (!rail) return;
+    var btn = rail.querySelector(".sr-burger"), menu = document.getElementById("sr-menu");
+    function set(open) {
+      menu.hidden = !open;
+      document.documentElement.classList.toggle("sr-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (open) { var first = menu.querySelector("a"); if (first) first.focus(); }
+    }
+    btn.addEventListener("click", function () { set(menu.hidden); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+    matchMedia("(min-width: 1001px)").addEventListener("change", function (m) { if (m.matches) set(false); });
+
+    // Home: mark the section whose top has passed 160px, the last one at the
+    // very bottom. Same rule scrolling up and down.
+    var links = Array.from(rail.querySelectorAll("[data-spy]"));
+    if (!links.length) return;
+    var raf = 0, targets = null;
+    function spy() {
+      raf = 0;
+      // The rail renders before <main> exists: look the sections up until all are there.
+      if (!targets || targets.indexOf(null) > -1) targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+      var line = Math.min(160, innerHeight * 0.3), cur = 0;
+      targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) cur = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = targets.length - 1;
+      links.forEach(function (a, i) {
+        a.classList.toggle("is-on", i === cur);
+        if (i === cur) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
+    }
+    addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
+    addEventListener("resize", spy);
+    addEventListener("DOMContentLoaded", spy);
+    spy();
+  })();
+</script>
+
+<style is:global>
+  :root { --rail: 200px; }
+  html { scroll-padding-top: 24px; }
+  .site-rail { --ink: #1C1A1B; --ink-3: #6F6A6C; --paper: #F4F3F1; --rule: rgba(28, 26, 27, .14); color: var(--ink); font-family: var(--font-sans); z-index: 60; }
+  .site-rail a { text-decoration: none; }
+  .sr-mark { color: var(--ink); display: inline-flex; }
+  .sr-key { display: inline-block; width: fit-content; background: var(--ink); color: var(--paper) !important; font-family: var(--font-mono); font-size: .75rem; padding: 6px 10px; white-space: nowrap; }
+  .sr-key:hover { background: #000; }
+  .sr-sign { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); }
+  .sr-sign:hover { color: var(--ink); }
+  .sr-lang { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); width: fit-content; }
+  .sr-burger, .sr-menu, .sr-key-bar { display: none; }
+
+  @media (min-width: 1001px) {
+    body:has(.site-rail) { padding-left: var(--rail); }
+    .site-rail { position: fixed; inset: 0 auto 0 0; width: var(--rail); padding: 26px 32px; display: flex; flex-direction: column; overflow-y: auto; background: var(--paper); border-right: 1px solid var(--rule); }
+    .sr-mark :is(b, .kyde-logo-sub) { display: none; }
+    .sr-nav { margin-top: 96px; display: grid; gap: 28px; }
+    .sr-nav ul, .sr-nav ol { list-style: none; margin: 0; padding: 0; }
+    .sr-nav > ul { display: grid; gap: 6px; font-size: .875rem; }
+    .sr-nav a { color: var(--ink-3); }
+    .sr-nav a:hover, .sr-nav a[aria-current="page"] { color: var(--ink); }
+    .sr-sections { display: grid; gap: 5px; margin: 8px 0 6px !important; padding-left: 12px !important; border-left: 1px solid var(--rule); font-size: .8125rem; }
+    .sr-sections a.is-on { color: var(--ink); }
+    .sr-sections a.is-on::before { content: ""; display: inline-block; width: 6px; height: 1px; background: currentColor; vertical-align: middle; margin-right: 6px; }
+    .sr-side { display: grid; gap: 10px; margin: 0; }
+  }
+
+  @media (max-width: 1000px) {
+    .site-rail { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px var(--kx-pad); background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .sr-nav { display: none; }
+    .sr-key-bar { display: inline-block; margin-left: auto; font-size: .8125rem; padding: 8px 14px; }
+    .sr-burger { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 40px; height: 40px; margin-right: -8px; padding: 8px; background: none; border: 0; cursor: pointer; color: var(--ink); }
+    .sr-burger span { display: block; height: 1.5px; width: 24px; background: currentColor; transition: transform .2s ease, opacity .2s ease; }
+    .sr-open .sr-burger span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .sr-open .sr-burger span:nth-child(2) { opacity: 0; }
+    .sr-open .sr-burger span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+    .sr-menu:not([hidden]) { display: block; flex-basis: 100%; height: calc(100dvh - 70px); overflow-y: auto; padding: 8px 0 40px; border-top: 1px solid var(--rule); margin-top: 14px; }
+    .sr-menu ol, .sr-menu ul { list-style: none; margin: 0; padding: 0; }
+    .sr-menu-sections a { display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-family: "Newsreader Variable", serif; font-size: 1.375rem; }
+    .sr-menu-sections a span { font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); width: 20px; }
+    .sr-menu-pages { margin-top: 18px !important; display: grid; gap: 2px; }
+    .sr-menu-pages a { display: block; padding: 8px 0; color: var(--ink-3); font-size: 1.25rem; }
+    .sr-menu-pages a[aria-current="page"] { color: var(--ink); }
+    .sr-menu-side { display: flex; align-items: center; gap: 20px; margin: 26px 0 0; }
+    .sr-menu-side .sr-key { display: none; }
+    html.sr-open { overflow: hidden; }
+  }
+</style>

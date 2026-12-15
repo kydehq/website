@@ -56,7 +56,7 @@ const stand = "2026-11-07";
           <article class="prose-kyde min-w-0">
 
             <p>
-              Ob ein KI-Agent sich so verhalten hat, wie er sollte, lässt sich auf zwei verbreitete Arten automatisch entscheiden. Die eine fragt ein weiteres Modell: Man zeigt ihm den Lauf und lässt es bewerten. Die andere misst: Sie vergleicht den Lauf mit der Historie des Agenten, mit festen Statistiken und Regeln. Beide sind im Einsatz, und sie können Verschiedenes gut.
+              Ob ein KI-Agent sich so verhalten hat, wie er sollte, lässt sich auf zwei verbreitete Arten automatisch entscheiden. Die eine fragt ein weiteres Modell: Man zeigt ihm die Aufgabe und lässt es bewerten. Die andere misst: Sie vergleicht die Aufgabe mit der Historie des Agenten, mit festen Statistiken und Regeln. Beide sind im Einsatz, und sie können Verschiedenes gut.
             </p>
             <p>
               Diese Seite vergleicht sie an den Eigenschaften, die für die Überwachung von Agenten im Betrieb zählen: Wiederholbarkeit, Kosten, Datenschutz, Angriffsfläche und was jede Methode überhaupt sehen kann.
@@ -72,15 +72,15 @@ const stand = "2026-11-07";
 
             <h2>Wo der Judge in der Überwachung an Grenzen stößt</h2>
             <ul>
-              <li><span><strong>Wiederholbarkeit.</strong> Modellausgaben werden gesampelt. Derselbe Lauf kann an verschiedenen Tagen verschiedene Bewertungen bekommen, und selbst bei Temperatur null garantieren Anbieter keine identische Ausgabe. Ein Score, den man nicht reproduzieren kann, ist in einem Review oder Vorfallsbericht schwer zu verteidigen.</span></li>
-              <li><span><strong>Kosten und Latenz.</strong> Jeder bewertete Lauf ist mindestens ein weiterer Modellaufruf. Bei einem viel genutzten Agenten kann der Judge einen spürbaren Teil dessen kosten, was der Agent selbst kostet.</span></li>
-              <li><span><strong>Inhalte.</strong> Um einen Lauf zu bewerten, muss der Judge ihn lesen: Prompts, abgerufene Dokumente, Antworten. Diese Inhalte gehen an ein weiteres Modell und oft an einen weiteren Anbieter.</span></li>
+              <li><span><strong>Wiederholbarkeit.</strong> Modellausgaben werden gesampelt. Dieselbe Aufgabe kann an verschiedenen Tagen verschiedene Bewertungen bekommen, und selbst bei Temperatur null garantieren Anbieter keine identische Ausgabe. Ein Score, den man nicht reproduzieren kann, ist in einem Review oder Vorfallsbericht schwer zu verteidigen.</span></li>
+              <li><span><strong>Kosten und Latenz.</strong> Jede bewertete Aufgabe kostet mindestens einen weiteren Modellaufruf. Bei einem viel genutzten Agenten kann der Judge einen spürbaren Teil dessen kosten, was der Agent selbst kostet.</span></li>
+              <li><span><strong>Inhalte.</strong> Um eine Aufgabe zu bewerten, muss der Judge sie lesen: Prompts, abgerufene Dokumente, Antworten. Diese Inhalte gehen an ein weiteres Modell und oft an einen weiteren Anbieter.</span></li>
               <li><span><strong>Angriffsfläche.</strong> Ein Judge liest dasselbe Material wie der Agent. Text, der den Agenten manipulieren soll, lässt sich auch so schreiben, dass er den Judge manipuliert.</span></li>
             </ul>
 
             <h2>Wie deterministische Detektoren arbeiten</h2>
             <p>
-              Ein deterministischer Detektor wendet eine feste Regel oder Statistik auf das an, was der Agent getan hat. Hat er ein Tool aufgerufen, das er für diese Aufgabe nie benutzt hat? Hat sich der Aufrufmix gegenüber seiner Baseline abrupt verschoben? Ist die Verteilung über die letzten Läufe gedriftet? Hat er denselben Aufruf mehrmals hintereinander wiederholt?
+              Ein deterministischer Detektor wendet eine feste Regel oder Statistik auf das an, was der Agent getan hat. Hat er ein Tool aufgerufen, das er für diese Aufgabe nie benutzt hat? Hat sich der Aufrufmix gegenüber seiner Baseline abrupt verschoben? Ist die Verteilung über die letzten Aufgaben gedriftet? Hat er denselben Aufruf mehrmals hintereinander wiederholt?
             </p>
             <p>
               Dieselbe Eingabe ergibt immer dasselbe Ergebnis. Wer Daten und Methode hat, kann die Rechnung wiederholen und kommt auf dieselbe Zahl. Die Detektoren arbeiten mit Metadaten (welches Tool, in welcher Reihenfolge, in welcher Sitzung) und müssen keine Inhalte lesen. Sie sind günstig genug, um bei jedem Aufruf zu laufen.
@@ -88,12 +88,12 @@ const stand = "2026-11-07";
 
             <h2>Wo deterministische Detektoren an Grenzen stoßen</h2>
             <p>
-              Sie sehen nur, was in den Daten steht. Ein Detektor auf Tool-Aufrufen erkennt nicht, ob eine gut formulierte Antwort sachlich falsch ist oder eine Zusammenfassung das Wesentliche verfehlt. Statistische Detektoren brauchen eine Baseline aus normalen Läufen, bevor sie etwas aussagen, auch wenn einfache Regeln wie eine Schleife oder ein nie gesehenes Tool ab dem ersten Lauf greifen. Und Schwellen wollen gewählt und abgestimmt werden, das ist Ingenieursarbeit.
+              Sie sehen nur, was in den Daten steht. Ein Detektor auf Tool-Aufrufen erkennt nicht, ob eine gut formulierte Antwort sachlich falsch ist oder eine Zusammenfassung das Wesentliche verfehlt. Statistische Detektoren brauchen eine Baseline aus normalen Aufgaben, bevor sie etwas aussagen, auch wenn einfache Regeln wie eine Schleife oder ein nie gesehenes Tool ab der ersten Aufgabe greifen. Und Schwellen wollen gewählt und abgestimmt werden, das ist Ingenieursarbeit.
             </p>
 
             <h2>Was wofür</h2>
             <p>
-              Beide beantworten verschiedene Fragen, viele Teams werden also beide wollen. Ein Judge ist das bessere Werkzeug, um offene Qualität offline an Stichproben zu bewerten: Evaluierung vor einem Release, Stichproben, Forschung. Deterministische Erkennung ist das bessere Werkzeug für die laufende Überwachung im Betrieb, wo jeder Lauf geprüft wird, das Ergebnis reproduzierbar sein muss und Inhalte bleiben sollen, wo sie sind.
+              Beide beantworten verschiedene Fragen, viele Teams werden also beide wollen. Ein Judge ist das bessere Werkzeug, um offene Qualität offline an Stichproben zu bewerten: Evaluierung vor einem Release, Stichproben, Forschung. Deterministische Erkennung ist das bessere Werkzeug für die laufende Überwachung im Betrieb, wo jede Aufgabe geprüft wird, das Ergebnis reproduzierbar sein muss und Inhalte bleiben sollen, wo sie sind.
             </p>
             <p>
               Nicht allein auf einen Judge verlassen würden wir uns dort, wo etwas folgt: bei Alarmen, die jemanden wecken, bei Scores, die steuern, was ein Agent darf, und bei Belegen, die in einem Vorfallsbericht landen. Dort ist eine Zahl, die jedes Mal gleich herauskommt, mehr wert als ein differenziertes Urteil, das beim nächsten Mal anders ausfallen kann.
@@ -107,7 +107,7 @@ const stand = "2026-11-07";
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score bewertet jeden Lauf von 0 bis 100 mit deterministischen Detektoren: CUSUM, Jensen-Shannon-Divergenz, Aufgabenvertrag und Schleifenregel. Gleiche Eingabe, gleicher Score. Kein LLM in der Schleife, keine Prompt-Inhalte.
+                Kyde Score bewertet jede Aufgabe von 0 bis 100 mit deterministischen Detektoren: CUSUM, Jensen-Shannon-Divergenz, Aufgabenvertrag und Schleifenregel. Gleiche Eingabe, gleicher Score. Kein LLM in der Schleife, keine Prompt-Inhalte.
               </p>
               <a
                 href="/score/"

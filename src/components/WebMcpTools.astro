@@ -52,7 +52,7 @@
 
     const text = (s: string): ToolResult => ({ content: [{ type: "text", text: s }] });
 
-    const render = (e: IndexEntry) => `${e.title}\n${e.url}\n${e.kind} — ${e.summary}`;
+    const render = (e: IndexEntry) => `${e.title}\n${e.url}\n${e.kind}: ${e.summary}`;
 
     // Without this, a question phrased as a question scores worse than a bare
     // keyword: "what does the audit cost" let `the` and `does` match nearly
@@ -120,7 +120,7 @@
           .filter((t) => t.length > 2 && !STOPWORDS.has(t));
         if (terms.length === 0) {
           return text(
-            `Nothing searchable in "${q}" — it is all common words. Try the distinctive terms: 'behavioral drift', 'EU AI Act audit trail', 'agent autonomy levels'.`,
+            `Nothing searchable in "${q}": it is all common words. Try the distinctive terms: 'behavioral drift', 'EU AI Act audit trail', 'agent autonomy levels'.`,
           );
         }
 
@@ -147,7 +147,7 @@
     const glossaryTool = {
       name: "get_kyde_glossary_term",
       description:
-        "Look up how Kyde defines a term of art in AI agent governance — for example behavioral firewall, agent attestation, knowledge egress, agent autonomy levels, or AI agent audit trail. Returns the definition and a link to the full entry. Read-only.",
+        "Look up how Kyde defines a term of art in AI agent governance, for example behavioral firewall, agent attestation, knowledge egress, agent autonomy levels, or AI agent audit trail. Returns the definition and a link to the full entry. Read-only.",
       inputSchema: {
         type: "object",
         properties: {

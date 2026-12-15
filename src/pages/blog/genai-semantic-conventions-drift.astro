@@ -94,7 +94,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               Many meaningful changes don't move the count, though. An agent that used to call <code>search</code>, <code>read</code> and <code>summarize</code>, and now calls <code>search</code>, <code>read</code> and <code>export</code>, makes the same number of calls. Its latency and token spend may not change either. A dashboard built only on counts, latency and tokens would show nothing wrong.
             </p>
             <p>
-              This matters for security as much as for reliability. A successful prompt injection doesn't have to make an agent slower or more expensive. It only has to make the agent do something different, and that shows up in which tools the agent calls, not in how many.
+              This matters for security as much as for reliability. A successful prompt injection doesn't have to make an agent slower or more expensive. It only has to make the agent do something different, and that shows up in which tools the agent calls.
             </p>
 
             <h2>What detecting drift requires</h2>
@@ -119,7 +119,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
               Every <code>gen_ai.*</code> attribute, span and metric is still at Development stability, the earliest of OpenTelemetry's three levels. In June 2026, with <a href="https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0" target="_blank" rel="noopener">release v1.42.0</a>, the conventions moved out of the core semantic conventions repository into a dedicated one, <code>semantic-conventions-genai</code>. That repository hasn't published a tagged release yet, and its schema URL is still listed as TODO.
             </p>
             <p>
-              That is no reason to wait, but it does suggest two habits. First, keep the attribute names you depend on in one place in your code. If <code>gen_ai.tool.name</code> is renamed, you want to change one line, not search through every query and dashboard.
+              That is no reason to wait, but it does suggest two habits. First, keep the attribute names you depend on in one place in your code. If <code>gen_ai.tool.name</code> is renamed, you want to change one line and leave every query and dashboard as it is.
             </p>
             <p>
               Second, read only what you need. A behavioral score needs to know which tool was called, when, in which session and whether it succeeded. It doesn't need the prompt. If you extract those few fields and ignore everything else, you keep the spec's no-content default by construction, instead of relying on every downstream system to respect it.
@@ -130,14 +130,14 @@ import LegalNotice from '../../components/LegalNotice.astro';
               The GenAI conventions are well on their way to solving the naming problem. Agents built on different frameworks can describe their work in one language, to any backend. That is a solid foundation.
             </p>
             <p>
-              The next layer is judgment. We think it should be deterministic: each run measured against that agent's own history, with a number as the result, rather than a second model's opinion of the first. A trace records what happened. A score tells you whether that was normal for this agent.
+              The next layer is judgment. We think it should be deterministic: each task measured against that agent's own history, with a number as the result. A trace records what happened. A score tells you whether that was normal for this agent.
             </p>
 
             <!-- KYDE callout -->
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">KYDE Score</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde Score</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score works this way. It reads <code>gen_ai.*</code> tool spans and Claude Code tool events over OTLP, learns a baseline from each agent's first 30 runs over at least 3 days, and scores every later run from 0 to 100 using CUSUM, Jensen-Shannon divergence and a per-task contract. When an agent's score moves into a different band, it sends an HMAC-signed webhook. It never reads prompt content.
+                Kyde Score works this way. It reads <code>gen_ai.*</code> tool spans and Claude Code tool events over OTLP, learns a baseline from each agent's first 30 tasks over at least 3 days, and scores every later task from 0 to 100 using CUSUM, Jensen-Shannon divergence and a per-task contract. When an agent's score moves into a different band, it sends an HMAC-signed webhook. It never reads prompt content.
               </p>
               <a
                 href="/score/"

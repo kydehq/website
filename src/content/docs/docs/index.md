@@ -3,18 +3,18 @@ title: "Kyde Docs"
 description: "Documentation for Kyde Score, the hosted behavioral score for AI agents, and Kyde Control, which stops agents in your network. Quickstarts, API, MCP, limits, deployment."
 ---
 
-Kyde gives every AI agent a behavioral score. It learns how each agent normally works, scores every run against that, and tells you when an agent stops behaving like itself.
+Kyde gives every AI agent a behavioral score. It learns how each agent normally works, scores every task against that, and tells you when an agent stops behaving like itself.
 
 | | What it does | Start |
 | --- | --- | --- |
-| **Kyde Score** | Hosted, free to start. Send OpenTelemetry, get a 0 to 100 score per agent. Alerts on band change: coming soon. | [Quickstart](/docs/score/quickstart/) |
+| **Kyde Score** | Hosted, free to start. Send OpenTelemetry, get a 0 to 100 score per agent. Alerts by email and webhook when an agent changes band. | [Quickstart](/docs/score/quickstart/) |
 | **Kyde Control** | Runs in your network on the Kyde Gateway. Sits in the agent's path, stops and quarantines on a band change, writes a signed record. | [Overview](/docs/control/) |
 
 Most teams start with Kyde Score on one agent and add Kyde Control for the agents they need to stop.
 
 ## Set up with your agent
 
-Paste one sentence into your coding agent (Claude Code, Codex, OpenCode and others):
+Paste one sentence into your coding agent (Claude Code and others):
 
 ```text
 Set up score.kyde.com/skill.md

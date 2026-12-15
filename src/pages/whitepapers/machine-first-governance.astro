@@ -28,10 +28,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
         </div>
 
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 border border-amber-800/50 bg-amber-900/10 px-3 py-1 mb-6">
-            <span class="h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0"></span>
-            <span class="font-mono text-xs text-warn uppercase tracking-widest">KYDE Whitepaper</span>
-          </div>
+          <p class="font-mono text-xs uppercase mb-6">Whitepaper</p>
           <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-ink-0 tracking-tight leading-[1.03] mb-6">
             Machine-First Governance: A Taxonomy of Enterprise AI Agent Roles
           </h1>
@@ -65,7 +62,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
                 The enterprise AI stack has a governance gap. As autonomous agent deployments scale from dozens to tens of thousands, with each agent capable of spawning sub-agents, delegating tasks, and executing decisions in milliseconds, the human-in-the-loop model breaks. Not as a design choice. As a mathematical certainty.
               </p>
               <p class="text-ink-1 leading-relaxed mt-4">
-                This paper proposes <strong class="text-ink-0">Machine-First Governance</strong>: a framework that preserves human authority at the constitutional level while delegating operational enforcement to the infrastructure layer. At its core is the first formal <strong class="text-ink-0">Taxonomy of Enterprise AI Agent Roles</strong>, a specification for what agents are permitted to <em>be</em>, not just what they are permitted to <em>do</em>.
+                This paper proposes <strong class="text-ink-0">Machine-First Governance</strong>: a framework that preserves human authority at the constitutional level while delegating operational enforcement to the infrastructure layer. At its core is the first formal <strong class="text-ink-0">Taxonomy of Enterprise AI Agent Roles</strong>, a specification for what agents are permitted to <em>be</em> as well as what they are permitted to <em>do</em>.
               </p>
               <p class="text-ink-1 leading-relaxed mt-4">
                 In March 2026, Google's Paradigms of Intelligence team defined the problem academically: scalable AI ecosystems require <em>"digital equivalents of courtrooms, markets, bureaucracies, defined by roles and norms."</em> This paper operationalizes that framework into a concrete, deployable standard.
@@ -81,11 +78,11 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>Consider a conservative deployment: 10,000 enterprise agents, each executing 10 actions per minute. This generates 100,000 decisions per minute, 1,667 per second. A human reviewer operating at peak capacity can meaningfully assess one decision every 30 seconds. To maintain real oversight at this scale would require 50,000 reviewers working in parallel, around the clock.</p>
 
-            <p>This is not a workflow problem. It is a categorical mismatch between human cognitive bandwidth and machine operational velocity. No process improvement, no tooling, no additional headcount resolves it. The architecture is wrong.</p>
+            <p>This is a categorical mismatch between human cognitive bandwidth and machine operational velocity. No process improvement, no tooling, no additional headcount resolves it. The architecture is wrong.</p>
 
             <div class="border border-line-0 bg-bg-1 p-6 my-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-1 mb-2">Key Insight</p>
-              <p class="text-ink-1">Human oversight does not scale to machine speed. This is not a failure of diligence. It is a structural limitation of the human-in-the-loop model at enterprise scale.</p>
+              <p class="text-ink-1">Human oversight does not scale to machine speed. This is a structural limitation of the human-in-the-loop model at enterprise scale.</p>
             </div>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">1.2 The Recursion Problem</h3>
@@ -94,7 +91,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>Google's research team described this architecture directly: agents <em>"can now renew and fork themselves, splitting into two versions, and interact with one another; an agent facing a complex task can initiate new copies, differentiate and assign them subtasks, then recombine the results."</em></p>
 
-            <p>In this environment, a single unscoped agent near the top of a delegation tree can propagate unconstrained authority across an entire sub-fleet. Permission explosion is not a theoretical risk. It is a structural inevitability in the absence of role-based constraints at every level.</p>
+            <p>In this environment, a single unscoped agent near the top of a delegation tree can propagate unconstrained authority across an entire sub-fleet. Permission explosion is a structural inevitability in the absence of role-based constraints at every level.</p>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">1.3 The Agent Lifecycle Gap</h3>
 
@@ -111,7 +108,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>Prior generations of AI governance addressed a <strong class="text-ink-0">content risk</strong>: a language model might generate incorrect, biased, or harmful output. The solution was output filtering, prompt moderation, and human review before deployment.</p>
 
-            <p>Autonomous agents introduce a different category of risk: <strong class="text-ink-0">execution risk</strong>. Agents do not merely produce content, they act. They submit purchase orders, execute transactions, modify databases, send communications, dispatch physical systems. These actions have real-world consequences that cannot be recalled by editing a model's output.</p>
+            <p>Autonomous agents introduce a different category of risk: <strong class="text-ink-0">execution risk</strong>. Agents act. They submit purchase orders, execute transactions, modify databases, send communications, dispatch physical systems. These actions have real-world consequences that cannot be recalled by editing a model's output.</p>
 
             <p>This distinction has legal weight. In the Air Canada precedent (2024), a court held that a company was legally bound by commitments made by its AI agent, regardless of the company's intent or the agent's technical limitations. Agents create binding obligations. The legal liability does not attach to the model, it attaches to the organization that deployed it without adequate governance.</p>
 
@@ -121,7 +118,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>IAM assigns identities to humans and to named service accounts. When 100 agent instances share one service account, because provisioning individual identities is operationally complex, individual attribution becomes impossible. After an incident, the question <em>"Which agent did this?"</em> cannot be answered.</p>
 
-            <p>This is not an edge case. It is the default pattern in every enterprise AI deployment that has not explicitly architected for agent-level identity.</p>
+            <p>This is the default pattern in every enterprise AI deployment that has not explicitly architected for agent-level identity.</p>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">2.2 Static Permissions vs. Dynamic Authority</h3>
 
@@ -135,7 +132,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>IAM escalation assumes a human can review and approve within seconds to minutes. At machine speed, a blocked agent waiting for human approval is a failed workflow. The escalation model that works for a €500,000 capital expenditure requiring CFO signature does not work for an agent making 200 decisions per minute.</p>
 
-            <p>The solution is not to remove human approval. It is to architect governance so that human approval is required only for exceptions that genuinely warrant it, and that the system can distinguish, in real time, between routine execution and exception-triggering deviation.</p>
+            <p>The solution is to architect governance so that human approval is required only for exceptions that genuinely warrant it, and that the system can distinguish, in real time, between routine execution and exception-triggering deviation.</p>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">2.4 The Stochastic Failure Problem</h3>
 
@@ -143,11 +140,11 @@ import LegalNotice from '../../components/LegalNotice.astro';
 
             <p>Semantic security tools (content filters, prompt classifiers) attempt to solve this at the input/output layer. They are, by nature, probabilistic: they reduce the likelihood of manipulation, but cannot eliminate it. A stochastic defense against a deterministic threat is architecturally insufficient.</p>
 
-            <p>Deterministic governance operates at a different layer entirely. The API blocklist, budget envelope, and scope constraints enforced by the governance proxy are not evaluated by a model, they are enforced by the infrastructure. A manipulated agent that attempts to transfer funds above its scoped ceiling is blocked, regardless of how convincing the injected instruction was. The policy layer is not a judge that can be persuaded. It is a hard limit that cannot be reasoned with.</p>
+            <p>Deterministic governance operates at a different layer entirely. The API blocklist, budget envelope, and scope constraints enforced by the governance proxy are not evaluated by a model, they are enforced by the infrastructure. A manipulated agent that attempts to transfer funds above its scoped ceiling is blocked, regardless of how convincing the injected instruction was. The policy layer is a hard limit that cannot be persuaded or reasoned with.</p>
 
             <div class="border border-line-0 bg-bg-1 p-6 my-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-1 mb-2">The Blast Shield Principle</p>
-              <p class="text-ink-1">When the LLM fails, whether through hallucination, drift, or adversarial manipulation, the governance layer contains the damage. The scope of what a compromised agent <em>can</em> do is bounded by its role protocol, not by the sophistication of the attack.</p>
+              <p class="text-ink-1">When the LLM fails, whether through hallucination, drift, or adversarial manipulation, the governance layer contains the damage. The scope of what a compromised agent <em>can</em> do is bounded by its role protocol, however sophisticated the attack.</p>
             </div>
 
             <!-- Section 3 -->
@@ -177,7 +174,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             <!-- Section 4 -->
             <h2 class="text-xl font-bold text-ink-0 uppercase tracking-tight mt-16 mb-6 border-b border-line-0 pb-3">4. The Machine-First Principle</h2>
 
-            <p>Machine-First Governance is not the removal of human authority. It is its correct placement within a governance architecture that can operate at machine scale.</p>
+            <p>Machine-First Governance keeps human authority and gives it its correct placement within a governance architecture that can operate at machine scale.</p>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">4.1 Three Governance Layers</h3>
 
@@ -346,9 +343,9 @@ api_blocklist:  ["personnel.write", "payroll.*", "contracts.sign"]</code></pre>
 
             <p>In multi-agent architectures, policy conflicts are inevitable. The resolution protocol follows a single governing principle: <strong class="text-ink-0">the most restrictive applicable policy wins.</strong></p>
 
-            <p>This is a fail-safe design, not a fail-open one. When two policies conflict, the system does not infer intent, negotiate a compromise, or escalate to the LLM for judgment. The governance proxy enforces the tighter constraint and logs the conflict as an escalation event.</p>
+            <p>This design fails closed. When two policies conflict, the system does not infer intent, negotiate a compromise, or escalate to the LLM for judgment. The governance proxy enforces the tighter constraint and logs the conflict as an escalation event.</p>
 
-            <p>This design has a critical consequence: policy conflicts surface as explicit, observable events rather than silent failures. An Orchestrator that routinely generates conflicts with downstream Executors is a signal that the role protocols need rebalancing, discoverable through the ledger, not reconstructed after an incident.</p>
+            <p>This design has a critical consequence: policy conflicts surface as explicit, observable events rather than silent failures. An Orchestrator that routinely generates conflicts with downstream Executors is a signal that the role protocols need rebalancing, visible in the ledger as it happens.</p>
 
             <!-- Section 6 -->
             <h2 class="text-xl font-bold text-ink-0 uppercase tracking-tight mt-16 mb-6 border-b border-line-0 pb-3">6. The Agent Lifecycle</h2>
@@ -412,7 +409,7 @@ api_blocklist:  ["personnel.write", "payroll.*", "contracts.sign"]</code></pre>
             <!-- Section 7 -->
             <h2 class="text-xl font-bold text-ink-0 uppercase tracking-tight mt-16 mb-6 border-b border-line-0 pb-3">7. The Role Protocol Specification</h2>
 
-            <p>A Role Protocol is the machine-readable implementation of an agent role. It is the atomic unit of Machine-First Governance: a cryptographically signed artifact that travels with every agent, is verifiable by any counterparty, and is hash-chained to the ledger that governs it.</p>
+            <p>A Role Protocol is the machine-readable implementation of an agent role. It is the atomic unit of Machine-First Governance: a cryptographically signed artifact that travels with every agent, can be checked by any counterparty, and is hash-chained to the ledger that governs it.</p>
 
             <h3 class="text-base font-bold text-ink-0 mt-10 mb-3">7.1 Structure</h3>
 
@@ -462,7 +459,7 @@ api_blocklist:  ["personnel.write", "payroll.*", "contracts.sign"]</code></pre>
               </div>
               <div class="flex gap-4">
                 <span class="font-mono text-xs text-ink-1 shrink-0 mt-0.5">Counterparty Verifiability</span>
-                <p class="text-ink-1 text-sm">Because the role protocol is a standard format, any counterparty, a supplier's system, a regulatory body, another agent, can verify an agent's authority without prior relationship.</p>
+                <p class="text-ink-1 text-sm">Because the role protocol is a standard format, any counterparty, a supplier's system, a regulatory body, another agent, can check an agent's authority without prior relationship.</p>
               </div>
             </div>
 
@@ -474,13 +471,13 @@ api_blocklist:  ["personnel.write", "payroll.*", "contracts.sign"]</code></pre>
               <div class="border-b border-line-0 pb-8">
                 <p class="font-mono text-xs uppercase tracking-widest text-ink-1 mb-3">8.1 · Banking · Autonomous Trading</p>
                 <p class="font-semibold text-ink-0 mb-3">Role: Executor. Scope: <code class="text-ink-1 text-xs bg-line-0 px-1">trading.*</code> within 5% AUM/day. Escalation: any single trade &gt;2% AUM. Time Window: market hours CEST only.</p>
-                <p class="text-ink-1 text-sm">Without this taxonomy: shared <code class="text-ink-1 bg-line-0 px-1">trading_api_key</code> across all agents, no financial limits, no attribution when BaFin investigates a trade sequence. The governance proxy blocks any attempt to execute margin trades or options. Every executed trade is Ed25519-signed and chained to the role protocol version that scoped it. When a regulator requests an audit trail, the response is not a vendor-provided log. It is a chained record whose integrity the regulator can recompute without taking anyone's word for it.</p>
+                <p class="text-ink-1 text-sm">Without this taxonomy: shared <code class="text-ink-1 bg-line-0 px-1">trading_api_key</code> across all agents, no financial limits, no attribution when BaFin investigates a trade sequence. The governance proxy blocks any attempt to execute margin trades or options. Every executed trade is Ed25519-signed and chained to the role protocol version that scoped it. When a regulator requests an audit trail, the response is a chained record whose integrity the regulator can recompute without taking anyone's word for it.</p>
               </div>
 
               <div class="border-b border-line-0 pb-8">
                 <p class="font-mono text-xs uppercase tracking-widest text-ink-1 mb-3">8.2 · Healthcare · Medical Billing</p>
                 <p class="font-semibold text-ink-0 mb-3">Role: Executor. Scope: <code class="text-ink-1 text-xs bg-line-0 px-1">billing.read</code>, <code class="text-ink-1 text-xs bg-line-0 px-1">icd10.map</code>, <code class="text-ink-1 text-xs bg-line-0 px-1">claims.submit</code>. Data Domain: billing records only. Escalation: any claim above €10,000.</p>
-                <p class="text-ink-1 text-sm">Causal context capture is critical in this deployment. Every claim submission logs the source documents referenced: which physician notes, which ICD-10 coding guides, which prior authorization records. When a claim is disputed, the evidence trail is not a reconstructed log. It is the live decision context, captured at execution time, tamper-evident by cryptographic architecture.</p>
+                <p class="text-ink-1 text-sm">Causal context capture is critical in this deployment. Every claim submission logs the source documents referenced: which physician notes, which ICD-10 coding guides, which prior authorization records. When a claim is disputed, the evidence trail is the live decision context, captured at execution time, tamper-evident by cryptographic architecture.</p>
               </div>
 
               <div>
@@ -513,13 +510,13 @@ api_blocklist:  ["personnel.write", "payroll.*", "contracts.sign"]</code></pre>
               </div>
               <div class="flex gap-4">
                 <span class="font-mono text-xs text-ink-1 shrink-0 mt-0.5">IV.</span>
-                <p class="text-ink-1 text-sm">The Role Protocol as a machine-readable, cryptographically signed policy artifact, verifiable by any counterparty, hash-chained to the ledger.</p>
+                <p class="text-ink-1 text-sm">The Role Protocol as a machine-readable, cryptographically signed policy artifact that any counterparty can check, hash-chained to the ledger.</p>
               </div>
             </div>
 
-            <p>This standard is not a proprietary format. It is a foundation for an ecosystem where agents can prove their authority to any counterparty, human or machine, without requiring trust as a prerequisite. As multi-agent architectures mature into agent-to-agent commerce, where one organization's Orchestrator delegates tasks to another organization's Executor, the Role Protocol becomes the machine-readable credential that enables verified delegation across trust boundaries.</p>
+            <p>This open standard is a foundation for an ecosystem where agents can prove their authority to any counterparty, human or machine, without requiring trust as a prerequisite. As multi-agent architectures mature into agent-to-agent commerce, where one organization's Orchestrator delegates tasks to another organization's Executor, the Role Protocol becomes the machine-readable credential that enables checked delegation across trust boundaries.</p>
 
-            <p>The governance layer is not the brake on the agentic enterprise. It is what makes the agentic enterprise possible at scale.</p>
+            <p>The governance layer is what makes the agentic enterprise possible at scale.</p>
 
             <!-- Closing quote -->
             <blockquote class="border-l-2 border-line-0 pl-6 my-12 text-ink-1 italic text-lg">

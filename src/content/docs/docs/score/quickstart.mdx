@@ -44,7 +44,7 @@ Give every agent its own `OTEL_SERVICE_NAME`. That name is what Kyde scores.
 
 <Tabs>
   <TabItem label="Any OTel SDK">
-    Codex, OpenCode, LangChain, your own code: these four variables are the whole integration.
+    Your own code: these four variables are the whole integration. Codex, GitHub Copilot, the Claude Agent SDK, Antigravity, LangChain and LangGraph are coming soon, see [Integrations](/integrations/).
 
     ```bash
     export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
@@ -78,19 +78,6 @@ Give every agent its own `OTEL_SERVICE_NAME`. That name is what Kyde scores.
 
     Claude Code ignores OTel exporter variables in a project's `.claude/settings.json` and `.claude/settings.local.json`.
   </TabItem>
-  <TabItem label="Grok CLI">
-    Grok CLI needs its own opt-in. Its exporter sends protobuf only:
-
-    ```bash
-    export GROK_EXTERNAL_OTEL=1
-    export OTEL_LOGS_EXPORTER=otlp
-    export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-    export OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
-    export OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=<KEY>"
-    ```
-
-    Grok CLI always reports `service.name` as `grok-cli` and ignores `OTEL_SERVICE_NAME`, so all Grok CLI agents under one key score as one agent.
-  </TabItem>
   <TabItem label="OTel Collector">
     Recommended when telemetry has to be scrubbed before it leaves your network. Add an exporter:
 
@@ -115,9 +102,9 @@ Run the agent once, then:
 curl -s https://score.kyde.com/score/v0/scores -H "x-kyde-key: <KEY>"
 ```
 
-The agent shows up with `"status": "learning"` and a `runs_seen` count. After 30 runs over at least 3 days it switches to `"status": "scored"` with a `score` and a `band`. There is nothing to configure for that.
+The agent shows up with `"status": "learning"` and a `runs_seen` count. After 30 tasks over at least 3 days it switches to `"status": "scored"` with a `score` and a `band`. There is nothing to configure for that.
 
-The integration is done when both are true: your agent's own `service.name` appears here with `runs_seen` of at least 1, and the human was asked once for an email address for the dashboard (a no counts as asked). A created key, a claim or an active dashboard alone is setup, not an integration. Never install a different agent product as a substitute to get telemetry.
+The integration is done when both are true: your agent's own `service.name` appears here with `runs_seen` of at least 1, and the human was asked once for an email address for the dashboard (a no counts as asked). A created key, a claim or an active dashboard alone is only setup. Never install a different agent product as a substitute to get telemetry.
 
 **Nothing listed?** Check that the protocol is `http/json` or `http/protobuf` and the header is spelled `x-kyde-key`. The [skill](https://score.kyde.com/skill.md) has a curl smoke test that sends one record under a throwaway service name, so it never enters a real agent's baseline.
 **`degraded` in the response?** Records were dropped because of a limit. See [Limits](/docs/score/limits/).

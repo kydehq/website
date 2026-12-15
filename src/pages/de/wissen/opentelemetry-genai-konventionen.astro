@@ -86,7 +86,7 @@ const stand = "2026-11-07";
               Jeder Span beschreibt einen Schritt für sich. Nehmen Sie den Trace, den die meisten Anleitungen als Beispiel verwenden: ein <code>invoke_agent</code>-Lauf, der das Modell aufruft, <code>web_search</code> ausführt, erneut das Modell aufruft, <code>summarize_doc</code> ausführt und das Modell ein letztes Mal aufruft. Jeder Span ist korrekt aufgebaut, jedes Attribut entspricht der Spezifikation.
             </p>
             <p>
-              Angenommen, derselbe Agent ruft in einem späteren Lauf in Schritt vier <code>send_email</code> auf. Oder er ruft <code>web_search</code> elfmal statt einmal auf. Oder er bezahlt einen Händler, den er noch nie bezahlt hat. Diese Spans sind genauso korrekt aufgebaut wie die früheren. Nichts an ihnen zeigt, dass der Lauf ungewöhnlich war, denn ungewöhnlich ist ein Lauf nur im Vergleich mit dem bisherigen Verhalten dieses Agenten. Das ist eine Eigenschaft der ganzen Abfolge im Vergleich mit einer Historie, und ein einzelner Span trägt weder das eine noch das andere.
+              Angenommen, derselbe Agent ruft in einer späteren Aufgabe in Schritt vier <code>send_email</code> auf. Oder er ruft <code>web_search</code> elfmal statt einmal auf. Oder er bezahlt einen Händler, den er noch nie bezahlt hat. Diese Spans sind genauso korrekt aufgebaut wie die früheren. Nichts an ihnen zeigt, dass die Aufgabe ungewöhnlich war, denn ungewöhnlich ist eine Aufgabe nur im Vergleich mit dem bisherigen Verhalten dieses Agenten. Das ist eine Eigenschaft der ganzen Abfolge im Vergleich mit einer Historie, und ein einzelner Span trägt weder das eine noch das andere.
             </p>
 
             <h2>Warum Zählen nicht reicht</h2>
@@ -97,7 +97,7 @@ const stand = "2026-11-07";
               Viele relevante Veränderungen bewegen die Zahl aber nicht. Ein Agent, der früher <code>search</code>, <code>read</code> und <code>summarize</code> aufgerufen hat und jetzt <code>search</code>, <code>read</code> und <code>export</code> aufruft, macht gleich viele Aufrufe. Latenz und Tokenverbrauch ändern sich womöglich ebenfalls nicht. Ein Dashboard, das nur auf Zählungen, Latenz und Tokens beruht, zeigt dann nichts Auffälliges.
             </p>
             <p>
-              Das betrifft die Sicherheit genauso wie die Zuverlässigkeit. Eine erfolgreiche Prompt Injection muss einen Agenten weder langsamer noch teurer machen. Sie muss ihn nur dazu bringen, etwas anderes zu tun, und das zeigt sich daran, welche Tools er aufruft, nicht daran, wie viele.
+              Das betrifft die Sicherheit genauso wie die Zuverlässigkeit. Eine erfolgreiche Prompt Injection muss einen Agenten weder langsamer noch teurer machen. Sie muss ihn nur dazu bringen, etwas anderes zu tun, und das zeigt sich daran, welche Tools er aufruft.
             </p>
 
             <h2>Was Drift-Erkennung braucht</h2>
@@ -105,7 +105,7 @@ const stand = "2026-11-07";
               Um solche Veränderungen zu erkennen, braucht es drei Dinge, die die Konventionen gar nicht leisten wollen.
             </p>
             <p>
-              <strong>Eine Baseline pro Agent.</strong> Was für einen Recherche-Agenten normal ist, ist es für einen Abrechnungs-Agenten nicht. Die Baseline muss aus den eigenen Läufen jedes Agenten gelernt werden, verknüpft mit einer Identität, die die Telemetrie bereits mitbringt.
+              <strong>Eine Baseline pro Agent.</strong> Was für einen Recherche-Agenten normal ist, ist es für einen Abrechnungs-Agenten nicht. Die Baseline muss aus den eigenen Aufgaben jedes Agenten gelernt werden, verknüpft mit einer Identität, die die Telemetrie bereits mitbringt.
             </p>
             <p>
               <strong>Detektoren, die jedes Mal dieselbe Antwort geben.</strong> Plötzliche Sprünge und schleichende Drift sind unterschiedliche statistische Probleme. CUSUM ist für das erste gebaut. Eine gefensterte Jensen-Shannon-Divergenz über die Verteilung der Tool-Aufrufe eignet sich für das zweite. Keiner der beiden braucht ein Sprachmodell, um zu erraten, was der Agent beabsichtigt hat. Dieselben Eingaben ergeben deshalb immer denselben Score, und jeder kann die Berechnung nachvollziehen.
@@ -133,13 +133,13 @@ const stand = "2026-11-07";
               Die GenAI-Konventionen sind auf dem besten Weg, das Benennungsproblem zu lösen. Agenten auf unterschiedlichen Frameworks können ihre Arbeit in einer Sprache beschreiben, für jedes Backend. Das ist ein solides Fundament.
             </p>
             <p>
-              Die nächste Ebene ist die Bewertung. Wir meinen, sie sollte deterministisch sein: Jeder Lauf wird mit der eigenen Historie dieses Agenten verglichen, das Ergebnis ist eine Zahl und nicht die Einschätzung eines zweiten Modells über das erste. Ein Trace hält fest, was passiert ist. Ein Score sagt, ob das für diesen Agenten normal war.
+              Die nächste Ebene ist die Bewertung. Wir meinen, sie sollte deterministisch sein: Jede Aufgabe wird mit der eigenen Historie dieses Agenten verglichen, das Ergebnis ist eine Zahl. Ein Trace hält fest, was passiert ist. Ein Score sagt, ob das für diesen Agenten normal war.
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
               <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score arbeitet so. Er liest gen_ai.*-Tool-Spans und Tool-Events von Claude Code über OTLP, lernt aus den ersten 30 Läufen jedes Agenten über mindestens 3 Tage eine Baseline und bewertet jeden weiteren Lauf von 0 bis 100 mit CUSUM, Jensen-Shannon-Divergenz und einem Vertrag pro Aufgabe. Wechselt ein Agent das Band, sendet er einen HMAC-signierten Webhook. Prompt-Inhalte liest er nie.
+                Kyde Score arbeitet so. Er liest gen_ai.*-Tool-Spans und Tool-Events von Claude Code über OTLP, lernt aus den ersten 30 Aufgaben jedes Agenten über mindestens 3 Tage eine Baseline und bewertet jede weitere Aufgabe von 0 bis 100 mit CUSUM, Jensen-Shannon-Divergenz und einem Vertrag pro Aufgabe. Wechselt ein Agent das Band, sendet er einen HMAC-signierten Webhook. Prompt-Inhalte liest er nie.
               </p>
               <a
                 href="/score/"

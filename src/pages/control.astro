@@ -12,9 +12,6 @@
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
-import { labFooterLinks } from "../data/lab-footer";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/lab.css";
 
 const baseUrl = `# OpenAI-style clients
@@ -44,16 +41,16 @@ const deploy = [
   title="Kyde Control: the gateway in your network"
   description="Kyde Control is the gateway in the data path of your AI. One line, its base URL. Rules before a call runs, stop and quarantine, a hash-chained ledger where a changed entry breaks the chain. Runs in your network."
 >
-  <LabNav active="control" />
+  <LabNav />
 
   <main class="kx">
     <!-- ══════════ HERO ══════════ -->
     <section class="surface-rose hero">
       <div class="wrap p-hero">
         <div class="brackets hero-brackets p-hero-head">
-          <p class="mono label">(Kyde Control) The gateway</p>
+          <p class="mono label">Kyde Control · The gateway</p>
           <h1 class="hero-title">Stop it in your own network.</h1>
-          <p class="hero-line">Kyde Control sits in the data path of your AI. Every call crosses it, the rules are checked before it runs, and what does not fit stops at the line, not inside your systems.</p>
+          <p class="hero-line">Kyde Control sits in the data path of your AI. Every call crosses it, the rules are checked before it runs, and what does not fit stops at the line, before it reaches your systems.</p>
           <div class="ctas">
             <button type="button" onclick="openModal()" class="btn btn-ink" data-umami-event="contact-open-control">Contact sales →</button>
             <a href="/pricing/" class="link-u mono">See pricing</a>
@@ -75,7 +72,7 @@ const deploy = [
             <p class="ctas"><a href="/" class="link-u mono">Kyde Score →</a></p>
           </div>
           <div>
-            <p class="mono label">(One line) Point the base URL at the gateway</p>
+            <p class="mono label">One line · Point the base URL at the gateway</p>
             <pre class="code"><code>{baseUrl}</code></pre>
             <p class="note">No SDK, no change to the agent's logic. The provider behind the gateway stays the same.</p>
           </div>
@@ -104,7 +101,7 @@ const deploy = [
                 <line x1="392" y1="72" x2="392" y2="228" stroke="var(--color-ink)" stroke-opacity=".25" />
                 <g id="gate-actions"></g>
               </svg>
-              <figcaption class="mono plate-cap">*Illustrative. The stopped action ends at the line, not inside your systems.</figcaption>
+              <figcaption class="mono plate-cap">*Illustrative. The stopped action ends at the line, before it reaches your systems.</figcaption>
             </figure>
             <ol class="steps-mini">
               <li><span class="mono">01</span>Observe every call</li>
@@ -114,7 +111,7 @@ const deploy = [
             </ol>
           </div>
           <div>
-            <p class="mono label">(Specs)</p>
+            <p class="mono label">Specs</p>
             <dl class="specs">
               {controlSpecs.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}
             </dl>
@@ -132,7 +129,7 @@ const deploy = [
           <p class="sub">One screen for the whole fleet. When Kyde stops an action, it lands here, and a person decides: release it or keep it stopped.</p>
         </div>
         <figure class="dash" aria-label="Illustration of the Kyde Control dashboard">
-          <div class="dash-bar mono"><span class="dash-dots"><i></i><i></i><i></i></span><span>control.kyde · Workforce status</span><span class="dash-chain">● chain verified</span></div>
+          <div class="dash-bar mono"><span class="dash-dots"><i></i><i></i><i></i></span><span>control.kyde · Workforce status</span><span class="dash-chain">● chain intact</span></div>
           <div class="dash-body">
             <div class="dash-side mono" aria-hidden="true">
               <p class="ds-group">Overview</p>
@@ -152,11 +149,11 @@ const deploy = [
               <div class="dash-held">
                 <div>
                   <p class="mono dh-label"><span class="dot"></span>Stopped · invoice-reconciler-07 · score 38</p>
-                  <p class="dh-what">Wants to call <code>payments.transfer</code> for the 4th time in one run. Baseline: once.</p>
+                  <p class="dh-what">Wants to call <code>payments.transfer</code> for the 4th time in one task. Baseline: once.</p>
                 </div>
                 <div class="dh-actions mono"><span class="dh-btn">Release</span><span class="dh-btn dh-btn-ink">Keep stopped</span></div>
               </div>
-              <table class="dash-table">
+              <div class="dash-scroll"><table class="dash-table">
                 <thead><tr><th>Agent</th><th>Score, 14 days</th><th>Score</th><th>Band</th></tr></thead>
                 <tbody>
                   <tr><td>support-agent</td><td><svg viewBox="0 0 120 24" class="spark"><polyline points="0,6 15,5 30,7 45,6 60,5 75,6 90,5 105,6 120,5" /></svg></td><td class="mono">92</td><td><span class="band band-normal mono">normal</span></td></tr>
@@ -164,7 +161,7 @@ const deploy = [
                   <tr class="tr-held"><td>invoice-reconciler-07</td><td><svg viewBox="0 0 120 24" class="spark"><polyline points="0,6 15,6 30,5 45,6 60,6 75,7 90,6 105,19 120,21" /></svg></td><td class="mono">38</td><td><span class="band band-deviating mono">deviating</span></td></tr>
                   <tr><td>crm-sync</td><td><svg viewBox="0 0 120 24" class="spark"><polyline points="0,5 15,6 30,5 45,5 60,6 75,5 90,6 105,5 120,6" /></svg></td><td class="mono">88</td><td><span class="band band-normal mono">normal</span></td></tr>
                 </tbody>
-              </table>
+              </table></div>
             </div>
           </div>
           <figcaption class="mono plate-cap">*Illustrative, drawn after the Kyde Gateway dashboard.</figcaption>
@@ -180,15 +177,15 @@ const deploy = [
         <p class="sub">The record is written at the boundary, before anything reaches a provider, and held outside the reach of the thing being recorded. Every call goes into a hash-chained ledger in your network, so a changed entry breaks the chain.</p>
         <div class="verify">
           <div>
-            <p class="mono label">(The chain)</p>
+            <p class="mono label">The chain</p>
             <dl class="vlist">
               <div><dt class="mono">Hash chain</dt><dd>Each entry carries the hash of the one before. Change one, and every link after it breaks.</dd></div>
-              <div><dt class="mono">Append-only</dt><dd>Entries are written as the call passes, not reconstructed afterwards from provider logs.</dd></div>
+              <div><dt class="mono">Append-only</dt><dd>Entries are written as the call passes. Nothing is rebuilt afterwards from provider logs.</dd></div>
               <div><dt class="mono">Chain check</dt><dd><code>kyde ledger verify</code> checks the integrity of the full chain on the gateway.</dd></div>
             </dl>
           </div>
           <div>
-            <p class="mono label">(The signature)</p>
+            <p class="mono label">The signature</p>
             <dl class="vlist">
               <div><dt class="mono">Ed25519 signing</dt><dd>Proves who wrote each entry. An Enterprise capability.</dd></div>
               <div><dt class="mono">Your keys</dt><dd>Signing keys stay in your environment or your HSM. A record we could sign for you is a record we could also alter.</dd></div>
@@ -237,7 +234,6 @@ const deploy = [
   </main>
 
   <Footer
-    links={labFooterLinks}
     tagline="Kyde Control, the gateway in your network, stops your AI before a call reaches your systems. Built in Europe."
     cta={{ label: "Contact sales →", href: "/company/" }}
   />
@@ -365,7 +361,7 @@ const deploy = [
     .prod-card-dark .link-u { color: #fff; }
     .p-hero-note { margin-top: 20px; }
     .btn-neon { background: var(--color-neon); color: var(--color-ink); }
-    .btn-neon:hover { background: #fff; }
+    .btn-neon:hover { background: var(--color-paper); }
     .cmp-sub { font-weight: 400; opacity: .7; }
 
     .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.8125rem; margin: 14px 0 0; }
@@ -395,7 +391,7 @@ const deploy = [
     .close-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); }
     .close-two > div { border-top: 1px solid var(--color-ink); padding-top: 14px; }
     .close-two .ctas { margin-top: 1.2rem; }
-    .inline-code { font-family: var(--font-mono); font-size: 0.9em; background: #fff; padding: 2px 6px; }
+    .inline-code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-paper); padding: 2px 6px; }
 
 
     /* Figures: a plate with corner marks, the caption under a hairline. */
@@ -428,10 +424,11 @@ const deploy = [
     .dh-label { font-size: 0.8125rem; margin: 0 0 6px; display: flex; align-items: center; }
     .dh-label .dot { width: 8px; height: 8px; border-radius: 50%; background: #E5484D; margin-right: 8px; }
     .dh-what { margin: 0; font-size: 1rem; }
-    .dh-what code { font-family: var(--font-mono); font-size: 0.875rem; background: #fff; padding: 1px 5px; }
+    .dh-what code { font-family: var(--font-mono); font-size: 0.875rem; background: var(--color-paper); padding: 1px 5px; }
     .dh-actions { display: flex; gap: 8px; font-size: 0.8125rem; }
-    .dh-btn { border: 1px solid var(--color-ink); padding: 7px 12px; background: #fff; }
+    .dh-btn { border: 1px solid var(--color-ink); padding: 7px 12px; background: var(--color-paper); }
     .dh-btn-ink { background: var(--color-card); color: #fff; border-color: var(--color-card); }
+    .dash-scroll { overflow-x: auto; }
     .dash-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
     .dash-table th { text-align: left; font: 500 0.75rem var(--font-mono); color: var(--color-ink-2); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--color-ink); }
     .dash-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--color-line-0); }
@@ -445,7 +442,7 @@ const deploy = [
     .surface-violet .h1 { color: #fff; }
     .surface-violet .sub { color: rgba(255,255,255,.72); max-width: 58ch; }
     .surface-violet .label { color: var(--color-blush); }
-    .kicker-violet .num { background: #fff; color: var(--color-violet); }
+    .kicker-violet .num { background: var(--color-paper); color: var(--color-violet); }
     .verify { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); margin-top: clamp(48px, 6vw, 80px); }
     .vlist { margin: 0; }
     .vlist div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.22); }

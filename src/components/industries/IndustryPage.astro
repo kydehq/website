@@ -35,11 +35,11 @@ const nRegs = p.regs ? num() : '';
     <!-- ══════════ HERO ══════════ -->
     <section data-surface="blush" class="surface-rose hero">
       <div class="wrap hero-inner">
-        <p class="mono label"><a href="/industries/" class="crumb">(Industries)</a> {industry.name}</p>
+        <p class="mono label"><a href="/industries/" class="crumb">Industries</a> · {industry.name}</p>
         <div class="brackets">
           <h1 class="hero-h">{industry.hero}</h1>
         </div>
-        <p class="sub hero-sub">Behavioral scoring for AI agents.</p>
+        <p class="sub hero-sub">Task contracts and behavioral scoring for AI agents.</p>
         {p.audience && <p class="mono hero-for">{p.audience}</p>}
         <div class="ctas">
           <button onclick="openModal()" class="btn btn-ink">Contact sales →</button>
@@ -127,23 +127,25 @@ const nRegs = p.regs ? num() : '';
           <div>
             <div class="brackets">
               <h2 class="display-2">How to start</h2>
-              <p class="start-sub">{p.startSub ?? 'As a design partner, free of charge.'}</p>
+              <p class="start-sub">{p.startSub ?? 'Start free with one agent. For a regulated setup, talk to us.'}</p>
             </div>
             <div class="ctas">
-              <button onclick="openModal()" class="btn btn-ink">Contact sales →</button>
+              {p.startSub
+                ? <button onclick="openModal()" class="btn btn-ink">Contact sales →</button>
+                : <><a href="/#start" class="btn btn-ink">Start free →</a><button onclick="openModal()" class="link-u mono">Contact sales</button></>}
             </div>
           </div>
           <ol class="start-steps">
             <li>
-              <p class="mono label">(Step 1) Connect</p>
+              <p class="mono label">Step 1 Connect</p>
               <p class="body-l">{p.start}</p>
             </li>
             <li>
-              <p class="mono label">(Step 2) Two weeks</p>
-              <p class="body-l">Kyde learns the agent's normal behavior and shows you each run that deviates from it.</p>
+              <p class="mono label">Step 2 First days</p>
+              <p class="body-l">Kyde learns the agent's normal behavior from its first 30 tasks over at least 3 days, then shows you each task that deviates from it.</p>
             </li>
             <li>
-              <p class="mono label">(Who you talk to)</p>
+              <p class="mono label">Who you talk to</p>
               <p class="body-l founders">
                 <span>Joerg Radehaus, co-founder, product · <a href="mailto:joerg@kyde.com" class="link-u">joerg@kyde.com</a></span>
                 <span>Jürgen Eckel, co-founder, technology · <a href="mailto:juergen@kyde.com" class="link-u">juergen@kyde.com</a></span>
@@ -151,17 +153,17 @@ const nRegs = p.regs ? num() : '';
             </li>
           </ol>
         </div>
-        <p class="mono note start-note">*We work with a small number of design partners at a time.</p>
+        {p.startSub && <p class="mono note start-note">*We work with a small number of design partners at a time.</p>}
 
         <!-- what is measured and what is not: the page's footnote, under the
              close so that rosé still ends the page -->
         <div class="measured">
           <div class="col">
-            <p class="mono label">(What is measured)</p>
+            <p class="mono label">What is measured</p>
             <p class="note-body">{p.measured}</p>
           </div>
           <div class="col">
-            <p class="mono label">(What Kyde does not see)</p>
+            <p class="mono label">What Kyde does not see</p>
             <p class="note-body">{p.notSeen}</p>
           </div>
         </div>
@@ -179,19 +181,21 @@ const nRegs = p.regs ? num() : '';
   .sec { padding-block: var(--kx-sec); }
   .surface-paper { background: var(--color-paper); color: var(--color-ink); }
   .surface-rose { background: var(--color-blush); color: var(--color-ink); }
+  .surface-rose:first-child { background: var(--color-paper); } /* the hero is paper, rosé closes (Contract Society) */
 
   .display-2 { font-size: var(--kx-display-2); font-weight: 400; line-height: 0.92; letter-spacing: -0.05em; max-width: 16ch; }
   .h1 { font-size: var(--kx-h1); font-weight: 400; line-height: 0.98; letter-spacing: -0.045em; max-width: 20ch; text-wrap: balance; }
   .sub { font-size: var(--kx-sub); line-height: 1.25; letter-spacing: -0.02em; color: var(--color-ink-2); margin-top: 1.1rem; max-width: 42ch; }
   .body-l { font-size: var(--kx-body-l); line-height: 1.32; letter-spacing: -0.012em; }
   .mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
-  .label { font-size: 0.9375rem; margin-bottom: 0.9rem; }
+  .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-2); margin-bottom: 0.9rem; }
   .note { font-size: 0.875rem; line-height: 1.5; color: var(--color-ink-2); max-width: 70ch; }
 
-  .kicker { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(36px, 5vw, 72px); font-size: 0.9375rem; }
-  .kicker .num { background: var(--color-card); color: #fff; font-family: var(--font-mono); font-weight: 500; padding: 2px 9px 3px; }
-  .brackets { position: relative; padding: clamp(12px, 1.4vw, 20px) 0 clamp(12px, 1.4vw, 20px) var(--kx-bracket); }
-  .brackets::before, .brackets::after { content: ''; position: absolute; left: 0; width: 16px; height: 16px; border-left: 1px solid currentColor; }
+  .kicker { display: block; border-top: 1px solid var(--color-ink); padding-top: 14px; margin-bottom: clamp(36px, 5vw, 72px); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .kicker .num { font-family: var(--font-mono); font-weight: 500; }
+  .kicker .num::after { content: " · "; }
+  .brackets { position: relative; }
+  .brackets::before, .brackets::after { display: none; }
   .brackets::before { top: 0; border-top: 1px solid currentColor; }
   .brackets::after { bottom: 0; border-bottom: 1px solid currentColor; }
 

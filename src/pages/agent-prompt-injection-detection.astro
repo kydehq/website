@@ -61,7 +61,7 @@ import LegalNotice from "../components/LegalNotice.astro";
               In a direct prompt injection, the attacker is the person typing. In an indirect one, the attacker never talks to the agent at all. They place text where the agent will read it: a hidden line on a web page, a paragraph in an email signature, a comment in a document, a field in a support ticket. When the agent pulls that content into its context, the planted text arrives alongside the user's request, and the model has no reliable way to tell data from instructions.
             </p>
             <p>
-              The term comes from a 2023 paper by Greshake and colleagues, "Not what you've signed up for", which showed the attack against LLM-integrated applications. Agents make it more serious, because an agent does not only answer. It calls tools: it sends mail, writes files, queries databases and moves money.
+              The term comes from a 2023 paper by Greshake and colleagues, "Not what you've signed up for", which showed the attack against LLM-integrated applications. Agents make it more serious, because an agent acts on what it reads. It calls tools: it sends mail, writes files, queries databases and moves money.
             </p>
 
             <h2>Why filtering the input is not enough</h2>
@@ -93,10 +93,10 @@ import LegalNotice from "../components/LegalNotice.astro";
 
             <h2>What this approach misses</h2>
             <p>
-              Behavioral detection sees changes in what an agent does. An injection that stays inside the agent's normal pattern, using the tools it always uses with arguments that look ordinary, can pass unnoticed. Exfiltrating data through a tool the agent already calls every run is the hard case.
+              Behavioral detection sees changes in what an agent does. An injection that stays inside the agent's normal pattern, using the tools it always uses with arguments that look ordinary, can pass unnoticed. Exfiltrating data through a tool the agent already calls in every task is the hard case.
             </p>
             <p>
-              Detection also comes after the fact by design: the first unusual call has happened when it is flagged. If that call must not happen at all, you need something in the path that can hold it, not only an alarm. That is the difference between monitoring and control.
+              Detection also comes after the fact by design: the first unusual call has happened when it is flagged. If that call must not happen at all, you need something in the path that can pause it. An alarm alone comes too late. That is the difference between monitoring and control.
             </p>
             <p>
               Neither limit is a reason to skip detection. Input filtering, least privilege on tools and behavioral monitoring cover different failures, and the combination is stronger than any one of them.
@@ -104,14 +104,14 @@ import LegalNotice from "../components/LegalNotice.astro";
 
             <h2>Where Kyde fits</h2>
             <p>
-              Kyde Score watches the behavior side. It reads tool calls over OpenTelemetry, learns each agent's baseline from its first 30 runs over at least 3 days and flags new tools for a task, abrupt shifts and gradual drift with deterministic detectors. It never reads prompts or responses. When an agent's score changes band, it sends a signed webhook.
+              Kyde Score watches the behavior side. It reads tool calls over OpenTelemetry, learns each agent's baseline from its first 30 tasks over at least 3 days and flags new tools for a task, abrupt shifts and gradual drift with deterministic detectors. It never reads prompts or responses. When an agent's score changes band, it sends a signed webhook.
             </p>
             <p>
-              Score reports. Stopping a call before it runs takes Kyde Control, a gateway that sits in the agent's path and runs in your own environment. <a href="/control/">How Kyde Control works</a>.
+              Score reports. To stop any call before it runs, run Kyde in your own network, where it sits in the agent's path. <a href="/control/">How Kyde runs in your network</a>.
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">KYDE Score</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde Score</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
                 Kyde Score learns how each agent behaves from its own OpenTelemetry tool calls and flags the run where it starts doing something new: a tool it never used for that task, an abrupt shift, a slow drift. Deterministic detectors, no LLM, no prompt content.
               </p>

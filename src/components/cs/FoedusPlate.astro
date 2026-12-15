@@ -1,0 +1,148 @@
+---
+// LOCAL DESIGN DRAFT (Joerg 12.12.2026): the plate builds itself.
+// 1) Paper. 2) The engraving's ink and the construction lines are drawn
+// together, left to right. 3) Shading and the color fields wash in.
+// 4) Almost still: the outer seal circle breathes, and now and then one cell
+// of the grid on the yellow field is flagged in rosé and fades again.
+// Reduced motion or no JS: the finished plate, still.
+// Layers: foedus-ink.webp (dark strokes only, alpha) under foedus-plain.webp
+// (the full image). SVG coordinates are in the image's 1000 x 1000 space.
+interface Props { paint?: string; }
+const { paint } = Astro.props;
+const gridV = [800, 850, 900, 950];
+const gridH = Array.from({ length: 14 }, (_, i) => 175 + i * 50);
+// Cells on the yellow field (x 750 to 1000, y 125 to 870), in the order they fill.
+const cells: [number, number][] = [
+  [900, 425], [850, 475], [950, 525], [800, 275], [900, 625], [750, 375],
+  [950, 175], [850, 725], [800, 575], [950, 375], [750, 675], [900, 225],
+  [850, 325], [800, 775],
+];
+---
+
+<div class:list={["fp", paint && "fp-paint"]} data-fp>
+  {paint
+    ? <img class="fp-color" src={`/cs/${paint}.webp`} width="1400" height="1400" alt="A temple portico and a handshake over an open book, with a construction drawing" />
+    : <img class="fp-color" src="/cs/foedus-plain.webp" width="1400" height="1400" alt="Engraving of a temple portico and a handshake over an open book, with a construction drawing" fetchpriority="high" />}
+  {!paint && <img class="fp-ink" src="/cs/foedus-ink.webp" width="1400" height="1400" alt="" aria-hidden="true" />}
+  <svg class="fp-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <!-- Temple: vertical dimension from entablature to column base -->
+    <g style="--d:0.5s">
+      <path class="fp-l" pathLength="1" d="M372 270 V770" />
+      <path class="fp-l" pathLength="1" d="M362 270 H382 M362 365 H382 M362 770 H382" />
+    </g>
+    <text class="fp-t" style="--d:1.6s" x="384" y="574">50</text>
+
+    <!-- Column center lines and the spacing under the steps -->
+    <g class="fp-dash" style="--d:0.2s"><path d="M70 330 V820" /><path d="M198 330 V820" /></g>
+    <g style="--d:0.9s">
+      <path class="fp-l" pathLength="1" d="M70 885 H198" />
+      <path class="fp-l" pathLength="1" d="M70 873 V897 M198 873 V897" />
+    </g>
+    <text class="fp-t" style="--d:1.7s" x="126" y="918">11</text>
+
+    <!-- Pediment: the raking line extended, and a construction arc -->
+    <g class="fp-dash" style="--d:0.35s"><path d="M0 150 L430 330" /></g>
+    <g style="--d:0.7s"><path class="fp-l" pathLength="1" d="M265 148 A110 110 0 0 1 375 258" /></g>
+
+    <!-- Handshake: the seal circles and crosshair -->
+    <g style="--d:1.2s">
+      <circle class="fp-l" pathLength="1" cx="625" cy="468" r="92" />
+      <circle class="fp-l" pathLength="1" cx="625" cy="468" r="148">
+        <animate attributeName="r" values="148;153;148" dur="12s" begin="5s" repeatCount="indefinite" />
+      </circle>
+    </g>
+    <g class="fp-dash" style="--d:1.4s"><path d="M470 468 H742" /><path d="M625 290 V700" /></g>
+    <text class="fp-t" style="--d:2.2s" x="512" y="290">FOEDUS</text>
+
+    <!-- The grid on the yellow field -->
+    <g>
+      {gridV.map((x, i) => <path class="fp-l fp-gl" pathLength="1" style={`--d:${(1.6 + i * 0.08).toFixed(2)}s`} d={`M${x} 125 V870`} />)}
+      {gridH.map((y, i) => <path class="fp-l fp-gl" pathLength="1" style={`--d:${(1.7 + i * 0.05).toFixed(2)}s`} d={`M750 ${y} H1000`} />)}
+    </g>
+    <!-- The flags: rosé cells fill the grid one by one like entries in a
+         ledger, hold, then clear together. Cycle of 16 s. -->
+    {cells.map(([x, y], i) => (
+      <rect x={x} y={y} width="50" height="50" class="fp-cell" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={`0;${(0.04 + i * 0.045).toFixed(3)};${(0.06 + i * 0.045).toFixed(3)};0.78;0.86;1`} dur="16s" begin="3.5s" repeatCount="indefinite" />
+      </rect>
+    ))}
+  </svg>
+</div>
+
+<script is:inline>
+  (function () {
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-fp]").forEach(function (el) {
+      if (el.dataset.fpDone) return; el.dataset.fpDone = "1";
+      var svg = el.querySelector("svg");
+      if (svg && svg.pauseAnimations) { svg.pauseAnimations(); svg.setCurrentTime(0); }
+      if (still) return;
+      // Start drawing when the plate comes into view, not on page load.
+      var go = function () { el.classList.add("fp-run"); if (svg && svg.unpauseAnimations) svg.unpauseAnimations(); };
+      if (!("IntersectionObserver" in window)) return go();
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.25 });
+      io.observe(el);
+    });
+  })();
+</script>
+
+<style>
+  .fp { position: relative; background: #F3EDE1; overflow: hidden; }
+  .fp img { display: block; width: 100%; height: auto; }
+  .fp-color { position: relative; z-index: 2; }
+  .fp-ink { position: absolute; inset: 0; z-index: 1; opacity: 0; }
+  .fp-svg { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; }
+  .fp-svg :global(*) { vector-effect: non-scaling-stroke; }
+  .fp-l, .fp-dash path { fill: none; stroke: #1C1A1B; stroke-width: 1; }
+  .fp-dash path { stroke-dasharray: 5 5; }
+  .fp-gl { stroke-opacity: 0.32; }
+  .fp-t { font-family: var(--font-mono); font-size: 17px; letter-spacing: 0.08em; fill: #1C1A1B; }
+  .fp-t-flag { font-size: 22px; }
+  .fp-cell { fill: #F2C4BD; stroke: #1C1A1B; stroke-width: 1; }
+
+  /* The build. Without .fp-run (no JS, reduced motion) everything is simply there. */
+  .fp-run .fp-ink {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+    animation: fp-ink 2.4s cubic-bezier(.45,0,.25,1) 0.1s both;
+  }
+  .fp-run .fp-color { animation: fp-color 1.7s cubic-bezier(.5,0,.2,1) 2.2s both; }
+  .fp-run .fp-l { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fp-draw 1.3s cubic-bezier(.6,0,.2,1) var(--d) forwards; }
+  .fp-run .fp-dash, .fp-run .fp-t { opacity: 0; animation: fp-in 0.8s ease var(--d) forwards; }
+
+  /* Painting: no ink layer; the canvas itself is uncovered left to right, slowly. */
+  .fp-run.fp-paint .fp-color {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+    animation: fp-paint 3.2s cubic-bezier(.45,0,.25,1) 0.2s both;
+  }
+  /* Painting at 80 %, the paper shows through a little (Joerg 12.12.). */
+  .fp-paint { background: #F4F3F1; }
+  .fp-paint .fp-color { opacity: .8; }
+  .fp-paint .fp-l, .fp-paint .fp-dash path, .fp-paint .fp-t { stroke: #F4F3F1; }
+  .fp-paint .fp-t { fill: #F4F3F1; stroke: none; }
+  .fp-paint .fp-gl { stroke: #1C1A1B; }
+  @keyframes fp-paint {
+    0%   { opacity: .8; filter: blur(6px); -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    100% { opacity: .8; filter: blur(0); -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+  }
+  /* Ink: drawn on from left to right behind a soft pen edge. */
+  @keyframes fp-ink {
+    0%   { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+    100% { opacity: 1; -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+  }
+  /* Shading and color: wash in from the right over the drawn ink. */
+  @keyframes fp-color {
+    0%   { opacity: 0; clip-path: inset(0 0 0 100%); }
+    35%  { opacity: 1; }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
+  @keyframes fp-draw { to { stroke-dashoffset: 0; } }
+  @keyframes fp-in { to { opacity: 1; } }
+
+  /* Fine, exact lines (Joerg 13.12.) */
+  .fp-l, .fp-dash path { vector-effect: non-scaling-stroke; stroke-width: .7; stroke-linecap: butt; }
+  .fp-cell { vector-effect: non-scaling-stroke; stroke-width: .6; }
+</style>

@@ -13,6 +13,7 @@
 @import '@fontsource-variable/schibsted-grotesk';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource-variable/newsreader/opsz.css';
 
 /* Starlight names its ramp for the dark theme, where "white" is the highest
    contrast ink. In light that inverts, exactly as --color-white does in
@@ -29,25 +30,25 @@
   --sl-color-gray-2: #4A4547;  /* ink-1 */
   --sl-color-gray-3: #6F6A6C;  /* ink-2 */
   --sl-color-gray-4: #1C1A1B;  /* line-1 */
-  --sl-color-gray-5: #D8D3CE;  /* line-0 */
-  --sl-color-gray-6: #EFECE8;  /* bg-2 */
-  --sl-color-black: #F7F5F2;   /* bg-0, the page ground */
+  --sl-color-gray-5: #D9D6D1;  /* line-0 */
+  --sl-color-gray-6: #EAE8E5;  /* bg-2 */
+  --sl-color-black: #F4F3F1;   /* bg-0, the page ground */
 
-  --sl-color-bg: #F7F5F2;             /* warm paper canvas = bg-0 */
-  --sl-color-bg-nav: #F7F5F2;         /* bg-1 */
-  --sl-color-bg-sidebar: #F7F5F2;     /* bg-1 */
-  --sl-color-bg-inline-code: #EFECE8; /* bg-2 */
+  --sl-color-bg: #F4F3F1;             /* warm paper canvas = bg-0 */
+  --sl-color-bg-nav: #F4F3F1;         /* bg-1 */
+  --sl-color-bg-sidebar: #F4F3F1;     /* bg-1 */
+  --sl-color-bg-inline-code: #EAE8E5; /* bg-2 */
   --sl-color-hairline-light: #1C1A1B;
-  --sl-color-hairline: #D8D3CE;
-  --sl-color-hairline-shade: #D8D3CE;
+  --sl-color-hairline: #D9D6D1;
+  --sl-color-hairline-shade: #D9D6D1;
 
   --sl-color-text: #4A4547;        /* ink-1 body text */
   --sl-color-text-accent: #1C1A1B; /* current items: ink-0, not gold */
 
   /* Semantic accents, carried separately because the aside borders need them
      and Starlight has no token of its own for them. */
-  --kyde-panel: #EFECE8;  /* bg-2 */
-  --kyde-live:  #0B8A50;
+  --kyde-panel: #EAE8E5;  /* bg-2 */
+  --kyde-live:  #1C1A1B;  /* tips in ink, no green (relaunch 13.12.) */
   --kyde-warn:  #955F00;
   --kyde-alert: #D93036;
 
@@ -163,10 +164,23 @@
 .starlight-aside--caution .starlight-aside__title { color: var(--kyde-warn); }
 .starlight-aside--danger  .starlight-aside__title { color: var(--kyde-alert); }
 
-/* Square corners everywhere — KYDE uses no rounded UI */
+/* Square corners everywhere: Kyde uses no rounded UI */
 .sl-markdown-content :is(code, pre),
 .starlight-aside,
 .sl-link-card,
-article.card {
-  border-radius: 0;
+article.card,
+site-search button,
+starlight-menu-button button,
+mobile-starlight-toc summary,
+mobile-starlight-toc nav,
+kbd,
+.expressive-code .frame,
+.expressive-code .frame pre,
+.expressive-code .header,
+.expressive-code .copy button {
+  border-radius: 0 !important;
 }
+
+/* Relaunch (13.12.2026): the mark in ink, headlines in the home's serif. */
+.kyde-title-logo, .kyde-title-logo:hover { color: var(--sl-color-white); text-decoration: none; }
+.sl-markdown-content :is(h1, h2), h1#_top { font-family: "Newsreader Variable", "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em; }

@@ -15,7 +15,7 @@ const dimensions = [
 
 const frameworks = [
   { name: "Nist sp 800-207",            what: "The zero trust architecture standard. Defines the principles for users and devices; agents inherit them but are not its subject." },
-  { name: "OWASP Agentic Security",     what: "Community threat taxonomy for agentic AI, including goal hijacking and tool misuse. Describes attacks, not enforcement architecture." },
+  { name: "OWASP Agentic Security",     what: "Community threat taxonomy for agentic AI, including goal hijacking and tool misuse. Describes attacks. Enforcement architecture is out of scope." },
   { name: "AWS agent scoping guidance", what: "Cloud-vendor guidance for scoping agent autonomy in tiers. Useful vocabulary, scoped to one vendor's stack." },
   { name: "Anthropic agent guidance",   what: "Model-vendor guidance on safe agent design. Strong on model behavior, silent on independent evidence." },
   { name: "SANS guidance",              what: "Practitioner training material on securing agentic systems for security teams." },
@@ -25,11 +25,11 @@ const frameworks = [
 const faqs = [
   {
     q: "Is zero trust for AI agents different from normal zero trust?",
-    a: "The principle is identical: never trust, always verify, deny by default. The subject changes. Classic zero trust verifies who connects (user, device) at session start. Agents require verifying every action, because a legitimately authenticated agent can still act far outside its mandate one request later. Identity checks once per session become six-dimension checks once per action.",
+    a: "The principle is identical: never trust, check everything, deny by default. The subject changes. Classic zero trust verifies who connects (user, device) at session start. Agents require verifying every action, because a legitimately authenticated agent can still act far outside its mandate one request later. Identity checks once per session become six-dimension checks once per action.",
   },
   {
     q: "Can I implement zero trust for agents inside the agent framework?",
-    a: "Not credibly. Zero trust assumes the subject being verified cannot influence the verifier. Guardrails inside the agent share the agent's runtime, its permissions, and its compromises. Enforcement has to sit at a boundary the agent cannot route around, which in practice means the network path to the model providers.",
+    a: "Not credibly. Zero trust assumes the subject being checked cannot influence the checker. Guardrails inside the agent share the agent's runtime, its permissions, and its compromises. Enforcement has to sit at a boundary the agent cannot route around, which in practice means the network path to the model providers.",
   },
   {
     q: "What is the minimum viable starting point?",
@@ -83,7 +83,7 @@ const breadcrumbSchema = {
           <div class="flex items-center gap-3 mb-3">
             <a href="/resources/" class="font-mono text-xs uppercase tracking-[0.2em] text-ink-1 hover:text-ink-0 transition-colors">↑ Resources</a>
             <span class="text-ink-1">/</span>
-            <span class="font-mono text-xs uppercase tracking-[0.2em] text-ink-1">Guide · Last verified July 2026</span>
+            <span class="font-mono text-xs uppercase tracking-[0.2em] text-ink-1">Guide · Checked July 2026</span>
           </div>
           <div class="h-px w-full bg-line-0"></div>
         </div>
@@ -91,7 +91,7 @@ const breadcrumbSchema = {
           Zero Trust for <span class="gradient-text">AI Agents</span>
         </h1>
         <p class="text-lg md:text-xl text-ink-0 leading-relaxed max-w-3xl border-l-2 border-line-1 pl-6">
-          Zero trust for AI agents applies the never-trust-always-verify principle to autonomous software: no agent action executes on identity alone. Every request is verified against the agent's mandate across six dimensions, who, what, when, where, why, and how, at a boundary the agent cannot route around, and every verdict is recorded tamper-evidently.
+          Zero trust for AI agents applies the never-trust principle to autonomous software: no agent action executes on identity alone. Every request is checked against the agent's mandate across six dimensions, who, what, when, where, why, and how, at a boundary the agent cannot route around, and every verdict is recorded tamper-evidently.
         </p>
       </div>
     </section>
@@ -102,7 +102,7 @@ const breadcrumbSchema = {
         <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-4">From sessions to actions</p>
         <div class="max-w-3xl space-y-4">
           <p class="text-base text-ink-1 leading-relaxed">
-            Classic zero trust, codified in NIST SP 800-207, dismantled the castle-and-moat: no user or device is trusted for being inside the network, every session is verified. It was designed for subjects that authenticate, then behave roughly as predictably as their role suggests.
+            Classic zero trust, codified in NIST SP 800-207, dismantled the castle-and-moat: no user or device is trusted for being inside the network, every session is checked. It was designed for subjects that authenticate, then behave roughly as predictably as their role suggests.
           </p>
           <p class="text-base text-ink-1 leading-relaxed">
             Agents break that assumption in one specific way: authentication says nothing about the next action. An agent that legitimately holds credentials can, one request later, call a tool it never called before, against an endpoint nobody scoped, for reasons encoded in a prompt nobody reviewed. The unit of trust has to shrink, from the session to the individual action.
@@ -128,7 +128,7 @@ const breadcrumbSchema = {
           ))}
         </div>
         <p class="mt-6 text-sm text-ink-1 max-w-3xl leading-relaxed">
-          Together the six answers form the fingerprint of an action. Verified, they justify execution; recorded, they make the action reconstructable; hash-chained, they make the record evidence. Any single unverified dimension is grounds to block: deny by default.
+          Together the six answers form the fingerprint of an action. Checked, they justify execution; recorded, they make the action reconstructable; hash-chained, they make the record evidence. Any single unverified dimension is grounds to block: deny by default.
         </p>
       </div>
     </section>
@@ -138,7 +138,7 @@ const breadcrumbSchema = {
       <div class="max-w-7xl mx-auto px-6 py-16 md:py-20 md:border-x md:border-line-0">
         <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-4">Where existing frameworks stand</p>
         <p class="text-base text-ink-1 leading-relaxed max-w-3xl mb-8">
-          The framework landscape agrees on the principles and stops short of the enforcement question. Use these to decide what your governance requires; none of them is the runtime that enforces it.
+          The frameworks agree on the principles and stops short of the enforcement question. Use these to decide what your governance requires; none of them is the runtime that enforces it.
         </p>
         <div class="overflow-x-auto">
           <table class="w-full border border-line-0 text-sm max-w-4xl">
