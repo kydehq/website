@@ -1,11 +1,33 @@
 ---
 // One copy button for every <pre data-copy> on the page (home, fintech,
 // Claude Code security). Place once per page, after the code blocks.
+//
+// D-079 (15.12.2026): a visitor who lands with UTM parameters copies a line
+// that carries them as ?src= (utm_source, plus utm_campaign after a dot), and
+// the "Inspect skill.md" links get the same. Read from this page's URL only,
+// nothing is stored, no cookie. The copy is an Umami event (cookieless) and
+// the event "kyde:copy", which Consent.astro sends to Google only after
+// consent.
 ---
 <script is:inline>
   (function () {
     var COPY = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3"/></svg>';
     var OK = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 8.5l3 3 7-7"/></svg>';
+    var src = "";
+    try {
+      var q = new URLSearchParams(location.search);
+      var clean = function (v) { return (v || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); };
+      var s1 = clean(q.get("utm_source")), s2 = clean(q.get("utm_campaign"));
+      src = s1 ? s1 + (s2 ? "." + s2 : "") : "";
+    } catch (e) {}
+    if (src) {
+      document.querySelectorAll("pre[data-copy] code").forEach(function (c) {
+        c.textContent = c.textContent.replace(/score\.kyde\.com\/skill\.md(?![?\w])/, "score.kyde.com/skill.md?src=" + src);
+      });
+      document.querySelectorAll('a[href="https://score.kyde.com/skill.md"]').forEach(function (a) {
+        a.href = "https://score.kyde.com/skill.md?src=" + src;
+      });
+    }
     document.querySelectorAll("pre[data-copy]").forEach(function (pre) {
       var b = document.createElement("button");
       b.type = "button";
@@ -14,6 +36,8 @@
       b.innerHTML = COPY;
       b.addEventListener("click", function () {
         try { navigator.clipboard.writeText(pre.querySelector("code").textContent); } catch (e) {}
+        try { if (window.umami) window.umami.track("skill_md_copy", src ? { src: src } : undefined); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent("kyde:copy")); } catch (e) {}
         b.innerHTML = OK;
         b.setAttribute("aria-label", "Copied");
         setTimeout(function () { b.innerHTML = COPY; b.setAttribute("aria-label", "Copy"); }, 1600);

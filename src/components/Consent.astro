@@ -1,0 +1,212 @@
+---
+// cspell:disable (German banner text and law names)
+// Consent for Google Ads conversion measurement (D-079, Joerg 15.12.2026).
+// Rules: opt-in under TTDSG §25 and GDPR. "Reject" and "Accept" look the
+// same and sit side by side, nothing is preselected, two categories
+// (necessary, measurement and advertising), the choice is kept and can be
+// changed at any time through "Cookie settings" in the footer.
+//
+// Consent mode v2, basic: everything is denied by default, and the Google tag
+// is only loaded after "Accept", so nothing reaches Google before (legal t3m,
+// 06_regulatory/legal-research/2026-12-15-datenschutz-google-ads-consent-d079.md).
+// After Accept only ad_storage and ad_user_data are granted; ad_personalization
+// and analytics_storage stay denied, no enhanced conversions, no signals. Without
+// a GOOGLE_TAG_ID this component renders nothing and the site stays
+// cookieless. Privacy text: /legal/ and /de/datenschutz/ (legal agent).
+//
+// Conversions: a click on "Start free", copying the skill.md line (event
+// "kyde:copy" from CopyCode.astro) and a contact mail (mailto links and
+// window.openModal). They are sent only after consent.
+import { localeOf } from "../data/locales";
+import { GOOGLE_TAG_ID, CONVERSIONS, CONSENT_VERSION, EVENT_NAMES } from "../data/tracking";
+
+const de = localeOf(Astro.url.pathname) === "de";
+const privacy = de ? "/de/datenschutz/#google-ads" : "/legal/#google-ads";
+const imprint = de ? "/de/impressum/" : "/legal/#imprint";
+const t = de
+  ? {
+      h: "Unsere Google-Anzeigen messen?",
+      p: "Mit Ihrer Einwilligung laden wir den Google-Tag. Er setzt ein Cookie, damit Google uns sagen kann, ob ein Besuch über eine unserer Anzeigen dazu geführt hat, dass jemand mit Kyde startet oder uns schreibt. Wir nutzen das für nichts anderes: kein Remarketing, kein Profil für andere Werbung. Google verarbeitet die Daten in eigener Verantwortung, auch in den USA. Sie können jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite widerrufen.",
+      p2: "Ohne Einwilligung funktioniert die Seite genauso, und wir zählen Besuche nur ohne Cookies (Umami).",
+      imprint: "Impressum",
+      reject: "Ablehnen",
+      accept: "Akzeptieren",
+      choose: "Auswählen",
+      privacy: "Datenschutzerklärung",
+      nec: "Notwendig",
+      necP: "Speichert diese Wahl in Ihrem Browser. Immer aktiv.",
+      ads: "Anzeigenmessung",
+      adsP: "Google-Ads-Conversion-Messung: Der Google-Tag setzt ein Cookie und meldet, ob ein Besuch über eine Anzeige zu einem Start oder einer Mail geführt hat. Kein Remarketing.",
+      save: "Auswahl speichern",
+    }
+  : {
+      h: "Measure our Google ads?",
+      p: "With your consent we load the Google tag. It sets a cookie so Google can tell us whether a visit from one of our ads led someone to start with Kyde or to write to us. We use it for nothing else: no remarketing, no profile for other ads. Google processes the data in its own responsibility, also in the USA. You can withdraw any time under “Cookie settings” at the bottom of every page.",
+      p2: "Without consent the site works the same, and we only count visits without cookies (Umami).",
+      imprint: "Imprint",
+      reject: "Reject",
+      accept: "Accept",
+      choose: "Choose",
+      privacy: "Privacy notice",
+      nec: "Necessary",
+      necP: "Keeps this choice in your browser. Always on.",
+      ads: "Ad measurement",
+      adsP: "Google Ads conversion measurement: the Google tag sets a cookie and reports whether a visit from an ad led to a start or a mail. No remarketing.",
+      save: "Save choice",
+    };
+const cfg = JSON.stringify({ id: GOOGLE_TAG_ID, conv: CONVERSIONS, names: EVENT_NAMES, v: CONSENT_VERSION });
+---
+{GOOGLE_TAG_ID && (
+  <>
+    <div id="kc" class="kc" role="dialog" aria-labelledby="kc-h" aria-describedby="kc-p" hidden>
+      <div class="kc-in">
+        <p id="kc-h" class="kc-h">{t.h}</p>
+        <p id="kc-p" class="kc-p">{t.p}</p>
+        <p class="kc-p kc-p2">{t.p2}{" "}<a href={privacy}>{t.privacy}</a> · <a href={imprint}>{t.imprint}</a></p>
+        <div id="kc-more" class="kc-more" hidden>
+          <label class="kc-cat">
+            <input type="checkbox" checked disabled />
+            <span><strong>{t.nec}.</strong>{" "}{t.necP}</span>
+          </label>
+          <label class="kc-cat">
+            <input type="checkbox" id="kc-ads" />
+            <span><strong>{t.ads}.</strong>{" "}{t.adsP}</span>
+          </label>
+        </div>
+        <div class="kc-btns">
+          <button type="button" class="kc-btn" data-kc="reject">{t.reject}</button>
+          <button type="button" class="kc-btn" data-kc="accept">{t.accept}</button>
+          <button type="button" class="kc-btn kc-save" data-kc="save" hidden>{t.save}</button>
+          <button type="button" class="kc-link" data-kc="choose">{t.choose}</button>
+        </div>
+      </div>
+    </div>
+    <script is:inline define:vars={{ cfg }}>
+      (function () {
+        var C = JSON.parse(cfg), KEY = "kyde_consent";
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        window.gtag = window.gtag || gtag;
+        var DENIED = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" };
+        var GRANTED = { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied", analytics_storage: "denied" };
+        gtag("consent", "default", DENIED);
+        var loaded = false, granted = false;
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement("script");
+          s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.id);
+          document.head.appendChild(s);
+          gtag("js", new Date());
+          gtag("config", C.id, { allow_enhanced_conversions: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+        }
+        function clearCookies() {
+          var host = location.hostname, parts = host.split("."), base = parts.slice(-2).join(".");
+          document.cookie.split(";").forEach(function (c) {
+            var name = c.split("=")[0].trim();
+            if (/^(_gcl|_ga|_gid|_gat)/.test(name)) {
+              [host, "." + host, base, "." + base].forEach(function (d) {
+                document.cookie = name + "=; Max-Age=0; path=/; domain=" + d;
+              });
+              document.cookie = name + "=; Max-Age=0; path=/";
+            }
+          });
+        }
+        function read() {
+          try {
+            var v = JSON.parse(localStorage.getItem(KEY));
+            // Ask again after 6 months, and whenever the text version changes.
+            var age = v && v.at ? (Date.now() - Date.parse(v.at)) / 864e5 : 1e9;
+            if (v && v.v === C.v && age < 183) return v;
+          } catch (e) {}
+          return null;
+        }
+        function apply(c) {
+          granted = !!c.ads;
+          if (granted) { gtag("consent", "update", GRANTED); load(); }
+          else { gtag("consent", "update", DENIED); clearCookies(); }
+        }
+        var box = document.getElementById("kc"), more = document.getElementById("kc-more"), ads = document.getElementById("kc-ads");
+        var saveBtn = box.querySelector('[data-kc="save"]'), chooseBtn = box.querySelector('[data-kc="choose"]');
+        function show() {
+          var c = read();
+          ads.checked = !!(c && c.ads);
+          box.hidden = false;
+        }
+        function hide() { box.hidden = true; more.hidden = true; saveBtn.hidden = true; chooseBtn.hidden = false; }
+        function save(on) {
+          var c = { v: C.v, ads: !!on, at: new Date().toISOString().slice(0, 10) };
+          try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+          var was = granted;
+          apply(c);
+          hide();
+          // A withdrawal stops the tag that is already running.
+          if (was && !c.ads) location.reload();
+        }
+        box.addEventListener("click", function (e) {
+          var k = e.target.closest("[data-kc]");
+          if (!k) return;
+          var a = k.getAttribute("data-kc");
+          if (a === "accept") save(true);
+          else if (a === "reject") save(false);
+          else if (a === "save") save(ads.checked);
+          else if (a === "choose") { more.hidden = false; saveBtn.hidden = false; chooseBtn.hidden = true; }
+        });
+        window.kydeConsent = { open: show };
+        document.addEventListener("click", function (e) {
+          var o = e.target.closest("[data-consent-open]");
+          if (o) { e.preventDefault(); show(); }
+        });
+        var stored = read();
+        if (stored) apply(stored); else show();
+
+        // Conversions, only after consent.
+        function conv(kind) {
+          // Umami is cookieless and counts with or without consent.
+          if (kind !== "copy") { try { if (window.umami) window.umami.track(C.names[kind]); } catch (e) {} }
+          if (!granted || !C.conv[kind]) return;
+          gtag("event", "conversion", { send_to: C.conv[kind], transport_type: "beacon" });
+        }
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest("a[href]");
+          if (!a) return;
+          var h = a.getAttribute("href");
+          if (/^\/?#start$|^\/#start$/.test(h) || h === "/#start") conv("start");
+          else if (/^mailto:/i.test(h)) conv("contact");
+        }, true);
+        document.addEventListener("kyde:copy", function () { conv("copy"); });
+        if (typeof window.openModal === "function") {
+          var open = window.openModal;
+          window.openModal = function (o) { conv("contact"); return open(o); };
+        }
+      })();
+    </script>
+  </>
+)}
+
+<style>
+  .kc { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; padding: 0 var(--kx-pad, 20px) 16px; pointer-events: none; }
+  .kc[hidden] { display: none; }
+  .kc-in { pointer-events: auto; max-width: 760px; margin-left: auto; background: var(--color-paper, #F4F3F1); color: var(--color-ink-0, #1C1A1B); border: 1px solid var(--color-ink-0, #1C1A1B); padding: 18px 20px 16px; box-shadow: 0 10px 30px rgba(28, 26, 27, .08); }
+  .kc-h { margin: 0 0 6px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+  .kc-p { margin: 0; font-size: .9375rem; line-height: 1.45; max-width: 65ch; }
+  .kc-p2 { margin-top: 8px; font-size: .875rem; color: var(--color-ink-1, #4A4547); }
+  .kc-p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .kc-more { margin-top: 14px; display: grid; gap: 10px; }
+  .kc-more[hidden] { display: none; }
+  .kc-cat { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-size: .875rem; line-height: 1.45; color: var(--color-ink-1, #4A4547); }
+  .kc-cat input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--color-ink-0, #1C1A1B); }
+  .kc-cat strong { color: var(--color-ink-0, #1C1A1B); font-weight: 600; }
+  .kc-btns { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .kc-btn { min-width: 128px; padding: 10px 18px 11px; font-family: var(--font-mono); font-size: .875rem; background: var(--color-ink-0, #1C1A1B); color: var(--color-paper, #F4F3F1); border: 1px solid var(--color-ink-0, #1C1A1B); cursor: pointer; }
+  .kc-btn[hidden], .kc-link[hidden] { display: none; }
+  .kc-btn:focus-visible { outline: 2px solid var(--color-ink-0, #1C1A1B); outline-offset: 2px; }
+  @media (hover: hover) { .kc-btn:hover { background: transparent; color: var(--color-ink-0, #1C1A1B); } }
+  .kc-link { background: none; border: 0; padding: 0 0 2px; border-bottom: 1px solid currentColor; font-family: var(--font-mono); font-size: .8125rem; color: var(--color-ink-1, #4A4547); cursor: pointer; }
+  @media (max-width: 560px) {
+    .kc { padding: 0 10px 10px; }
+    .kc-btn { flex: 1 1 0; min-width: 0; }
+    .kc-link { margin-top: 2px; }
+  }
+</style>

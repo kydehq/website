@@ -6,8 +6,12 @@ import Footer from "../../components/Footer.astro";
 // Written from what the site actually does, not from a template. Every
 // processing operation below was checked against the source: GitHub Pages
 // serves it, Umami Cloud measures reach without cookies (since 2026-11-08), the contact
-// buttons open a mail to hello@kyde.com (since 15.12.2026), and nothing is stored in the browser (the
-// notice banner and its kyde_cookie_consent entry were removed 14.12.2026).
+// buttons open a mail to hello@kyde.com (since 15.12.2026). The old notice
+// banner was removed 14.12.2026; since D-079 a consent banner asks before the
+// Google tag loads, and only the choice (kyde_consent) is stored without
+// consent. Sections 3, 4, 4a, 6 and 7 from legal (t3m),
+// 06_regulatory/legal-research/2026-12-15-datenschutz-google-ads-consent-d079.md.
+// Open for counsel (not shown): joint controllership with Google, Art. 26 DSGVO.
 //
 // Art. 12 DSGVO wants this in clear and plain language for the people it
 // addresses, which is why it exists in German rather than pointing at the
@@ -36,7 +40,8 @@ const sections = [
     n: "3.",
     heading: "Speicherung im Browser",
     paragraphs: [
-      "Diese Website setzt keine Cookies und speichert nichts im lokalen Speicher Ihres Browsers.",
+      "Ohne Ihre Einwilligung setzt diese Website keine Cookies für Analyse oder Werbung. Gespeichert wird nur Ihre Entscheidung im Einwilligungs-Banner, im lokalen Speicher Ihres Browsers (Eintrag kyde_consent: Ihre Wahl, das Datum und die Version des Bannertexts), damit wir nicht auf jeder Seite erneut fragen. Nach sechs Monaten fragen wir erneut. Rechtsgrundlage für das Speichern ist § 25 Abs. 2 Nr. 2 TDDDG.",
+      "Wenn Sie im Banner zustimmen, setzt der Google-Tag Cookies zur Messung unserer Anzeigen (siehe Abschnitt 4a).",
     ],
   },
   {
@@ -46,6 +51,21 @@ const sections = [
       "Um zu verstehen, welche Seiten gelesen werden und über welche Wege Besucher kommen, nutzen wir Umami Cloud, einen Dienst der Umami Software, Inc., 1362 42nd Ave., San Francisco, CA 94122, USA. Die Daten werden in der Datenregion EU gespeichert.",
       "Umami setzt keine Cookies und legt nichts im Speicher Ihres Browsers ab. Erfasst werden die aufgerufene Seite, die Referrer-URL, Kampagnenparameter in der Adresse (UTM), Browser, Betriebssystem, Gerätetyp, Land sowie Klicks auf einzelne Schaltflächen wie „Start free“ oder „Contact sales“. Ihre IP-Adresse wird nicht dauerhaft gespeichert; ein Profil über mehrere Websites entsteht nicht.",
       "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt darin, die Website und ihre Inhalte anhand anonymer Nutzungsstatistiken zu verbessern. Mit Umami besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.",
+      "Sind Sie über einen Link mit Kampagnenparametern (UTM) gekommen, enthält der auf der Seite angezeigte Installationsbefehl Quelle und Kampagne (?src=…). Dafür wird nichts in Ihrem Browser gespeichert. Sie können den Parameter vor der Nutzung des Befehls entfernen.",
+      "Umami läuft auch, wenn Sie den Google-Tag ablehnen. Es ist davon getrennt und gibt keine Daten an Google weiter.",
+    ],
+  },
+  {
+    id: "google-ads",
+    n: "4a.",
+    heading: "Messung von Google-Anzeigen (nur mit Ihrer Einwilligung)",
+    paragraphs: [
+      "Wenn Sie im Einwilligungs-Banner auf „Akzeptieren“ klicken, laden wir den Google-Tag der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland („Google“). Damit kann Google uns mitteilen, ob ein Besuch, der mit einem Klick auf eine unserer Google-Anzeigen begann, zu einer dieser Handlungen auf unserer Website geführt hat („Conversion“): Klick auf „Start free“, Kopieren des Installationsbefehls oder Klick auf einen Link, der eine E-Mail an uns öffnet. Den Inhalt einer E-Mail erfährt Google dadurch nicht. Wir nutzen das nur, um zu sehen, welche Anzeigen wirken, und um für Anzeigen ohne Wirkung nicht weiter zu bezahlen.",
+      "Verarbeitet werden das Cookie _gcl_au (90 Tage) und, wenn Sie über einen Anzeigenklick kommen, das Cookie _gcl_aw mit der Kennung des Klicks (90 Tage), außerdem Ihre IP-Adresse, Angaben zum Browser, die Seite sowie Art und Zeitpunkt der Conversion. Google kann zusätzlich Cookies auf eigenen Domains (etwa doubleclick.net) auslesen oder setzen. Ihre E-Mail-Adresse oder andere Kontaktdaten geben wir nicht an Google weiter. Remarketing und personalisierte Werbung nutzen wir nicht.",
+      "Google verarbeitet diese Daten als eigener Verantwortlicher nach den „Google Ads Controller-Controller Data Protection Terms“. Was Google damit macht, erklärt Google unter https://policies.google.com/privacy.",
+      "Rechtsgrundlage ist Ihre Einwilligung: für das Speichern und Auslesen der Cookies § 25 Abs. 1 TDDDG, für die Verarbeitung Art. 6 Abs. 1 lit. a DSGVO.",
+      "Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über „Cookie-Einstellungen“ unten auf jeder Seite. Wir laden den Google-Tag dann nicht mehr und löschen seine Cookies auf kyde.com.",
+      "Ohne Ihre Einwilligung wird der Google-Tag nicht geladen, und es gehen keine Daten an Google.",
     ],
   },
   {
@@ -63,6 +83,7 @@ const sections = [
     paragraphs: [
       "Durch die Nutzung von GitHub Pages werden Daten an die GitHub Inc. in den USA übermittelt. GitHub ist unter dem EU-US Data Privacy Framework zertifiziert; die Übermittlung stützt sich auf den Angemessenheitsbeschluss der Europäischen Kommission vom 10. Juli 2023 nach Art. 45 DSGVO. Ergänzend bestehen Standardvertragsklauseln.",
       "Umami Software, Inc. hat ihren Sitz in den USA. Soweit dabei personenbezogene Daten in die USA gelangen, stützt sich die Übermittlung auf die Standardvertragsklauseln der Europäischen Kommission im Vertrag zur Auftragsverarbeitung.",
+      "Wenn Sie in die Messung von Google-Anzeigen eingewilligt haben, kann Google die Daten an die Google LLC in den USA übermitteln. Google LLC ist unter dem EU-US Data Privacy Framework zertifiziert; die Übermittlung stützt sich auf den Angemessenheitsbeschluss der Europäischen Kommission vom 10. Juli 2023 nach Art. 45 DSGVO.",
       "Eine Übermittlung an weitere Drittländer findet nicht statt.",
     ],
   },
@@ -71,6 +92,7 @@ const sections = [
     heading: "Ihre Rechte",
     paragraphs: [
       "Sie haben das Recht auf Auskunft über die zu Ihrer Person verarbeiteten Daten (Art. 15 DSGVO), auf Berichtigung (Art. 16), auf Löschung (Art. 17), auf Einschränkung der Verarbeitung (Art. 18), auf Datenübertragbarkeit (Art. 20) sowie auf Widerspruch gegen Verarbeitungen, die auf Art. 6 Abs. 1 lit. f DSGVO beruhen (Art. 21).",
+      "Eine Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO). Die Rechtmäßigkeit der Verarbeitung bis zum Widerruf bleibt davon unberührt.",
       "Zur Ausübung genügt eine formlose Nachricht an hello@kyde.com.",
     ],
   },
@@ -129,8 +151,8 @@ const formatiert = new Date(stand).toLocaleDateString("de-DE", { day: "numeric",
     <section class="border-t border-line-0">
       <div class="max-w-7xl mx-auto px-6 py-16 md:py-24 md:border-x md:border-line-0">
         <div class="max-w-2xl space-y-10">
-          {sections.map(({ n, heading, paragraphs }) => (
-            <div class="border-t border-line-0 pt-5">
+          {sections.map(({ id, n, heading, paragraphs }: { id?: string; n: string; heading: string; paragraphs: string[] }) => (
+            <div id={id} class="border-t border-line-0 pt-5">
               <div class="flex items-baseline gap-3 mb-3">
                 <span class="font-mono text-xs text-ink-1">{n}</span>
                 <h2 class="font-mono text-xs uppercase tracking-[0.14em] text-ink-0">{heading}</h2>

@@ -36,6 +36,7 @@ const shown = linksProp ?? links;
 const year = new Date().getFullYear();
 
 import KydeLogo from "./KydeLogo.astro";
+import { GOOGLE_TAG_ID } from "../data/tracking";
 ---
 
 <footer class="site-footer">
@@ -59,7 +60,7 @@ import KydeLogo from "./KydeLogo.astro";
             }
         </nav>
         <div class="sf-bar">
-            <p>&copy; {year} Kyde. All rights reserved.</p>
+            <p>&copy; {year} Kyde. All rights reserved.{GOOGLE_TAG_ID && <> · <button type="button" class="sf-consent" data-consent-open>{isGerman ? "Cookie-Einstellungen" : "Cookie settings"}</button></>}</p>
             {cta ? (
                 <a href={cta.href} class="sf-cta">{cta.label}</a>
             ) : (
@@ -79,6 +80,7 @@ import KydeLogo from "./KydeLogo.astro";
     .site-footer .footer-logo { color: #1C1A1B; display: inline-flex; }
     .site-footer .footer-logo .kyde-logo-sub { display: none; }
     .site-footer .sf-groups { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 32px; margin-top: 36px; }
+    .site-footer .sf-consent { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .site-footer .sf-wide { grid-column: span 2; }
     .site-footer .sf-wide ul { columns: 2; column-gap: 32px; }
     .site-footer .sf-h { margin: 0 0 10px; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #5E585A; }
