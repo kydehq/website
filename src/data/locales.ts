@@ -84,19 +84,19 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "agent-prompt-injection-detection",
     de: "de/wissen/prompt-injection-erkennen",
-    sourceHash: "f3441e90f77a3fa2",
+    sourceHash: "34e5fae4fa489f5a",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Hängt an OWASP und an der Erkennungslogik von Kyde Score, beides in beiden Sprachen gleich, deshalb der Hash.",
   },
   {
     en: "agent-loop-detection",
     de: "de/wissen/agent-endlosschleife-erkennen",
-    sourceHash: "cc660c1f8bc560c0",
+    sourceHash: "e5690141a098f6e2",
     note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde Score (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
   },
   {
     en: "rogue-ai-agents",
     de: "de/wissen/rogue-ai-agents-erkennen",
-    sourceHash: "75914e4d0910762f",
+    sourceHash: "6d921e2438442c8d",
     note: "Hauptseite der Problem-Seiten (SEO-Plan 07.11.2026). Verteilt auf Injection, Schleife, Drift und Kill Switch, die alle zweisprachig sind.",
   },
   {
