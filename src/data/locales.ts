@@ -114,7 +114,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "company",
     de: "de/ueber-kyde",
-    sourceHash: "75bc447d47848393",
+    sourceHash: "79e79f5ba45d41d9",
     note: "Missionstext, von Joerg in beiden Sprachen geschrieben (15.12.2026). Hängt an der Haltung statt am Produkt, bewegt sich also selten, und deutsche Partner und Investoren lesen ihn auf Deutsch.",
   },
 ];
