@@ -194,7 +194,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
             <div id={k.key}>
               <dt>{k.name}</dt>
               <dd>{k.line}</dd>
-              <dd class="p-pkg-cta"><button type="button" onclick="openModal()" class="lg-btn" data-umami-event="package_request" data-umami-event-package={k.key}>Ask for this package →</button></dd>
+              <dd class="p-pkg-cta"><button type="button" onclick={`openModal({ pkg: ${JSON.stringify(k.name)} })`} class="lg-btn" data-umami-event="package_request" data-umami-event-package={k.key}>Ask for this package →</button></dd>
             </div>
           ))}
         </dl>

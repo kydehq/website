@@ -1,7 +1,7 @@
 ---
 // Since 15.12.2026 every "Contact sales", "Talk to us" and plan request opens
 // a mail to hello@kyde.com (the form endpoint did not answer). Only the
-// subject is set, no personal data in the URL. The name openModal stays,
+// subject is set (plan or add-on package name), no personal data in the URL. The name openModal stays,
 // because about 55 buttons call it.
 ---
 <script is:inline>
@@ -9,7 +9,8 @@
     var TO = "hello@kyde.com";
     function openModal(opts) {
       var plan = opts && opts.plan;
-      var subject = plan ? "Kyde: reserve " + plan : "Kyde: contact sales";
+      var pkg = opts && opts.pkg;
+      var subject = plan ? "Kyde: reserve " + plan : pkg ? "Kyde: package " + pkg : "Kyde: contact sales";
       window.location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(subject);
     }
     window.openModal = openModal;
