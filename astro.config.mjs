@@ -18,6 +18,11 @@ export default defineConfig({
     // The build service and its audit left the site (Joerg 15.12.2026).
     '/services': '/control/',
     '/audit': '/control/',
+    // Industries around recurring business processes (Joerg 15.12.2026).
+    '/industries/agentic-commerce': '/industries/finance-operations/',
+    '/industries/physical-ai': '/industries/',
+    '/industries/security-providers': '/industries/',
+    '/industries/healthcare': '/industries/',
     // The nine July 2026 comparisons (claims not in public-claims, competitor
     // facts unchecked since July) point to the honest category list (Joerg 2026-12-03).
     '/compare/kyde-vs-alinia': '/silent-failure-detection-tools/',

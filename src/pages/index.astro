@@ -17,17 +17,23 @@ import { studies } from "../data/research";
 
 const SKILL_URL = "https://score.kyde.com/skill.md";
 
+// Joerg 16.12.2026 (D-090): back to the core. Kyde learns what an agent
+// normally does and alerts when it deviates; every alert can be recomputed.
+// Task contracts are no longer the lead; prediction is a later stage and
+// not promised here. Text from Joerg's draft, adjusted to the claims
+// list (no "verifiable", no "millions in milliseconds", no "before damage").
+
 const pillars = [
-  { n: "I", step: "Define", h: "Task contracts", p: "Your agent proposes a contract based on the tools it needs. You review, adjust and confirm it. Every contract sits under your charter, the rules for all your agents.", href: "#start", link: "Let your agent propose one" },
-  { n: "II", step: "Monitor & stop", h: "Scoring and pausing", p: "Statistical tests score every task from the structure of its tool calls and one-way fingerprints, without calling another LLM. The Claude Code hook pauses any action outside the contract until a person approves or denies it.", href: "/pause-claude-code-tool-calls/", link: "How an action is paused" },
-  { n: "III", step: "Prove", h: "Audit records", p: "Every confirmed contract, alert, paused action and human decision is recorded with a timestamp and the person who decided. Export as OSCAL 1.1.3.", href: "https://score.kyde.com/oscal/component-definition.json", link: "OSCAL component definition" },
-  { n: "IV", step: "Transact", h: "Signed behavior statements", p: "Before another agent or a checkout transacts with yours, it can ask for your agent's track record. Kyde returns a signed statement based on past behavior.", href: "/agent-identity-for-fintech/", link: "Agents at checkout" },
+  { n: "I", step: "Baseline", h: "Learn normal without setup", p: "Kyde observes your agents in production and builds a statistical baseline from the structure of their tool calls and one-way fingerprints. No manual rules, nothing to configure on day one, and no business data leaves your systems.", href: "#start", link: "Point your agent here" },
+  { n: "II", step: "Detect & alert", h: "Alerts when an agent deviates", p: "After the learning phase Kyde scores every task deterministically and flags drift, loops and signs of a hijack, each with its reason in plain text. In Claude Code the Kyde hook can also pause an action until a person decides.", href: "/pause-claude-code-tool-calls/", link: "How an action is paused" },
+  { n: "III", step: "Prove", h: "Reproducible records", p: "Every baseline, score, alert and human decision is recorded with a timestamp and can be recomputed from the same data. Auditors and regulators get exact answers. Export as OSCAL 1.1.3.", href: "https://score.kyde.com/oscal/component-definition.json", link: "OSCAL component definition" },
+  { n: "IV", step: "Transact", h: "Signed behavior statements", p: "When agents work across company boundaries, the other side wants proof. Share audit records and signed behavior statements with clients, partners or insurers.", href: "/agent-identity-for-fintech/", link: "Agents at checkout" },
 ];
 
 const register = [
-  { h: "Drift", p: "The agent executes the same job differently over time, often after a model or prompt update." },
-  { h: "Loop", p: "The agent repeats the same tool call with the same parameters. With a fingerprint per call, Kyde flags the repetition without seeing the content." },
-  { h: "Hijack", p: "The agent calls tools it never used in earlier tasks of the same job. One pattern a prompt injection can leave." },
+  { h: "Drift", p: "The agent executes the same job differently over time, often after a silent model or prompt update." },
+  { h: "Loop", p: "The agent repeats the same tool call with the same parameters, burning tokens and stalling the workflow. With a fingerprint per call, Kyde flags the repetition without seeing the content." },
+  { h: "Hijack", p: "The agent calls tools it never used in earlier tasks of the same job. A typical sign of prompt injection or rogue delegation." },
 ];
 
 const harnesses = [
@@ -57,8 +63,8 @@ const nav = [
 ---
 
 <Base
-  title="Kyde: Runtime Control & Compliance for AI Agents"
-  description="A new social contract for autonomous machines. Kyde binds AI agents to approved task contracts, scores every task with deterministic statistics and records every alert and decision. Free via OpenTelemetry."
+  title="Kyde: Runtime Anomaly Detection & Compliance for AI Agents"
+  description="Deterministic anomaly detection for autonomous systems. Kyde learns each agent's normal behavior, flags drift, loops and signs of a hijack without calling another LLM, and keeps reproducible records. Free via OpenTelemetry."
 >
   <!-- Machine-readable alternates: the setup skill and llms.txt. -->
   <link slot="head" rel="alternate" type="text/markdown" title="Kyde setup skill" href={SKILL_URL} />
@@ -70,23 +76,23 @@ const nav = [
     <main class="lg-main">
       <!-- ══════════ MASTHEAD ══════════ -->
       <header class="lg-mast">
-        <a href="/" class="lg-word"><b>Kyde</b> Runtime Control &amp; Compliance</a>
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
       </header>
 
       <!-- ══════════ PREAMBLE ══════════ -->
       <section class="lg-pre" id="preamble">
         <a href={`/research/#${lead.id}`} class="lg-pill">New study: {lead.name} <span aria-hidden="true">→</span></a>
-        <h1 class="lg-h1">A new social contract for autonomous machines.</h1>
+        <h1 class="lg-h1">Deterministic anomaly detection for autonomous systems.</h1>
         <div class="lg-prose">
-          <p>Agents are entering production faster than governance can follow. Human review does not scale to machine speed, and standard logs only catch crashes. Operational and legal responsibility stays with your organization.</p>
-          <p>Kyde binds your agents to approved task contracts, scores every task against a learned baseline, pauses any action outside the contract until a person decides, and records every alert and human decision for clients and auditors.</p>
+          <p>Autonomous agents are scaling into the millions. Kyde builds the nervous system that lets them run at full speed.</p>
+          <p>Standard logs only catch crashes, and monitors built on another LLM are slow, expensive and unpredictable at scale. Kyde learns what each agent normally does and alerts you when it deviates. People and machines can recompute every alert, which makes the record usable in DORA, NIS2 and EU AI Act reviews.</p>
         </div>
       </section>
 
       <!-- ══════════ ONBOARDING ══════════ -->
       <section class="lg-row lg-onboard" id="start">
         <p class="lg-cap">Agent self-onboarding</p>
-        <p class="lg-onboard-t">Point your agent here. It installs Kyde, and Kyde starts learning its normal job.</p>
+        <p class="lg-onboard-t">Point your agent here. It connects to Kyde, and Kyde starts learning its normal behavior.</p>
         <div>
           <pre class="lg-code" data-copy><code>Set up score.kyde.com/skill.md</code></pre>
           <p class="lg-cap lg-cap-s">Free · No account · Metadata only · No LLM · <a href={SKILL_URL}>Inspect skill.md →</a> · <a href="/docs/score/quickstart/">Set it up by hand →</a></p>
@@ -108,7 +114,7 @@ const nav = [
 
       <!-- ══════════ § 1 ARCHITECTURE ══════════ -->
       <section class="lg-sec" id="architecture">
-        <h2 class="lg-h2"><span class="lg-par">§ 1</span>From task contract to proof.</h2>
+        <h2 class="lg-h2"><span class="lg-par">§ 1</span>From silent behavior to reproducible proof.</h2>
         <div class="lg-arch">
           <ol class="lg-four">
             {pillars.map((x) => (
@@ -120,7 +126,7 @@ const nav = [
             ))}
           </ol>
           <figure class="lg-grid-fig">
-            <svg viewBox="0 0 560 640" role="img" aria-label="The contract bounds every task. The score passes a normal task and alerts or pauses an unusual one. The record keeps every decision, the record is the basis for the statement.">
+            <svg viewBox="0 0 560 640" role="img" aria-label="The baseline is learned from the first tasks. The score passes a normal task and alerts on an unusual one. The record keeps every score and decision and is the basis for the statement.">
               <defs>
                 <pattern id="lg-g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(28,26,27,.09)" stroke-width=".6" /></pattern>
                 <marker id="lg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" /></marker>
@@ -129,43 +135,41 @@ const nav = [
               <path class="arc" d="M150 110 C 330 110, 440 160, 430 250" marker-end="url(#lg-a)" />
               <path class="arc" d="M410 344 C 395 410, 300 425, 210 440" marker-end="url(#lg-a)" />
               <path class="arc" d="M160 470 C 110 520, 170 570, 300 570" marker-end="url(#lg-a)" />
-              <path class="arc arc-d" d="M130 430 C 60 330, 60 200, 110 130" marker-end="url(#lg-a)" />
-              <g class="nd"><rect x="60" y="88" width="110" height="38" /><text x="115" y="112">Contract</text></g>
+              <g class="nd"><rect x="60" y="88" width="110" height="38" /><text x="115" y="112">Baseline</text></g>
               <g class="nd"><rect x="372" y="256" width="110" height="38" /><text x="427" y="280">Score</text></g>
               <g class="nd nd-r"><rect x="100" y="430" width="110" height="38" /><text x="155" y="454">Record</text></g>
               <g class="nd"><rect x="300" y="552" width="130" height="38" /><text x="365" y="576">Statement</text></g>
-              <text class="lb" x="196" y="158">bounds every task</text>
+              <text class="lb" x="196" y="158">learned from tasks</text>
               <text class="lb lb-c" x="427" y="314">normal: passes</text>
-              <text class="lb lb-c" x="427" y="330">unusual: alerts or pauses</text>
+              <text class="lb lb-c" x="427" y="330">unusual: alerts</text>
               <text class="lb" x="190" y="540">basis for</text>
-              <text class="lb" x="22" y="290">adjusts</text>
             </svg>
           </figure>
         </div>
       </section>
 
-      <!-- ══════════ § 2 THE CONTRACT ══════════ -->
+      <!-- ══════════ § 2 FAILURES ══════════ -->
       <section class="lg-sec" id="failures">
         <div class="lg-feature">
           <div>
-            <h2 class="lg-h3"><span class="lg-par">§ 2</span>Three silent failures Kyde stops at runtime.</h2>
+            <h2 class="lg-h3"><span class="lg-par">§ 2</span>Three anomalies Kyde detects.</h2>
             <ul class="lg-fails">
               {register.map((r) => <li><h3>{r.h}</h3><p>{r.p}</p></li>)}
             </ul>
           </div>
           <figure class="lg-plate">
             <div class="lg-plate-crop"><FoedusPlate paint="foedus-paint" /></div>
-            <figcaption><span>Fig. 1 · Foedus</span><span>Agents bound to task contracts</span></figcaption>
+            <figcaption><span>Fig. 1 · Foedus</span><span>Every agent against its own baseline</span></figcaption>
           </figure>
         </div>
       </section>
 
-      <!-- ══════════ § 3 RESEARCH ══════════ -->
+      <!-- ══════════ § 3 METHOD ══════════ -->
       <section class="lg-sec" id="method">
         <div class="lg-feature lg-feature-r">
           <div>
             <h2 class="lg-h3"><span class="lg-par">§ 3</span>Deterministic math. Zero LLM calls.</h2>
-            <p class="lg-small">Kyde learns each agent's baseline over its first 30 tasks and at least 3 days, then fixes it. CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version and is computed from metadata and one-way fingerprints alone, so business data stays in your systems.</p>
+            <p class="lg-small">Watching a probabilistic model with another LLM is slow, costly and adds its own uncertainty. Kyde makes zero LLM calls. It learns each agent's baseline over its first 30 tasks and at least 3 days, then scores every following task with statistics: CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version, so anyone can recompute it.</p>
             <p class="lg-btns"><a href="/research/" class="lg-btn">Read the method</a></p>
           </div>
           <figure class="lg-dark"><Fig kind="cusum" dark num={2} /><figcaption><span>Cumulative sum</span><span>Illustrative task series</span></figcaption></figure>
@@ -190,13 +194,13 @@ const nav = [
         <p class="lg-btns"><a href="/research/" class="lg-btn">All research</a></p>
 </section>
 
-      <!-- ══════════ § 5 PHILOSOPHY (Spinoza, Leibniz, Hegel) ══════════ -->
+      <!-- ══════════ § 5 PHILOSOPHY (Joerg 16.12.: acceleration and coexistence) ══════════ -->
       <section class="lg-sec" id="philosophy">
-        <h2 class="lg-h2"><span class="lg-par">§ 5 · Philosophy</span>Why capacity needs a boundary.</h2>
+        <h2 class="lg-h2"><span class="lg-par">§ 5 · Philosophy</span>How humans and autonomous machines live together.</h2>
         <ol class="lg-phil">
-          <li><p class="lg-cap">Foedus</p><p>Debates about AI governance often stall on consciousness or intent. Production software cannot wait for that. An agent's real standing is defined by what it can actually execute, what Spinoza called <i>ius sive potentia</i>. Governance begins by making that capacity explicit through a baseline and a confirmed task contract.</p></li>
-          <li><p class="lg-cap">Observatio</p><p>When many agents run in parallel, manual oversight fails. Like Leibniz's self-contained units operating under shared rules, autonomous systems only scale through structural boundaries and measurable continuity. That calls for deterministic math. A second probabilistic model watching the first would share its uncertainty.</p></li>
-          <li><p class="lg-cap">Codex · Forum</p><p>Yet capacity and technical order alone do not create accountability. As Hegel argued, a binding relation only holds when it is recognized within a shared institutional order. A contract becomes real when it is backed by a lasting record and by signed behavior statements that external counterparties can check.</p></li>
+          <li><p class="lg-cap">Acceleration</p><p>Every era that unleashed autonomous forces faced the same temptation: lock them down. Slowing machines to the speed of human review defeats the purpose of building them. Aviation scaled through radar and telemetry. Autonomy grows where it can be observed.</p></li>
+          <li><p class="lg-cap">Legibility</p><p>When millions of agents act in parallel, trust cannot rest on one black box watching another. A second probabilistic model inherits the blind spots of the first. Coexistence at machine scale needs deterministic math: clear baselines, measurable continuity and results anyone can recompute.</p></li>
+          <li><p class="lg-cap">A new social contract</p><p>Autonomy holds only where accountability survives. Once machine behavior is observable, reproducible and shareable across organizations, autonomous systems stop being an uninsurable risk. They become reliable counterparties and the basis for a working contract between people, companies and machines.</p></li>
         </ol>
       </section>
 

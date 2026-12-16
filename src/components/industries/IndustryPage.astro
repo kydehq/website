@@ -24,7 +24,7 @@ const p = industry.page;
 // Chapters are numbered in the order they appear, and regulation is optional.
 let n = 0;
 const num = () => String(++n).padStart(2, '0');
-const nRisks = num(), nNow = num(), nScene = num(), nHow = num();
+const nRisks = num(), nContract = num(), nNow = num(), nScene = num(), nHow = num();
 const nRegs = p.regs ? num() : '';
 ---
 
@@ -39,7 +39,7 @@ const nRegs = p.regs ? num() : '';
         <div class="brackets">
           <h1 class="hero-h">{industry.hero}</h1>
         </div>
-        <p class="sub hero-sub">Task contracts and behavioral scoring for AI agents.</p>
+        <p class="sub hero-sub">Deterministic anomaly detection for AI agents.</p>
         {p.audience && <p class="mono hero-for">{p.audience}</p>}
         <div class="ctas">
           <button onclick="openModal()" class="btn btn-ink">Contact sales →</button>
@@ -61,6 +61,20 @@ const nRegs = p.regs ? num() : '';
             </div>
           ))}
         </div>
+      </div>
+    </section>
+
+    <!-- ══════════ THE BASELINE ══════════ -->
+    <section class="surface-paper" id="contract">
+      <div class="wrap sec">
+        <div class="kicker"><span class="num">{nContract}</span><span class="mono">The baseline</span></div>
+        <h2 class="h1">{p.contract.title}</h2>
+        <ul class="rows">
+          {p.contract.rows.map((r) => (
+            <li><span class="mono">{r.tag}</span><span class="body-l">{r.line}</span></li>
+          ))}
+        </ul>
+        <p class="mono note asides-note">*Illustrative. Kyde learns this from the agent's first 30 tasks over at least 3 days and alerts when the agent leaves it. To stop a call before it runs, Kyde runs in your own network.</p>
       </div>
     </section>
 

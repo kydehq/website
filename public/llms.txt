@@ -5,7 +5,7 @@ Know if you still behave like yourself, or if someone else is steering you.
 Full page text of the whole site in one file: https://kyde.com/llms-full.txt
 Flat JSON index (title, url, kind, summary per page): https://kyde.com/site-index.json
 
-> Kyde protects AI that repeats a job. Every task contract sits under your charter, the rules for all your agents, and the charter works only on agents with a confirmed contract.
+> Kyde learns what an AI agent normally does and alerts when it deviates. People and machines can recompute every alert.
 >
 > Kyde is behavioral scoring for AI agents at runtime. Kyde learns how each agent normally behaves and scores every run against that baseline. When an agent stops behaving like itself, because it drifts after a model update, gets stuck in a loop that burns money or starts doing things it never did, the pattern a prompt injection tends to leave, Kyde raises an alert, and with the Kyde Gateway puts the agent into quarantine until a human releases it. Deterministic statistics, no LLM in the verdict, and the same records always give the same score. Any model, any vendor; the gateway runs in the customer's own network. Built in Europe.
 
@@ -24,7 +24,7 @@ Flat JSON index (title, url, kind, summary per page): https://kyde.com/site-inde
 - Evaluating prompts or answer quality in a playground. Kyde does not read
   content and does not see a wrong answer if the agent's behavior stays the same.
 - One-off chats and general-purpose assistants: there is no stable behavior
-  to learn, and the charter works only on agents with a confirmed task contract.
+  to learn.
 - Detecting prompt injection in the text itself. Kyde sees what the agent
   does afterwards.
 
@@ -47,7 +47,7 @@ Behavioral scoring, the way banks score card payments: a card gets a score once 
 2. **Learn.** Kyde learns each agent's normal behavior (a frozen baseline). Every human decision sharpens it.
 3. **Score.** Every run is scored against the agent's own normal behavior. Deterministic statistics: the same record always gives the same score, and every score names its baseline and method version; no LLM judge in the detection path.
 4. **Limit.** The score decides what the agent may do.
-5. **Stop.** The Claude Code hook can hold a call outside the agent's confirmed task contract until a human approves or denies it by mail; with Kyde Control, the gateway stops the agent and puts it into quarantine until a human releases it.
+5. **Stop.** The Claude Code hook can hold a deviating call until a human approves or denies it by mail; with Kyde Control, the gateway stops the agent and puts it into quarantine until a human releases it.
 6. **Record** (Kyde Control). The gateway writes every call into a hash-chained ledger in the customer's network, so a changed entry breaks the chain. The base detectors (CUSUM, Jensen-Shannon divergence) are open source; the task-contract check and the loop detector are Kyde's own.
 
 Detection runs two channels against the same frozen baseline: a divergence channel for gradual drift (behavior wandering over weeks) and a change-point channel (CUSUM family) for abrupt change after an input or update. Measured on public records, each catches events the other misses.
@@ -187,14 +187,12 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 - [Drift table](https://kyde.com/drift): How agents behave on each model, aggregated over the Kyde fleet (switches in the last 90 days, each watched for 7 days; a row only at 5 or more distinct keys; never a single customer's agent, never model quality). Live JSON: https://score.kyde.com/score/v0/drift
 - [Research](https://kyde.com/research): Studies of agent behavior on public corpora, with links to the result files. Same data as JSON: https://kyde.com/research.json
 - [kyde score](https://kyde.com/score): The hosted service: drift scores from an agent's OpenTelemetry, self-serve key, MCP server, webhook alerts, free tier. Live at https://score.kyde.com.
-- [Industries](https://kyde.com/industries): Behavioral scoring for AI agents, by industry: agentic commerce, insurance, banking and fintech, physical AI, security providers and healthcare. Each page names the risks, an example, and how Kyde decides: frequencies and statistics against the agent's own normal behavior, no language model in the decision.
-- [Agentic Commerce](https://kyde.com/industries/agentic-commerce): Kyde scores an agent's behavior before its payment is approved. A behavioral signal for agent payments, computed without a language model, for card networks, payment processors, agent wallets and the companies whose agents pay.
-- [Insurance](https://kyde.com/industries/insurance): Kyde detects when a claims or service agent changes how it decides: after a model update, through a manipulated document, or when it passes on customer data its task does not need. Regulation: DORA, Solvency II, KI-MIG, GDPR Article 22, EU AI Act.
-- [Banking & Fintech](https://kyde.com/industries/banking): Kyde detects when an agent in KYC, AML or lending stops following the procedure it was approved for.
-- [Physical AI](https://kyde.com/industries/physical-ai): Kyde detects when an agent that controls a machine has been compromised.
-- [Security Providers](https://kyde.com/industries/security-providers): Kyde detects when a security agent you run for a customer has been compromised.
-- [Healthcare](https://kyde.com/industries/healthcare): Kyde detects when an agent accesses patient data that is not part of its task.
-- [About Kyde](https://kyde.com/company): The contractual foundation for the machine economy. Kyde translates law and contract into deterministic infrastructure for AI agents: task boundaries before execution, mathematical continuity during runtime, lasting records any external counterparty can check. Built in Europe. German: https://kyde.com/de/ueber-kyde
+- [Industries](https://kyde.com/industries): Anomaly detection for AI agents in recurring business processes: Kyde learns each agent's normal behavior and detects the outlier without a language model.
+- [Claims](https://kyde.com/industries/insurance): Kyde learns how a claims agent normally decides and detects when it starts deciding differently.
+- [KYC & AML](https://kyde.com/industries/banking): Kyde learns how a KYC or AML agent normally follows its procedure and detects when it leaves it.
+- [Customer Service](https://kyde.com/industries/customer-service): Kyde learns what a service agent normally does and detects when it reaches for anything else.
+- [Finance Operations](https://kyde.com/industries/finance-operations): Kyde learns the usual recipients and amounts of an invoice or payment agent and detects the payment that leaves them.
+- [About Kyde](https://kyde.com/company): The sealed pact for the machine economy: like the pact in Goethe's Faust, Kyde gives human and autonomous intelligence one legible order, a deterministic threshold between normal and anomalous behavior and a sealed record that regulators, auditors and counterparties can recompute. Built in Europe. German: https://kyde.com/de/ueber-kyde
 - [FAQ](https://kyde.com/faq): What security and compliance teams ask before deploying the gateway — latency, data privacy, audit evidence, and how it differs from a SIEM or an API gateway.
 - [Resources](https://kyde.com/resources): Hub for documentation, regulatory analysis and technical guides.
 
