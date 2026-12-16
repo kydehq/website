@@ -29,7 +29,7 @@ const { links: linksProp, tagline, cta, lead } = Astro.props as {
     links?: Record<string, { label: string; href: string }[]>;
     tagline?: string;
     lead?: string;
-    cta?: { label: string; href: string };
+    cta?: { label: string; href?: string };
 };
 const shown = linksProp ?? links;
 
@@ -62,7 +62,8 @@ import { GOOGLE_TAG_ID } from "../data/tracking";
         <div class="sf-bar">
             <p>&copy; {year} Kyde. All rights reserved.{GOOGLE_TAG_ID && <> · <button type="button" class="sf-consent" data-consent-open>{isGerman ? "Cookie-Einstellungen" : "Cookie settings"}</button></>}</p>
             {cta ? (
-                <a href={cta.href} class="sf-cta">{cta.label}</a>
+                cta.href ? <a href={cta.href} class="sf-cta">{cta.label}</a>
+                  : <button type="button" onclick="openModal()" class="sf-cta">{cta.label}</button>
             ) : (
                 <button type="button" onclick="openModal()" class="sf-cta">Talk to us →</button>
             )}

@@ -1,5 +1,19 @@
 ---
-// Starlight's ThemeSelect, replaced with nothing. The site is light only since
-// the September 2026 rebrand, so the docs offer no toggle either. The override
-// stays in place so Starlight does not bring its own select back.
+// Starlight's ThemeSelect slot, used for the way back to the main site
+// (Gemini website check 16.12.2026 #4): Pricing, Sign in and Start free in
+// the docs header, and in the docs' mobile menu, where Starlight puts this
+// slot too. The site is light only, so there is no theme toggle here.
 ---
+<nav class="kyde-docs-back" aria-label="Kyde">
+  <a href="/pricing/">Pricing</a>
+  <a href="https://score.kyde.com/dashboard">Sign in</a>
+  <a href="/#start" class="kyde-docs-key" data-umami-event="docs-get-key">Start free →</a>
+</nav>
+
+<style>
+  .kyde-docs-back { display: flex; align-items: center; gap: 1rem; font-family: var(--sl-font-mono, "IBM Plex Mono", monospace); font-size: .8125rem; white-space: nowrap; }
+  .kyde-docs-back a { color: var(--sl-color-gray-2); text-decoration: none; }
+  .kyde-docs-back a:hover { color: var(--sl-color-white); }
+  .kyde-docs-back .kyde-docs-key { background: #1C1A1B; color: #F4F3F1; padding: 6px 12px; }
+  .kyde-docs-back .kyde-docs-key:hover { color: #F4F3F1; opacity: .9; }
+</style>

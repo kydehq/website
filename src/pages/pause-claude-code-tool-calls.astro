@@ -53,9 +53,9 @@ const decisions = [
 
 const faq = [
   { q: "What is the difference between deny and ask in a PreToolUse hook?", a: "Deny stops the call and shows your reason to Claude. Ask shows the call to the person at the terminal, who confirms or rejects it. Ask needs someone watching the session; deny does not." },
-  { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. What Kyde adds is the rule per agent: a task contract you confirm, and a decision by mail when a call falls outside it." },
+  { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. What Kyde adds is the rule per agent: the baseline it learns from the agent's own tasks and you confirm, and a decision by mail or in the dashboard when a call falls outside it." },
   { q: "Does Kyde pause actions on the free plan?", a: "No. On every plan Kyde warns both your agent and you. Pausing an action before it runs starts with Pro. Detect on Free, pause on Pro." },
-  { q: "What does Kyde see of a paused action?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. Amounts arrive only as a one-way fingerprint as well. The secret behind the fingerprint stays on your machine." },
+  { q: "What does Kyde see of a paused action?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. The secret behind the fingerprint stays on your machine." },
 ];
 
 const breadcrumb = {
@@ -73,7 +73,7 @@ const faqSchema = {
 
 <Base
   title={`${TITLE} | Kyde`}
-  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to pause only the risky actions, those outside the agent's task contract, until a person decides by mail."
+  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to pause only the risky actions, those outside the agent's baseline, until a person decides."
   datePublished="2026-12-04"
   headline={TITLE}
 >
@@ -88,7 +88,7 @@ const faqSchema = {
       <div class="wrap ph-hero">
         <p class="mono label">Guide · Claude Code hooks</p>
         <h1 class="ph-title">{TITLE}</h1>
-        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's task contract, confirmed by a person: an action outside it is paused before it runs, and you decide by mail.</p>
+        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's baseline, learned from its own tasks and confirmed by a person: an action outside it is paused before it runs, and you decide by mail or in the dashboard.</p>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
     </section>
@@ -124,7 +124,7 @@ const faqSchema = {
           </div>
           <div class="ph-body">
             <p>A fixed list catches <code>rm -rf</code>. It does not catch a call that looks like any other: a payment to an IBAN the agent has never paid, a mail to a new address, a tool this agent has no reason to use. Whether a call is risky depends on the agent's job.</p>
-            <p>That needs a rule per agent: its <strong>task contract</strong>, the tools and recipients its job needs and its limits. And it needs a decision that reaches a person who is not watching the terminal, because <em>ask</em> waits for someone at the session.</p>
+            <p>That needs a rule per agent: its <strong>baseline</strong>, the tools and recipients its job needs. And it needs a decision that reaches a person who is not watching the terminal, because <em>ask</em> waits for someone at the session.</p>
           </div>
         </div>
       </div>
@@ -142,16 +142,16 @@ const faqSchema = {
             <pre class="code"><code>{settings}</code></pre>
           </li>
           <li>
-            <h3>Confirm the task contract.</h3>
-            <p>You confirm the agent's contract by mail, on a page or in settings. It is a table: each limit, what it means, and what Kyde found when it checked the limit against the agent's stored history. Without history it says so: “No history yet, so Kyde can't check this against past behavior.”</p>
+            <h3>Kyde learns the baseline, and you confirm it.</h3>
+            <p>The agent's first 30 tasks, spread over at least 3 days, become its baseline: the tools it uses and how often. Until then Kyde reports loops and quietly flags payments, deletions and sends. Then you confirm the list in the dashboard, or take a tool out before you confirm.</p>
           </li>
           <li>
-            <h3>An action falls outside the contract.</h3>
+            <h3>An action falls outside the baseline.</h3>
             <p>On every plan, Kyde warns both your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. On Pro, the hook pauses the action before it runs.</p>
           </li>
           <li>
-            <h3>You decide by mail.</h3>
-            <p>Three choices: <strong>approve once</strong>, <strong>approve and extend the contract</strong>, or <strong>deny</strong>.</p>
+            <h3>You answer one question.</h3>
+            <p>The mail and the card in the dashboard ask the same thing, for example “billing-agent wants to send a bank transfer. Let it?”, and nothing has happened yet. Three answers: <strong>No</strong> keeps it blocked, <strong>Yes, this once</strong> lets it run once, <strong>Yes, from now on</strong> adds the tool to the baseline. The mail link opens a confirmation page, no sign-in needed.</p>
           </li>
         </ol>
         <p class="ph-plans mono">Detect on Free. Pause on Pro. <a href="/pricing/">Pricing →</a></p>
@@ -162,9 +162,8 @@ const faqSchema = {
       <div class="wrap sec sec-tight">
         <div class="kicker"><span class="num">04</span><span class="mono">What to know</span></div>
         <ul class="ph-limits">
-          <li><strong>Recipients stay on your machine.</strong> Kyde gets only a one-way fingerprint of a recipient, and amounts only as a one-way fingerprint. An amount limit works only with pausing.</li>
-          <li><strong>Pausing needs a confirmed contract.</strong> Every contract sits under your charter, the rules for all your agents, and never allows more than the charter. The charter works only on agents with a confirmed contract. On its own it does not pause or alert.</li>
-          <li><strong>Not counted yet.</strong> The limit “new recipients per week” is stored but not counted yet.</li>
+          <li><strong>Recipients stay on your machine.</strong> Kyde gets only a one-way fingerprint of a recipient. The exact target stays on the agent's machine.</li>
+          <li><strong>Pausing needs a confirmed baseline.</strong> While Kyde is still learning, or before you confirm, it warns but does not pause.</li>
           <li><strong>Claude Code only.</strong> The hook pauses Claude Code actions. For other agents, Kyde stops actions when it <a href="/control/">runs in your own network</a>.</li>
         </ul>
       </div>
