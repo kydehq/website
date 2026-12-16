@@ -41,13 +41,13 @@ export default defineConfig({
       description: 'Documentation for Kyde Score and Kyde Control: quickstarts, API, MCP, limits, deployment, and reference.',
       // The marketing site owns the homepage and 404; Starlight only serves /docs/**
       disable404Route: true,
-      favicon: '/favicon.svg?v=2',
+      favicon: '/favicon.svg?v=4',
       head: [
         // Same full favicon set as Base.astro, same cache-busting version
-        { tag: 'link', attrs: { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=2' } },
-        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png?v=2' } },
-        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png?v=2' } },
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=2' } },
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=4' } },
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png?v=4' } },
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png?v=4' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=4' } },
         // Umami Cloud, same as Base.astro
         { tag: 'script', attrs: { defer: true, src: 'https://cloud.umami.is/script.js', 'data-website-id': 'f4e58da4-64fd-473c-9f90-29179942dd4d' } },
       ],

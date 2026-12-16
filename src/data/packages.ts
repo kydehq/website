@@ -6,8 +6,8 @@
 // local content check: D-099.
 export const PACKAGES = [
   {
-    key: "prediction",
-    name: "Prediction",
+    key: "predictive-maintenance",
+    name: "Predictive maintenance",
     line: "Kyde warns when an agent or one of its tools slowly gets worse, before it fails. For example, the errors of an MCP server rise over several days, or an agent needs more calls every week for the same work.",
   },
   {
