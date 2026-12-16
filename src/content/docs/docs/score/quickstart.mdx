@@ -33,7 +33,7 @@ Both return `{"key": "kyde_…", "method_version": "…", "webhook": …}`. Stor
 
 Right after creating the key, the agent asks its human once for an email address for the dashboard. This question is required: the agent always asks it before it reports setup as done. Saying yes is optional.
 
-- **Yes:** the agent passes the address with the `claim_key` tool (or `POST /score/v0/keys/claim`). Kyde sends a confirmation link, and nothing changes until the human clicks it. The claimed key gets the dashboard for all agents under it, and resetting a baseline, changing the webhook and deleting the key become human-only actions.
+- **Yes:** the agent passes the address with the `claim_key` tool (or `POST /score/v0/keys/claim`). Kyde sends a confirmation link, and nothing changes until the human clicks it. The claimed key gets the dashboard for all agents under it, and resetting a <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span>, changing the webhook and deleting the key become human-only actions.
 - **No, or no answer:** setup continues without it. Everything else keeps working, just without the human control layer.
 
 The agent never guesses or invents an address. Product updates are a separate question and stay off unless the human says yes to them explicitly. Details in [the skill](https://score.kyde.com/skill.md).
@@ -74,7 +74,7 @@ Give every agent its own `OTEL_SERVICE_NAME`. That name is what Kyde scores.
     env OTEL_SERVICE_NAME=invoice-agent claude
     ```
 
-    Never put `OTEL_SERVICE_NAME` into `~/.claude/settings.json`. The settings `env` block overrides the launch environment, so one global name silently merges every agent on the machine into a single baseline, and per-launch names lose without any error. Leaving the name unset is the same trap: Claude Code then reports as `claude-code`, and all agents merge under that default. If you followed these docs before November 10, 2026, remove `OTEL_SERVICE_NAME` from your settings first.
+    Never put `OTEL_SERVICE_NAME` into `~/.claude/settings.json`. The settings `env` block overrides the launch environment, so one global name silently merges every agent on the machine into a single <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span>, and per-launch names lose without any error. Leaving the name unset is the same trap: Claude Code then reports as `claude-code`, and all agents merge under that default. If you followed these docs before November 10, 2026, remove `OTEL_SERVICE_NAME` from your settings first.
 
     Claude Code ignores OTel exporter variables in a project's `.claude/settings.json` and `.claude/settings.local.json`.
   </TabItem>

@@ -8,9 +8,13 @@ Kyde Score is a hosted service at `score.kyde.com`. Your agents send OpenTelemet
 ## How it works
 
 1. **Identify.** Each agent is one OpenTelemetry `service.name`. One key covers all agents under it.
-2. **Learn.** The first 30 tasks of an agent, spread over at least 3 days, become its baseline. Until then its status is `learning`.
+2. **Learn.** The first 30 tasks of an agent, spread over at least 3 days, become its <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span>. Until then its status is `learning`.
 3. **Score.** Every later task gets a score from 0 to 100. It counts the alarms of the last 20 tasks, so an agent that settles back recovers. The detectors are plain statistics, no LLM: CUSUM for sudden shifts, windowed Jensen-Shannon divergence for slow drift, duplicate calls for loops, counted only when your exporter sends the parameter hash `kyde.args.digest`. A task-contract check flags a tool the agent never used for that task, from its first task.
 4. **Tell.** Read the scores any time over the API or MCP. A signed webhook fires on every band change and every rebaseline.
+
+## The baseline
+
+The baseline holds what Kyde learned about one agent: the tools it uses with the highest count per task, its targets as fingerprints, its model and its mix of tool calls. An action outside it reaches you: a new tool, a new target, a loop or a model change. You answer No, Yes this once, or Yes from now on. The last one adds the action to the baseline. On kyde.com the baseline is drawn as a frame with a line inside; see [The baseline](/score/#baseline).
 
 ## Bands
 

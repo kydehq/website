@@ -57,7 +57,7 @@ Any other MCP client:
 | `get_scores` | Current score of every agent under the key |
 | `set_webhook` | Adds or changes the webhook while the key is unclaimed. After the claim, only the human sets it in the dashboard |
 | `claim_key` | Attaches a human's email for the dashboard and human-only controls |
-| `rebaseline` | Forgets an agent's baseline and relearns it from the next 30 tasks over at least 3 days. History stays |
+| `rebaseline` | Forgets an agent's <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span> and relearns it from the next 30 tasks over at least 3 days. History stays |
 | `revoke_key` | Deletes the key and all its data. Requires `confirm: true` |
 
 The key can also go in an `Authorization: Bearer` header or the `key` tool argument.

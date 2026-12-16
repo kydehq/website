@@ -9,6 +9,7 @@
 // Nothing is billed yet (KYDE-377): Pro and Team are a plan request,
 // lead_source website_plan_<plan>. No competitor names on this page.
 import Base from "../layouts/Base.astro";
+import MarkBaseline from "../components/MarkBaseline.astro";
 import { PACKAGES, PACKAGES_NOTE } from "../data/packages";
 import Footer from "../components/Footer.astro";
 import SiteRail from "../components/SiteRail.astro";
@@ -221,7 +222,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
           {faq.map((f) => (
             <details>
               <summary>{f.q}</summary>
-              <p>{f.a}</p>
+              <p><MarkBaseline text={f.a} /></p>
             </details>
           ))}
         </div>

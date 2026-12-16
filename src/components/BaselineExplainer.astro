@@ -1,0 +1,83 @@
+---
+// "The baseline" for kyde.com (D-113, Joerg 16.12.2026). Text and example
+// from the concept page 07-website.html in
+// 01-kyde-company/01_product/dashboard-ux/baseline-konzept/. Only what
+// Score 0.13.0 checks: tools with their highest count per task, targets as
+// fingerprints, the model, the tool mix. The example agent is invented.
+import BaselineMark from "./BaselineMark.astro";
+const tools = [
+  { name: "Read files", max: 14 },
+  { name: "Search files", max: 9 },
+  { name: "Edit files", max: 6 },
+  { name: "ERP: get invoice", max: 4 },
+];
+const scale = 16;
+---
+<div class="bx">
+  <p class="bx-lead">Then it checks every action against that.</p>
+  <ol class="bx-steps">
+    <li>
+      <BaselineMark state="learning" size={44} />
+      <p class="lg-cap">1 · Learn</p>
+      <p>Kyde watches an agent's first 30 tasks, over at least three days. Until then it checks for loops only.</p>
+    </li>
+    <li>
+      <BaselineMark size={44} />
+      <p class="lg-cap">2 · Frame</p>
+      <p>What it learned becomes the baseline: the tools the agent uses, at most how often per task, its targets and its model. You can read it on the agent's page.</p>
+    </li>
+    <li>
+      <BaselineMark state="outside" size={44} />
+      <p class="lg-cap">3 · Outside</p>
+      <p>An action outside the frame reaches you: a new tool, a new target, a loop or a model change. You decide whether it stays outside or joins the baseline.</p>
+    </li>
+  </ol>
+
+  <figure class="bx-fig">
+    <div class="bx-box">
+      <div class="bx-head"><span class="bx-title"><BaselineMark />Baseline <span class="bx-v">v1</span></span><span class="bx-state">Watching</span></div>
+      <ul class="bx-tools">
+        {tools.map((t) => (
+          <li>
+            <span class="bx-name">{t.name}</span>
+            <span class="bx-bar" aria-hidden="true"><i style={`width:${(t.max / scale) * 100}%`}></i></span>
+            <span class="bx-max">up to {t.max} per task</span>
+          </li>
+        ))}
+      </ul>
+      <p class="bx-row">3 known targets, kept as fingerprints. The names stay on your machine.</p>
+      <p class="bx-row">Model: Claude Sonnet 5.5</p>
+      <p class="bx-foot">Learned from 30 tasks over 4 days · fingerprint 3f9a…c21e · metadata only</p>
+    </div>
+    <figcaption>Example: a billing agent's baseline after 30 tasks. Kyde reads no prompts or results. Each score names the baseline it was measured against by its fingerprint, so it can be recomputed.</figcaption>
+  </figure>
+</div>
+
+<style>
+  .bx-lead { margin: 0 0 32px; font-size: clamp(1.15rem, 1.6vw, 1.35rem); color: var(--ink-2, #5E585A); max-width: 46ch; }
+  .bx-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .bx-steps li :global(.bl-mark) { width: auto; height: 44px; margin: 0 0 14px; display: block; }
+  .bx-steps p:last-child { margin: 6px 0 0; }
+  .bx-fig { margin: 40px 0 0; }
+  .bx-box { border: 1px solid var(--ink, #1C1A1B); max-width: 620px; }
+  .bx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--rule, #DCD9D6); }
+  .bx-title { font-size: 20px; }
+  .bx-v, .bx-state, .bx-name, .bx-max, .bx-foot { font-family: var(--font-mono, "IBM Plex Mono", monospace); }
+  .bx-v { font-size: 14px; }
+  .bx-state { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #6F6A6C); }
+  .bx-tools { list-style: none; margin: 0; padding: 6px 18px; }
+  .bx-tools li { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 0; }
+  .bx-tools li + li { border-top: 1px solid var(--rule, #DCD9D6); }
+  .bx-name { font-size: 13px; color: var(--ink-2, #5E585A); }
+  .bx-bar { position: relative; height: 12px; border-bottom: 1px solid var(--rule, #DCD9D6); }
+  .bx-bar i { position: absolute; left: 0; top: 0; bottom: -1px; background: var(--tint, #E9E6E3); border: 1px solid var(--ink-3, #6F6A6C); }
+  .bx-max { font-size: 12px; color: var(--ink-2, #5E585A); white-space: nowrap; }
+  .bx-row { margin: 0; padding: 10px 18px; border-top: 1px solid var(--rule, #DCD9D6); font-size: 15px; }
+  .bx-foot { margin: 0; padding: 10px 18px; border-top: 1px solid var(--rule, #DCD9D6); font-size: 11.5px; color: var(--ink-3, #6F6A6C); }
+  .bx-fig figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2, #5E585A); max-width: 620px; }
+  @media (max-width: 720px) {
+    .bx-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .bx-tools li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .bx-name { grid-column: 1 / 3; }
+  }
+</style>

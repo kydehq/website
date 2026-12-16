@@ -1,0 +1,14 @@
+---
+// Renders plain text and puts the baseline mark before the first
+// "baseline" in it (D-113). Later mentions stay plain, so a paragraph
+// does not fill up with frames.
+import BaselineMark from "./BaselineMark.astro";
+interface Props { text: string }
+const { text } = Astro.props;
+const m = /\bbaseline\b/i.exec(text);
+const head = m ? text.slice(0, m.index) : text;
+const word = m ? m[0] : "";
+const tail = m ? text.slice(m.index + word.length) : "";
+---
+{m ? <Fragment>{head}<span class="bl-w"><BaselineMark />{word}</span>{tail}</Fragment> : text}
+<style>.bl-w { white-space: nowrap; }</style>

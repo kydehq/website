@@ -79,7 +79,7 @@ curl -s -X POST https://score.kyde.com/score/v0/agents/<service_name>/rebaseline
   -H "x-kyde-key: <KEY>"
 ```
 
-For an intended change, such as a new model or a new task, that left an agent deviating. Kyde forgets the baseline and learns it again from the next 30 tasks over at least 3 days. Records and alarms stay stored, and the agent carries `rebaselined_at` from then on.
+For an intended change, such as a new model or a new task, that left an agent deviating. Kyde forgets the <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span> and learns it again from the next 30 tasks over at least 3 days. Records and alarms stay stored, and the agent carries `rebaselined_at` from then on.
 
 ## Delete everything
 

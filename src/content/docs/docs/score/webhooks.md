@@ -30,7 +30,7 @@ To get one: in Slack, create an app, turn on **Incoming Webhooks**, choose a cha
 | `first_data` | The first task of a new agent arrives |
 | `band_change` | The band changes, including the first score and a recovery to `normal` |
 | `loop` | A runaway loop while the agent is still learning (no score yet) |
-| `rebaseline` | A baseline was reset. Every reset is announced |
+| `rebaseline` | A <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span> was reset. Every reset is announced |
 | `test` | You sent a test event from the dashboard |
 
 Which `band_change` and `loop` events reach the webhook is set in the alert matrix in the dashboard. You can choose by kind (Loops, Off-task, Drift) and whether to include early warnings (`watch`). A `deviating` agent is never silent: if the matrix would deliver it nowhere, it goes to the email address anyway.

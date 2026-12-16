@@ -101,5 +101,5 @@ If what you want is "tell me when an agent stops behaving like itself" rather
 than a proxy in the path, [kyde score](https://score.kyde.com) does that as a
 hosted service: point the agent's OpenTelemetry exporter at
 `https://score.kyde.com` (OTLP/HTTP, protobuf or JSON), and each agent gets a 0–100 score
-against its own learned baseline after about 30 runs. Self-serve key, free
+against its own learned <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span> after about 30 runs. Self-serve key, free
 tier, and a [ready-made agent skill](https://score.kyde.com/skill.md).

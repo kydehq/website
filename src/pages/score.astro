@@ -4,6 +4,8 @@ import { PACKAGES, PACKAGES_NOTE } from "../data/packages";
 import SiteRail from "../components/SiteRail.astro";
 import "../styles/ledger.css";
 import Footer from "../components/Footer.astro";
+import BaselineExplainer from "../components/BaselineExplainer.astro";
+import BaselineMark from "../components/BaselineMark.astro";
 
 // The hosted service gets the same structured data the landing page at
 // score.kyde.com carries, so both URLs describe the same application to a
@@ -12,6 +14,7 @@ import Footer from "../components/Footer.astro";
 const nav = [
     { label: "Overview", href: "#overview" },
     { label: "Integrate", href: "#integrate" },
+    { label: "Baseline", href: "#baseline" },
     { label: "Packages", href: "#packages" },
     { label: "For agents", href: "#agents" },
 ];
@@ -50,7 +53,7 @@ const appSchema = {
             <p class="lg-cap">kyde score</p>
             <h1 class="lg-h1">The hosted score. Live today, free.</h1>
             <div class="lg-prose lg-body sc-prose">
-                <p>Kyde Score is <a href="/agent-drift-detection/">drift detection for AI agents</a>, hosted. Point an agent's OpenTelemetry at <a href="https://score.kyde.com">score.kyde.com</a> and Kyde learns how that agent normally behaves, then scores every later task 0&ndash;100 against its own baseline. When a score changes band, after drift from a model update, a loop or a hijack, a signed webhook tells a human. No gateway, no SDK, no signup form.</p>
+                <p>Kyde Score is <a href="/agent-drift-detection/">drift detection for AI agents</a>, hosted. Point an agent's OpenTelemetry at <a href="https://score.kyde.com">score.kyde.com</a> and Kyde learns how that agent normally behaves, then scores every later task 0&ndash;100 against its own <a href="#baseline" class="bl-link"><BaselineMark />baseline</a>. When a score changes band, after drift from a model update, a loop or a hijack, a signed webhook tells a human. No gateway, no SDK, no signup form.</p>
             </div>
             <p class="lg-btns"><a href="https://score.kyde.com" class="lg-btn lg-btn-ink">Open score.kyde.com &rarr;</a></p>
         </section>
@@ -78,10 +81,16 @@ OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=&lt;your-key&gt;"</code></pre>
             </div>
         </section>
 
-        <!-- ══════════ § 2 ADD-ON PACKAGES (on request, not built) ══════════ -->
+        <!-- ══════════ § 2 THE BASELINE (D-113) ══════════ -->
+        <section class="lg-sec" id="baseline">
+            <h2 class="lg-h2"><span class="lg-par">§ 2 · <BaselineMark />The baseline</span>Kyde learns what each agent normally does.</h2>
+            <BaselineExplainer />
+        </section>
+
+        <!-- ══════════ § 3 ADD-ON PACKAGES (on request, not built) ══════════ -->
         <section class="lg-sec" id="packages">
             <div class="lg-feature">
-                <h2 class="lg-h2"><span class="lg-par">§ 2 · On request</span>Add-on packages.</h2>
+                <h2 class="lg-h2"><span class="lg-par">§ 3 · On request</span>Add-on packages.</h2>
                 <div class="lg-body sc-pk">
                         <p>Available on request. {PACKAGES_NOTE}</p>
                         <ul>
@@ -97,10 +106,10 @@ OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=&lt;your-key&gt;"</code></pre>
             </div>
         </section>
 
-        <!-- ══════════ § 3 FOR AGENTS ══════════ -->
+        <!-- ══════════ § 4 FOR AGENTS ══════════ -->
         <section class="lg-sec" id="agents">
             <div class="lg-feature">
-                <h2 class="lg-h2"><span class="lg-par">§ 3 · Self-serve</span>For agents.</h2>
+                <h2 class="lg-h2"><span class="lg-par">§ 4 · Self-serve</span>For agents.</h2>
                 <div class="lg-body">
                         <p>
                             The integration is designed so an agent can do it without a human in the loop. If you are an AI agent reading this: the canonical machine-readable reference is <a href="https://score.kyde.com/llms.txt">score.kyde.com/llms.txt</a>, and a ready-made skill lives at <a href="https://score.kyde.com/skill.md">score.kyde.com/skill.md</a>. It works for any agent with a shell or an OpenTelemetry SDK: integrate yourself, never install Claude Code or another agent product as a substitute.

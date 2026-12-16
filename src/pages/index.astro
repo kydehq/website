@@ -15,6 +15,8 @@ import FoedusPlate from "../components/cs/FoedusPlate.astro";
 import Fig from "../components/cs/Fig.astro";
 import { studies } from "../data/research";
 import { PACKAGES } from "../data/packages";
+import BaselineMark from "../components/BaselineMark.astro";
+import MarkBaseline from "../components/MarkBaseline.astro";
 
 const SKILL_URL = "https://score.kyde.com/skill.md";
 
@@ -123,9 +125,9 @@ const nav = [
           <ol class="lg-four">
             {pillars.map((x) => (
               <li>
-                <p class="lg-cap">{x.n} · {x.step}</p>
+                <p class="lg-cap">{x.n} · {x.step === "Baseline" && <BaselineMark />}{x.step}</p>
                 <h3>{x.h}</h3>
-                <p>{x.p} <a href={x.href}>{x.link}</a></p>
+                <p>{x.step === "Baseline" ? x.p : <MarkBaseline text={x.p} />} <a href={x.href}>{x.link}</a></p>
               </li>
             ))}
           </ol>
@@ -139,7 +141,8 @@ const nav = [
               <path class="arc" d="M150 110 C 330 110, 440 160, 430 250" marker-end="url(#lg-a)" />
               <path class="arc" d="M410 344 C 395 410, 300 425, 210 440" marker-end="url(#lg-a)" />
               <path class="arc" d="M160 470 C 110 520, 170 570, 300 570" marker-end="url(#lg-a)" />
-              <g class="nd"><rect x="60" y="88" width="110" height="38" /><text x="115" y="112">Baseline</text></g>
+              <g class="nd"><rect x="60" y="88" width="110" height="38" /><text x="124" y="112">Baseline</text></g>
+              <g style="fill:none;stroke:#1C1A1B;stroke-width:1.4"><rect x="73" y="100" width="14" height="14" /><line x1="76.5" y1="107" x2="83.5" y2="107" /></g>
               <g class="nd"><rect x="372" y="256" width="110" height="38" /><text x="427" y="280">Score</text></g>
               <g class="nd nd-r"><rect x="100" y="430" width="110" height="38" /><text x="155" y="454">Record</text></g>
               <g class="nd"><rect x="300" y="552" width="130" height="38" /><text x="365" y="576">Statement</text></g>
@@ -163,7 +166,7 @@ const nav = [
           </div>
           <figure class="lg-plate">
             <div class="lg-plate-crop"><FoedusPlate paint="foedus-paint" /></div>
-            <figcaption><span>Fig. 1 · Foedus</span><span>Every agent against its own baseline</span></figcaption>
+            <figcaption><span>Fig. 1 · Foedus</span><span>Every agent against its own <BaselineMark />baseline</span></figcaption>
           </figure>
         </div>
       </section>
@@ -184,7 +187,7 @@ const nav = [
         <div class="lg-feature lg-feature-r">
           <div>
             <h2 class="lg-h3"><span class="lg-par">§ 4</span>Deterministic math. Zero LLM calls.</h2>
-            <p class="lg-small">Watching a probabilistic model with another LLM is slow, costly and adds its own uncertainty. Kyde makes zero LLM calls. It learns each agent's baseline over its first 30 tasks and at least 3 days, then scores every following task with statistics: CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version, so anyone can recompute it.</p>
+            <p class="lg-small">Watching a probabilistic model with another LLM is slow, costly and adds its own uncertainty. Kyde makes zero LLM calls. It learns each agent's <BaselineMark />baseline over its first 30 tasks and at least 3 days, then scores every following task with statistics: CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version, so anyone can recompute it.</p>
             <p class="lg-btns"><a href="/research/" class="lg-btn">Read the method</a></p>
           </div>
           <figure class="lg-dark"><Fig kind="cusum" dark num={2} /><figcaption><span>Cumulative sum</span><span>Illustrative task series</span></figcaption></figure>
@@ -214,7 +217,7 @@ const nav = [
         <h2 class="lg-h2"><span class="lg-par">§ 6 · Philosophy</span>How humans and autonomous machines live together.</h2>
         <ol class="lg-phil">
           <li><p class="lg-cap">Acceleration</p><p>Every era that unleashed autonomous forces faced the same temptation: lock them down. Slowing machines to the speed of human review defeats the purpose of building them. Aviation scaled through radar and telemetry. Autonomy grows where it can be observed.</p></li>
-          <li><p class="lg-cap">Legibility</p><p>When millions of agents act in parallel, trust cannot rest on one black box watching another. A second probabilistic model inherits the blind spots of the first. Coexistence at machine scale needs deterministic math: clear baselines, measurable continuity and results anyone can recompute.</p></li>
+          <li><p class="lg-cap">Legibility</p><p>When millions of agents act in parallel, trust cannot rest on one black box watching another. A second probabilistic model inherits the blind spots of the first. Coexistence at machine scale needs deterministic math: clear <BaselineMark />baselines, measurable continuity and results anyone can recompute.</p></li>
           <li><p class="lg-cap">A new social contract</p><p>Autonomy holds only where accountability survives. Once machine behavior is observable, reproducible and shareable across organizations, autonomous systems stop being an uninsurable risk. They become reliable counterparties and the basis for a working contract between people, companies and machines.</p></li>
         </ol>
       </section>
