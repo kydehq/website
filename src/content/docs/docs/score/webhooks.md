@@ -19,7 +19,7 @@ The URL must use https and point to a public address.
 
 ## Slack in one step
 
-Paste a Slack incoming-webhook URL (`https://hooks.slack.com/services/…`) as the webhook. Alerts then arrive as Slack messages. Each message carries the score and the band, plus the buttons **Yes, real issue**, **False alarm** and **We changed it**. You don't need a relay or any code.
+Paste a Slack incoming-webhook URL (`https://hooks.slack.com/services/…`) as the webhook. Alerts then arrive as Slack messages. Each message carries the score and the band, plus the three answers **No**, **Yes, this once** and **Yes, from now on**. You don't need a relay or any code.
 
 To get one: in Slack, create an app, turn on **Incoming Webhooks**, choose a channel and copy the URL.
 
@@ -30,6 +30,10 @@ To get one: in Slack, create an app, turn on **Incoming Webhooks**, choose a cha
 | `first_data` | The first task of a new agent arrives |
 | `band_change` | The band changes, including the first score and a recovery to `normal` |
 | `loop` | A runaway loop while the agent is still learning (no score yet) |
+| `contract` | A call outside the agent's baseline, for example a tool it never used. The API keeps the word contract for the baseline |
+| `model_changed` | The model behind the agent switched and the new one held for 24 hours |
+| `silent` | A scored agent sent nothing for 24 hours |
+| `shared_name` | Two or more sessions send under the same `service.name`, so their tasks mix in one baseline |
 | `rebaseline` | A <span style="white-space:nowrap"><svg class="bl-mark" viewBox="0 0 20 20" aria-hidden="true" style="display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.28em"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="6" y1="10" x2="14" y2="10" stroke="currentColor" stroke-width="1.6"/></svg>baseline</span> was reset. Every reset is announced |
 | `test` | You sent a test event from the dashboard |
 

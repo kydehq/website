@@ -5,7 +5,7 @@ description: "Kyde Score free tier limits as the service enforces them, what hap
 
 ## Limits
 
-These are the limits the service enforces, per key. There are no accounts.
+These are the limits the service enforces, per key. You need no sign-up. A person can claim a key with an email address and then manage it in the dashboard, signing in by a link sent to that address.
 
 | Limit | Value | Over the limit |
 | --- | --- | --- |

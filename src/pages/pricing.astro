@@ -22,26 +22,25 @@ const plans: {
 }[] = [
   {
     id: "free", tag: "Free", line1: "Detect & alert when your AI changes.",
-    price: "€0", sub: "No card, no account.",
+    price: "€0", sub: "No card, no sign-up.",
     items: [
       "Up to 100,000 records/day · 200 agents per key",
       "Hijack, loop and drift detection, deterministic",
       "New tools and model changes",
-      "Task contract alerts",
-      "1 instant alert/month + weekly Friday review",
+      "While learning: loops, and quiet notes on payments, deletions and sends",
+      "Every alert instantly + weekly Friday review",
       "Webhook, Slack, dashboard, API, and MCP",
       "90 days history",
     ],
     cta: { label: "Get a free key →", href: "/#start", event: "pricing-free-key" },
   },
   {
-    id: "pro", tag: "Pro", line1: "Pause & ask before a risky call runs.",
+    id: "pro", tag: "Pro", line1: "Pause a call outside the baseline until you decide.",
     price: "€29", sub: "For one developer and their AI.",
     items: [
       "Everything in Free",
-      "Every alert instantly. Mail is capped per agent a day, the webhook never",
-      "Pause calls outside the contract (via Claude Code hook)",
-      "One-click approve, widen contract, or deny",
+      "Pause calls outside the confirmed baseline (via Claude Code hook)",
+      "One click: No, Yes this once, or Yes from now on",
       "90 days history",
     ],
     cta: { label: "Request Pro access →", plan: "Pro", event: "plan-open-pro" },
@@ -76,8 +75,8 @@ const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["Agents", "200 per key", "200 per key", "200 per key", "Your fleet"],
   ["Hijack, loop and drift detection", true, true, true, true],
   ["New tools, model changes", true, true, true, true],
-  ["Task contract alerts", true, true, true, true],
-  ["Instant alerts", "1 / month", "All, mail capped daily", "All, mail capped daily", "Unlimited"],
+  ["Quiet notes while learning: payments, deletions, sends", true, true, true, ""],
+  ["Instant alerts", "All, mail capped daily", "All, mail capped daily", "All, mail capped daily", "Unlimited"],
   ["Webhook, Slack, dashboard, API & MCP", true, true, true, true],
   ["History", "90 days", "90 days", "90 days (1 yr coming)", "Yours"],
   ["Pause a call until a human decides", "", "Yes (Claude Code)", "Yes (Claude Code)", true],
@@ -96,7 +95,7 @@ const limits = [
 
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
-  { q: "What does \"pause\" mean?", a: "Your agent writes down its task contract and you confirm it. On Pro, the Kyde hook in Claude Code checks every call against that contract on your machine. A call outside it pauses, and you get an alert to approve once, approve and widen the contract, or deny. Free detects and alerts on the same contract, but does not pause execution." },
+  { q: "What does \"pause\" mean?", a: "Kyde learns the tools your agent uses in its first 30 tasks, and you confirm that baseline. On Pro, the Kyde hook in Claude Code checks each call against it on your machine. A call outside it pauses, and you choose: No, Yes this once, or Yes from now on. The first use of one of Claude Code's standard tools is only reported, quietly. Free alerts on the same calls, but does not pause them. Kyde never pauses while it is still learning." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
   { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
   { q: "Why is nothing billed yet?", a: "Kyde is currently in Early Access. You can request Pro or Team features today and we will switch them on for your key at no cost. We will give you advance notice before billing starts. No surprise charges." },
@@ -233,7 +232,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <div class="lg-feature p-close">
           <div>
             <h2 class="lg-h2">Point your AI at Kyde.</h2>
-            <p class="lg-small">No account. No credit card. Just OpenTelemetry in, score out.</p>
+            <p class="lg-small">No sign-up. No credit card. Just OpenTelemetry in, score out.</p>
           </div>
           <div class="p-close-cta">
             <a href="/#start" class="btn btn-ink">Get a free key →</a>
