@@ -20,7 +20,7 @@
 //     reliably)
 //   long dashes -> comma or middle dot
 // Badge fields as live in Shine claims v1 (Score v0.11.23+, shine.kyde.com
-// 0.3.0, checked 2026-12-07): band + score, compliance.days ("Rules set"),
+// 0.3.0, checked 2026-12-07): band + score, compliance.days ("Baseline confirmed", days since the confirmed baseline, D-090),
 // holds_band, runs; "Checked just now" = fresh challenge per check.
 // Kyde statements from public-claims 3, 5, 9 and draft 27. D-039: never
 // "safe", "secure", "authenticated" as a promise. Legal 2026-12-07: "can keep
@@ -35,7 +35,7 @@ const TITLE = "Check the agent before it pays";
 
 const blocks = [
   { h: "It learns what's normal", p: "Kyde learns how each agent behaves over time and detects when its actions clearly deviate." },
-  { h: "It checks the rules", p: "You define what an agent is allowed to do. Kyde tracks whether it stays within those boundaries and flags unusual behavior." },
+  { h: "It checks the baseline", p: "Once a person confirms the learned baseline, Kyde checks whether the agent stays there and flags unusual behavior." },
   { h: "A fresh check every time", p: "At checkout, the agent gets checked again. Kyde returns a fresh, signed result." },
 ];
 const fine = [
@@ -49,7 +49,7 @@ const CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
 
 <Base
   title={`${TITLE} | Kyde`}
-  description="A badge on the agent shows whether it still acts as usual and keeps its rules. Your checkout checks it before the agent pays."
+  description="A badge on the agent shows whether it still acts as usual. Your checkout checks it before the agent pays."
 >
   <LabNav />
 
@@ -58,12 +58,12 @@ const CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
       <div class="wrap hero-grid">
         <div class="brackets hero-brackets">
           <p class="lp-kicker">Know how the agent behaves.</p>
-          <p class="lp-kicker-line">Before an AI agent acts, see whether it has rules and whether it sticks to them.</p>
+          <p class="lp-kicker-line">Before an AI agent acts, see whether it still behaves the way it normally does.</p>
           <h1 class="hero-title">Check the agent before it pays.</h1>
           <p class="hero-line">A signature tells you which agent you're dealing with. Kyde shows whether it still behaves as expected.</p>
         </div>
 
-        <figure class="fi-fig" aria-label="Example of the Kyde badge: 86, acts as expected. Rules set 42 days ago. Steps paused: rarely. Based on 412 tasks. Checked just now, signed and fresh per check. Check the badge, then pay.">
+        <figure class="fi-fig" aria-label="Example of the Kyde badge: 86, acts as expected. Baseline confirmed 42 days ago. Steps paused: rarely. Based on 412 tasks. Checked just now, signed and fresh per check. Check the badge, then pay.">
           <div class="console fi-badge">
             <div class="fi-top">
               <img src="/kyde-logo.svg" alt="" class="fi-mark" width="70" height="20" />
@@ -71,7 +71,7 @@ const CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
             </div>
                         <p class="fi-score"><span class="fi-num">86</span><span class="fi-band mono">Acts as expected</span></p>
             <dl class="fi-rows">
-              <div><dt>Rules set</dt><dd>42 days ago</dd></div>
+              <div><dt>Baseline confirmed</dt><dd>42 days ago</dd></div>
               <div><dt>Steps paused</dt><dd>rarely</dd></div>
               <div><dt>Based on</dt><dd>412 tasks</dd></div>
               <div><dt>Checked</dt><dd>just now</dd></div>

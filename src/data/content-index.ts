@@ -473,7 +473,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Industry",
     title: "AI Agents in Finance Operations",
-    summary: "Kyde learns the usual recipients and amounts of an invoice or payment agent and detects the payment that leaves them.",
+    summary: "Kyde learns the usual recipients of an invoice or payment agent and detects the payment that goes somewhere new.",
     href: "/industries/finance-operations/",
   },
   {

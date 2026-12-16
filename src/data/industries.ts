@@ -75,14 +75,14 @@ export const INDUSTRIES: Industry[] = [
       risks: [
         { tag: '(Drift)', line: 'After a model update, a claims agent approves cases it used to escalate.' },
         { tag: '(Compromise)', line: 'A claims agent is manipulated through a document it reads.' },
-        { tag: '(Mandate)', line: 'A claims agent pays out more than its task allows, or to an account that is not on the claim.' },
+        { tag: '(Mandate)', line: 'A claims agent pays out more than its task allows, or to an account it never paid before.' },
       ],
       contract: {
         title: 'What is normal for one claims agent.',
         rows: [
           { tag: '(Usual tools)', line: 'Read the claim file and the policy, request documents, approve, escalate to a person.' },
-          { tag: '(Alerts on)', line: 'Change bank details, pay to an account that is not on the claim, send data outside the company.' },
-          { tag: '(Usual pattern)', line: 'The usual range of payout amounts and the share of claims it approves.' },
+          { tag: '(Alerts on)', line: 'Change bank details, pay to an account it never paid before, send data outside the company.' },
+          { tag: '(Usual pattern)', line: 'The share of claims it approves and the tools it uses per claim.' },
         ],
       },
       nowTitle: 'Insurers are moving agents into claims.',
@@ -185,7 +185,7 @@ export const INDUSTRIES: Industry[] = [
     tile: 'Service desks in any industry: refunds, credits and account changes, and Kyde detects the ticket that leaves the usual pattern.',
     page: {
       title: 'AI Agents in Customer Service, Kyde',
-      description: 'Kyde binds a customer service agent to the actions its task allows and detects when it reaches for anything else: refunds beyond its limit, account changes it is not allowed to make, customer data that leaves the company. Without a language model in the decision.',
+      description: 'Kyde learns what a customer service agent normally does and detects when it reaches for anything else: account changes it never made before, customer data that leaves the company, a shift in how many refunds it issues. Without a language model in the decision.',
       audience: 'For companies that run agents on their service desk: retail, telecom, utilities, insurance and banking.',
       risksTitle: 'Where a service agent goes wrong.',
       risks: [
@@ -198,7 +198,7 @@ export const INDUSTRIES: Industry[] = [
         rows: [
           { tag: '(Usual tools)', line: 'Read the ticket and the customer\'s orders, answer, issue a refund or credit, hand over to a person.' },
           { tag: '(Alerts on)', line: 'Change login details or bank accounts, export customer lists, send data to an outside address.' },
-          { tag: '(Usual pattern)', line: 'The usual refund amounts and the number of refunds a day.' },
+          { tag: '(Usual pattern)', line: 'The number of refunds a day and the share of tickets it hands to a person.' },
         ],
       },
       nowTitle: 'Service desks are among the first places agents act on their own.',
@@ -230,11 +230,11 @@ export const INDUSTRIES: Industry[] = [
   {
     slug: 'finance-operations',
     name: 'Finance Operations',
-    hero: 'Kyde learns the usual recipients and amounts of an invoice or payment agent and detects the payment that leaves them.',
-    tile: 'Invoices, payment runs and agent payments: Kyde detects the payment that leaves its usual recipients and amounts.',
+    hero: 'Kyde learns the usual recipients of an invoice or payment agent and detects the payment that goes somewhere new.',
+    tile: 'Invoices, payment runs and agent payments: Kyde detects the payment to a recipient the agent never paid before.',
     page: {
       title: 'AI Agents in Finance Operations, Kyde',
-      description: 'Kyde learns the usual recipients and amounts of an invoice or payment agent and detects the payment that leaves them: a new account slipped into an invoice, an amount above the usual range, a payment run that changes shape. Without a language model in the decision.',
+      description: 'Kyde learns the usual recipients of an invoice or payment agent and detects the payment that goes somewhere new: a new account slipped into an invoice, a payment run that changes shape. Without a language model in the decision.',
       audience: 'For finance teams that run agents in accounts payable, payment runs and reconciliation, and for payment providers whose customers\' agents pay.',
       risksTitle: 'Where a payment agent goes wrong.',
       risks: [
@@ -247,7 +247,7 @@ export const INDUSTRIES: Industry[] = [
         rows: [
           { tag: '(Usual tools)', line: 'Read invoices and orders, match them, book, prepare the payment run.' },
           { tag: '(Alerts on)', line: 'Add or change a supplier\'s bank account, release a payment on its own, pay a recipient that is not a known supplier.' },
-          { tag: '(Usual pattern)', line: 'The usual amount per payment and how rarely a new recipient appears.' },
+          { tag: '(Usual pattern)', line: 'How rarely a new recipient appears and how many payments a run holds.' },
         ],
       },
       nowTitle: 'Agents are getting into the payment process.',

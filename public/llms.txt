@@ -41,14 +41,13 @@ Know when your AI agents go off task. An agent is checked once, on the day it go
 
 ## How Kyde works
 
-Behavioral scoring, the way banks score card payments: a card gets a score once when you apply, then the bank scores how you use it, the score sets your limit, and unusual use blocks the card. Kyde does the same for agents. Every agent gets a limit.
+Behavioral scoring, the way banks score card payments: the bank learns how you use your card and flags unusual use. Kyde does the same for agents.
 
 1. **Observe.** Kyde Score reads the agent's OpenTelemetry tool calls as metadata, from Claude Code, Cowork (plugin) or any OpenTelemetry exporter; in Claude Code a hook adds salted hashes of recipients. With Kyde Control, calls also pass through the gateway in the customer's network. No changes to the agent's logic.
-2. **Learn.** Kyde learns each agent's normal behavior (a frozen baseline). Every human decision sharpens it.
+2. **Learn.** Kyde learns each agent's normal behavior (a frozen baseline). A person's "Add to baseline" extends it.
 3. **Score.** Every run is scored against the agent's own normal behavior. Deterministic statistics: the same record always gives the same score, and every score names its baseline and method version; no LLM judge in the detection path.
-4. **Limit.** The score decides what the agent may do.
-5. **Stop.** The Claude Code hook can hold a deviating call until a human approves or denies it by mail; with Kyde Control, the gateway stops the agent and puts it into quarantine until a human releases it.
-6. **Record** (Kyde Control). The gateway writes every call into a hash-chained ledger in the customer's network, so a changed entry breaks the chain. The base detectors (CUSUM, Jensen-Shannon divergence) are open source; the task-contract check and the loop detector are Kyde's own.
+4. **Pause.** From Pro, after the learning phase, the Claude Code hook can hold a deviating call until a human approves or denies it by mail; with Kyde Control, the gateway stops the agent and puts it into quarantine until a human releases it.
+5. **Record** (Kyde Control). The gateway writes every call into a hash-chained ledger in the customer's network, so a changed entry breaks the chain. The base detectors (CUSUM, Jensen-Shannon divergence) are open source; the task-contract check and the loop detector are Kyde's own.
 
 Detection runs two channels against the same frozen baseline: a divergence channel for gradual drift (behavior wandering over weeks) and a change-point channel (CUSUM family) for abrupt change after an input or update. Measured on public records, each catches events the other misses.
 
@@ -191,7 +190,7 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 - [Claims](https://kyde.com/industries/insurance): Kyde learns how a claims agent normally decides and detects when it starts deciding differently.
 - [KYC & AML](https://kyde.com/industries/banking): Kyde learns how a KYC or AML agent normally follows its procedure and detects when it leaves it.
 - [Customer Service](https://kyde.com/industries/customer-service): Kyde learns what a service agent normally does and detects when it reaches for anything else.
-- [Finance Operations](https://kyde.com/industries/finance-operations): Kyde learns the usual recipients and amounts of an invoice or payment agent and detects the payment that leaves them.
+- [Finance Operations](https://kyde.com/industries/finance-operations): Kyde learns the usual recipients of an invoice or payment agent and detects the payment that goes somewhere new.
 - [About Kyde](https://kyde.com/company): The sealed pact for the machine economy: like the pact in Goethe's Faust, Kyde gives human and autonomous intelligence one legible order, a deterministic threshold between normal and anomalous behavior and a sealed record that regulators, auditors and counterparties can recompute. Built in Europe. German: https://kyde.com/de/ueber-kyde
 - [FAQ](https://kyde.com/faq): What security and compliance teams ask before deploying the gateway — latency, data privacy, audit evidence, and how it differs from a SIEM or an API gateway.
 - [Resources](https://kyde.com/resources): Hub for documentation, regulatory analysis and technical guides.
