@@ -1,19 +1,80 @@
 ---
-// Since 15.12.2026 every "Contact sales", "Talk to us" and plan request opens
-// a mail to hello@kyde.com (the form endpoint did not answer). Only the
-// subject is set (plan or add-on package name), no personal data in the URL. The name openModal stays,
-// because about 55 buttons call it.
+// Every "Contact sales", "Talk to us", plan and package request calls
+// openModal() (about 55 buttons, so the name stays). Since 15.12.2026 it
+// opened a bare mailto:, which does nothing visible for people who write mail in the browser
+// (Gemini persona journeys L2, 16.12.2026). Now it opens a small dialog:
+// the address to copy, the subject to copy, and three ways to write
+// (mail app, Gmail, Outlook). No form backend, the page sends nothing, no
+// personal data in any URL. Only the subject names the plan or package.
 ---
+<dialog id="kx-contact" class="kxc" aria-labelledby="kxc-h">
+  <form method="dialog" class="kxc-x"><button aria-label="Close">×</button></form>
+  <p class="kxc-cap">Write to us</p>
+  <h2 id="kxc-h" class="kxc-h">hello@kyde.com</h2>
+  <p class="kxc-p">Copy the address, or open a new mail with the subject filled in.</p>
+  <div class="kxc-row">
+    <span class="kxc-lbl">To</span><code id="kxc-to">hello@kyde.com</code>
+    <button type="button" class="kxc-copy" data-copy="kxc-to">Copy</button>
+  </div>
+  <div class="kxc-row">
+    <span class="kxc-lbl">Subject</span><code id="kxc-su">Kyde: contact sales</code>
+    <button type="button" class="kxc-copy" data-copy="kxc-su">Copy</button>
+  </div>
+  <p class="kxc-btns">
+    <a id="kxc-mail" class="kxc-btn" href="mailto:hello@kyde.com">Open mail app →</a>
+    <a id="kxc-gm" class="kxc-alt" href="https://mail.google.com/mail/?view=cm&to=hello@kyde.com" target="_blank" rel="noopener">Gmail</a>
+    <a id="kxc-ol" class="kxc-alt" href="https://outlook.office.com/mail/deeplink/compose?to=hello@kyde.com" target="_blank" rel="noopener">Outlook</a>
+  </p>
+</dialog>
+
 <script is:inline>
   (function () {
     var TO = "hello@kyde.com";
+    var d = document.getElementById("kx-contact");
     function openModal(opts) {
       var plan = opts && opts.plan;
       var pkg = opts && opts.pkg;
       var subject = plan ? "Kyde: reserve " + plan : pkg ? "Kyde: package " + pkg : "Kyde: contact sales";
-      window.location.href = "mailto:" + TO + "?subject=" + encodeURIComponent(subject);
+      var s = encodeURIComponent(subject);
+      if (!d || typeof d.showModal !== "function") {
+        window.location.href = "mailto:" + TO + "?subject=" + s;
+        return;
+      }
+      document.getElementById("kxc-su").textContent = subject;
+      document.getElementById("kxc-mail").href = "mailto:" + TO + "?subject=" + s;
+      document.getElementById("kxc-gm").href = "https://mail.google.com/mail/?view=cm&to=" + TO + "&su=" + s;
+      document.getElementById("kxc-ol").href = "https://outlook.office.com/mail/deeplink/compose?to=" + TO + "&subject=" + s;
+      d.querySelectorAll(".kxc-copy").forEach(function (b) { b.textContent = "Copy"; });
+      d.showModal();
+    }
+    if (d) {
+      d.addEventListener("click", function (e) {
+        if (e.target === d) { d.close(); return; }
+        var b = e.target.closest && e.target.closest(".kxc-copy");
+        if (!b || !navigator.clipboard) return;
+        var t = document.getElementById(b.getAttribute("data-copy")).textContent;
+        navigator.clipboard.writeText(t).then(function () { b.textContent = "Copied"; }, function () {});
+      });
     }
     window.openModal = openModal;
-    window.closeModal = function () {};
+    window.closeModal = function () { if (d && d.open) d.close(); };
   })();
 </script>
+
+<style>
+  .kxc { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 32px); overflow: auto; border: 1px solid #1C1A1B; background: #F4F3F1; color: #1C1A1B; padding: 28px 28px 24px; width: min(460px, calc(100vw - 32px)); box-sizing: border-box; font-family: "Newsreader Variable", "Times New Roman", serif; }
+  .kxc::backdrop { background: rgba(28, 26, 27, .35); }
+  .kxc-x { position: absolute; top: 8px; right: 10px; margin: 0; }
+  .kxc-x button { border: 0; background: none; font-size: 24px; line-height: 1; color: #5E585A; cursor: pointer; padding: 4px 8px; }
+  .kxc-cap, .kxc-lbl, .kxc-copy, .kxc-btn, .kxc-alt, .kxc code { font-family: var(--font-mono, "IBM Plex Mono", monospace); }
+  .kxc-cap { margin: 0 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6F6A6C; }
+  .kxc-h { margin: 0; font-weight: 400; font-size: 30px; line-height: 1.1; overflow-wrap: anywhere; }
+  .kxc-p { margin: 8px 0 18px; color: #5E585A; font-size: 16px; line-height: 1.4; }
+  .kxc-row { display: grid; grid-template-columns: 4.8em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(28, 26, 27, .14); }
+  .kxc-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #6F6A6C; }
+  .kxc code { font-size: 13px; overflow-wrap: anywhere; background: none; padding: 0; color: #1C1A1B; }
+  .kxc-copy { font-size: 12px; border: 1px solid #1C1A1B; background: transparent; color: #1C1A1B; padding: 4px 10px; cursor: pointer; }
+  .kxc-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid rgba(28, 26, 27, .14); }
+  .kxc-btn { background: #1C1A1B; color: #F4F3F1; text-decoration: none; font-size: 13px; padding: 11px 16px; }
+  .kxc-alt { font-size: 13px; color: #1C1A1B; }
+</style>
