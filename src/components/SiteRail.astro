@@ -81,7 +81,8 @@ const SIGN_IN = "https://score.kyde.com/dashboard";
       if (open) { var first = menu.querySelector("a"); if (first) first.focus(); }
     }
     btn.addEventListener("click", function () { set(menu.hidden); });
-    menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    // any link in the rail closes the menu, also "Start free" in the bar (Gemini website review #3)
+    rail.addEventListener("click", function (e) { if (e.target.closest("a") && !menu.hidden) set(false); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
     matchMedia("(min-width: 1001px)").addEventListener("change", function (m) { if (m.matches) set(false); });
 

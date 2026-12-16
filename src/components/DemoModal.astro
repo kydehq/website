@@ -51,9 +51,16 @@
       d.addEventListener("click", function (e) {
         if (e.target === d) { d.close(); return; }
         var b = e.target.closest && e.target.closest(".kxc-copy");
-        if (!b || !navigator.clipboard) return;
-        var t = document.getElementById(b.getAttribute("data-copy")).textContent;
-        navigator.clipboard.writeText(t).then(function () { b.textContent = "Copied"; }, function () {});
+        if (!b) return;
+        var el = document.getElementById(b.getAttribute("data-copy"));
+        function done() { b.textContent = "Copied"; }
+        // without the Clipboard API (http, older browsers): select the text and copy it the old way
+        function old() {
+          var r = document.createRange(); r.selectNodeContents(el);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          try { if (document.execCommand("copy")) done(); } catch (e) {}
+        }
+        if (navigator.clipboard) navigator.clipboard.writeText(el.textContent).then(done, old); else old();
       });
     }
     window.openModal = openModal;
@@ -63,7 +70,10 @@
 
 <style>
   .kxc { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 32px); overflow: auto; border: 1px solid #1C1A1B; background: #F4F3F1; color: #1C1A1B; padding: 28px 28px 24px; width: min(460px, calc(100vw - 32px)); box-sizing: border-box; font-family: "Newsreader Variable", "Times New Roman", serif; }
-  .kxc::backdrop { background: rgba(28, 26, 27, .35); }
+  /* Joerg 16.12.: no grey veil over the ledger. The page fades towards paper,
+     the dialog keeps its ink rule and a soft shadow so it still stands out. */
+  .kxc { box-shadow: 0 12px 40px rgba(28, 26, 27, .12); }
+  .kxc::backdrop { background: rgba(244, 243, 241, .72); }
   .kxc-x { position: absolute; top: 8px; right: 10px; margin: 0; }
   .kxc-x button { border: 0; background: none; font-size: 24px; line-height: 1; color: #5E585A; cursor: pointer; padding: 4px 8px; }
   .kxc-cap, .kxc-lbl, .kxc-copy, .kxc-btn, .kxc-alt, .kxc code { font-family: var(--font-mono, "IBM Plex Mono", monospace); }

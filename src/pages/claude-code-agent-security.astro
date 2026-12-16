@@ -27,14 +27,14 @@ const SKILL_URL = "https://score.kyde.com/skill.md";
 
 const blocks = [
   { h: "It learns your agent's normal work", p: "Kyde learns which tools your agent uses and where it sends data. When the agent suddenly uses a new tool or sends data somewhere new, Kyde warns you." },
-  { h: "It can stop a step and ask you", p: 'You confirm which tools your agent may use. If it tries a tool outside that list, Kyde pauses the step and asks you by email whether to allow it. Pausing steps is part of the paid plans (<a href="/pricing/" class="link-u">see plans</a>).' },
+  { h: "It can stop a step and ask you", p: 'Kyde learns which tools your agent uses, and you confirm that baseline. If it tries a tool outside the baseline, Kyde pauses the step and asks you by email whether to let it run. Pausing steps is part of the paid plans (<a href="/pricing/" class="link-u">see plans</a>).' },
   { h: "It checks other agents", p: "Before your agent hands work to another agent that also uses Kyde, Kyde can ask how that agent has behaved and return a signed answer, if that agent confirms the check." },
 ];
 
 const fine = [
   "Kyde never reads your prompts, the files your agent opens or what its tools return. It sees which tools are used, when, whether they succeed, and where data goes, as a one-way code.",
   "Because Kyde does not read content, it cannot see a prompt injection itself. It notices what the hijacked agent does next, for example a new tool or a new place it sends data.",
-  "Kyde can only pause tools outside the list you confirmed. Without a confirmed list, it warns but does not stop.",
+  "Kyde can only pause tools outside a baseline you confirmed. Without a confirmed baseline, it warns but does not stop.",
   "Kyde works in Claude Code in the terminal, in your IDE and in the desktop app. It does not see the normal Claude chat.",
 ];
 ---
@@ -54,15 +54,16 @@ const fine = [
           <p class="hero-line">Kyde watches what your agent does. If it suddenly does something new, Kyde can stop it and ask you first.</p>
         </div>
 
-        <figure class="console lp-card" aria-label="Your Claude Code agent wants to upload your files to an outside website, a tool you did not allow. Kyde pauses it and emails you: allow or deny.">
+        <figure class="console lp-card" aria-label="Your Claude Code agent wants to upload your files to an outside website, a tool outside the baseline Kyde learned for it. Kyde pauses it and emails you: No, Yes this once, or Yes from now on.">
           <p class="lp-head"><span class="lp-dot" aria-hidden="true"></span>Your Claude Code agent</p>
           <p class="lp-want">It wants to upload your files to an outside website.</p>
-          <p class="lp-why">That tool is not on the list of tools you allowed.</p>
+          <p class="lp-why">That tool is outside the baseline Kyde learned for it.</p>
           <p class="lp-pill mono">Paused by Kyde</p>
-          <p class="lp-ask">Kyde emails you: allow this step?</p>
+          <p class="lp-ask">Kyde emails you: let it?</p>
           <div class="lp-actions" aria-hidden="true">
-            <span class="lp-btn lp-allow mono">Allow</span>
-            <span class="lp-btn lp-deny mono">Deny</span>
+            <span class="lp-btn lp-deny mono">No</span>
+            <span class="lp-btn lp-deny mono">Yes, this once</span>
+            <span class="lp-btn lp-deny mono">Yes, from now on</span>
           </div>
         </figure>
       </div>
@@ -125,10 +126,10 @@ const fine = [
   .lp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-neon); flex: none; }
   .lp-want { font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 28px; }
   .lp-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--color-neon); color: var(--color-ink); font-size: 0.875rem; font-weight: 500; padding: 6px 12px 7px; margin: 0; }
-  .lp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .lp-btn { display: flex; justify-content: center; padding: 13px 16px 14px; font-size: 1rem; font-weight: 500; }
-  .lp-allow { background: var(--color-paper); color: var(--color-ink); }
+  .lp-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .lp-btn { display: flex; align-items: center; justify-content: center; text-align: center; padding: 13px 10px 14px; font-size: .875rem; font-weight: 500; }
   .lp-deny { border: 1px solid #5a5a5a; color: #fff; }
+  @media (max-width: 480px) { .lp-actions { grid-template-columns: 1fr; gap: 8px; } }
 
   .lp-blocks { margin: 0; }
   .lp-num { font-size: 0.9375rem; margin: 0 0 clamp(20px, 2.4vw, 32px); }
