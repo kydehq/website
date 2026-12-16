@@ -52,13 +52,18 @@ const SIGN_IN = "https://score.kyde.com/dashboard";
   <a href="/#start" class="sr-key sr-key-bar" data-umami-event="nav-get-key">Start free →</a>
   <button type="button" class="sr-burger" aria-label="Open menu" aria-expanded="false" aria-controls="sr-menu"><span></span><span></span><span></span></button>
   <nav id="sr-menu" class="sr-menu" aria-label="Main (mobile)" hidden>
-    {sections.length > 0 && (
-      <ol class="sr-menu-sections">
-        {sections.map((s, i) => <li><a href={s.href}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</a></li>)}
-      </ol>
-    )}
+    {/* Joerg 16.12.: like the rail, the page first, its sections under it */}
     <ul class="sr-menu-pages">
-      {pages.map((p) => <li><a href={p.href} aria-current={isOn(p.href) ? "page" : undefined}>{p.label}</a></li>)}
+      {pages.map((p) => (
+        <li>
+          <a href={p.href} aria-current={isOn(p.href) ? "page" : undefined}>{p.label}</a>
+          {isOn(p.href) && sections.length > 0 && (
+            <ol class="sr-menu-sections">
+              {sections.map((s, i) => <li><a href={s.href}><span>{String(i + 1).padStart(2, "0")}</span>{s.label}</a></li>)}
+            </ol>
+          )}
+        </li>
+      ))}
     </ul>
     <p class="sr-menu-side">
       <a href="/#start" class="sr-key">Start free →</a>
@@ -149,9 +154,11 @@ const SIGN_IN = "https://score.kyde.com/dashboard";
     .sr-open .sr-burger span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
     .sr-menu:not([hidden]) { display: block; flex-basis: 100%; height: calc(100dvh - 70px); overflow-y: auto; padding: 8px 0 40px; border-top: 1px solid var(--rule); margin-top: 14px; }
     .sr-menu ol, .sr-menu ul { list-style: none; margin: 0; padding: 0; }
-    .sr-menu-sections a { display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-family: "Newsreader Variable", serif; font-size: 1.375rem; }
+    .sr-menu-sections a { display: flex; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-family: "Newsreader Variable", serif; font-size: 1.125rem; }
     .sr-menu-sections a span { font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); width: 20px; }
-    .sr-menu-pages { margin-top: 18px !important; display: grid; gap: 2px; }
+    .sr-menu-pages { margin-top: 8px !important; display: grid; gap: 2px; }
+    .sr-menu-pages .sr-menu-sections { margin: 4px 0 14px 0 !important; padding-left: 16px !important; border-left: 1px solid var(--rule); }
+    .sr-menu-pages .sr-menu-sections a { display: flex; gap: 14px; padding: 9px 0; color: var(--ink); font-size: 1.125rem; }
     .sr-menu-pages a { display: block; padding: 8px 0; color: var(--ink-3); font-size: 1.25rem; }
     .sr-menu-pages a[aria-current="page"] { color: var(--ink); }
     .sr-menu-side { display: flex; align-items: center; gap: 20px; margin: 26px 0 0; }
