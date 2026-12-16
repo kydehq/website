@@ -9,8 +9,6 @@ const GITHUB = "https://github.com/kydehq/behavioral-drift-detection";
 
 export const labFooterLinks = {
   Products: [
-    { label: "Kyde Score", href: "/" },
-    { label: "Kyde Control", href: "/control/" },
     { label: "Pricing", href: "/pricing/" },
     { label: "Research", href: "/research/" },
   ],
