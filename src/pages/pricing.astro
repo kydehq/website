@@ -9,9 +9,11 @@
 // Nothing is billed yet (KYDE-377): Pro and Team are a plan request,
 // lead_source website_plan_<plan>. No competitor names on this page.
 import Base from "../layouts/Base.astro";
+import { PACKAGES, PACKAGES_NOTE } from "../data/packages";
 import Footer from "../components/Footer.astro";
-import LabNav from "../components/lab/LabNav.astro";
+import SiteRail from "../components/SiteRail.astro";
 import "../styles/lab.css";
+import "../styles/ledger.css";
 
 const plans: {
   id: string; tag: string; line1: string; price: string; from?: boolean;
@@ -101,6 +103,15 @@ const faq = [
   { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
 ];
 
+// Ledger layout of the home (Joerg 16.12.2026); the rail lists this page's parts.
+const nav = [
+  { label: "Plans", href: "#plans" },
+  { label: "Compare", href: "#compare" },
+  { label: "Packages", href: "#packages" },
+  { label: "Limits", href: "#limits" },
+  { label: "Questions", href: "#questions" },
+];
+
 const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 ---
 
@@ -108,49 +119,50 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
   title="Pricing: Kyde Score and Kyde Control"
   description="Flat pricing, no per-trace tax. Start free with up to 100,000 records a day. Pro €29 and Team €299 a month, Kyde Control from €990 a month."
 >
-  <LabNav />
+  <div class="lg lg-page kx">
+    <SiteRail sections={nav} />
 
-  <main class="kx">
-    <!-- ══════════ HERO ══════════ -->
-    <section class="surface-rose">
-      <div class="wrap p-hero">
-        <div class="brackets">
-          <p class="mono label">Pricing</p>
-          <h1 class="p-title">Flat pricing. No per-trace tax.</h1>
-          <p class="hero-line">Start free with up to 100,000 records a day. Pay only when you want Kyde to pause, report, or block your agents.</p>
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <!-- ══════════ HERO ══════════ -->
+      <section class="lg-pre" id="plans">
+        <p class="lg-cap">Pricing</p>
+        <h1 class="lg-h1">Flat pricing. No per-trace tax.</h1>
+        <div class="lg-prose">
+          <p>Start free with up to 100,000 records a day. Pay only when you want Kyde to pause, report, or block your agents.</p>
         </div>
-      </div>
-      <div class="dots-band" aria-hidden="true"></div>
-    </section>
+      </section>
 
-    <!-- ══════════ PLANS ══════════ -->
-    <section class="surface-paper" id="plans">
-      <div class="wrap p-plans">
-        {plans.map((p) => (
-          <article class:list={["plan", `plan-${p.id}`, p.id === "control" && "plan-dark"]}>
-            <p class="mono plan-tag">{p.tag}</p>
-            <p class="plan-line1">{p.line1}</p>
-            <p class="plan-price"><span class="plan-from">{p.from ? "From" : ""}</span>{p.price}<span class="plan-per">/ month</span></p>
-            <p class="plan-sub">{p.sub}</p>
-            <ul class="plan-list">
-              {p.items.map((it) => <li>{it}</li>)}
-            </ul>
-            {p.note && <p class="plan-note">{p.note}</p>}
-            {p.cta.href
-              ? <a href={p.cta.href} class="btn btn-ink plan-cta" data-umami-event={p.cta.event}>{p.cta.label}</a>
-              : p.cta.plan
-              ? <button type="button" onclick={`openModal({ plan: '${p.cta.plan}' })`} class="btn btn-ink plan-cta" data-umami-event={p.cta.event}>{p.cta.label}</button>
-              : <button type="button" onclick="openModal()" class="btn plan-cta btn-neon" data-umami-event={p.cta.event}>{p.cta.label}</button>}
-          </article>
-        ))}
-      </div>
-      <div class="wrap"><p class="mono p-draft">All prices per month, excl. VAT. Hosted plans run in the EU. Nothing is billed during Early Access.</p></div>
-    </section>
+      <!-- ══════════ PLANS ══════════ -->
+      <section aria-label="Plans">
+        <div class="p-plans">
+          {plans.map((p) => (
+            <article class:list={["plan", `plan-${p.id}`, p.id === "control" && "plan-dark"]}>
+              <p class="mono plan-tag">{p.tag}</p>
+              <p class="plan-line1">{p.line1}</p>
+              <p class="plan-price"><span class="plan-from">{p.from ? "From" : ""}</span>{p.price}<span class="plan-per">/ month</span></p>
+              <p class="plan-sub">{p.sub}</p>
+              <ul class="plan-list">
+                {p.items.map((it) => <li>{it}</li>)}
+              </ul>
+              {p.note && <p class="plan-note">{p.note}</p>}
+              {p.cta.href
+                ? <a href={p.cta.href} class="btn btn-ink plan-cta" data-umami-event={p.cta.event}>{p.cta.label}</a>
+                : p.cta.plan
+                ? <button type="button" onclick={`openModal({ plan: '${p.cta.plan}' })`} class="btn btn-ink plan-cta" data-umami-event={p.cta.event}>{p.cta.label}</button>
+                : <button type="button" onclick="openModal()" class="btn plan-cta btn-neon" data-umami-event={p.cta.event}>{p.cta.label}</button>}
+            </article>
+          ))}
+        </div>
+        <p class="mono p-draft">All prices per month, excl. VAT. Hosted plans run in the EU. Nothing is billed during Early Access.</p>
+      </section>
 
-    <!-- ══════════ 01 PLANS IN DETAIL ══════════ -->
-    <section class="surface-paper" id="compare">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">01</span><span class="mono">What is in each plan</span></div>
+      <!-- ══════════ § 1 PLANS IN DETAIL ══════════ -->
+      <section class="lg-sec" id="compare">
+        <h2 class="lg-h2"><span class="lg-par">§ 1</span>What is in each plan.</h2>
         <table class="p-cmp">
           <thead>
             <tr>
@@ -171,17 +183,27 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
             ))}
           </tbody>
         </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- ══════════ 02 LIMITS ══════════ -->
-    <section class="surface-paper" id="limits">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">02</span><span class="mono">Limits on hosted plans</span></div>
-        <div class="split p-split">
-          <h2 class="h1">The limits the service enforces.</h2>
-          <p class="sub">Not a marketing table. When a limit is reached, your agent keeps working.</p>
-        </div>
+      <!-- ══════════ § 2 ADD-ON PACKAGES (on request, not built) ══════════ -->
+      <section class="lg-sec" id="packages">
+        <h2 class="lg-h2"><span class="lg-par">§ 2 · Add-on packages</span>Available on request.</h2>
+        <p class="lg-small">{PACKAGES_NOTE}</p>
+        <dl class="p-lims p-pkgs">
+          {PACKAGES.map((k) => (
+            <div id={k.key}>
+              <dt>{k.name}</dt>
+              <dd>{k.line}</dd>
+              <dd class="p-pkg-cta"><button type="button" onclick="openModal()" class="lg-btn" data-umami-event="package_request" data-umami-event-package={k.key}>Ask for this package →</button></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <!-- ══════════ § 3 LIMITS ══════════ -->
+      <section class="lg-sec" id="limits">
+        <h2 class="lg-h2"><span class="lg-par">§ 3 · Limits on hosted plans</span>The limits the service enforces.</h2>
+        <p class="lg-small">Not a marketing table. When a limit is reached, your agent keeps working.</p>
         <dl class="p-lims">
           {limits.map((l) => (
             <div>
@@ -190,13 +212,11 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
             </div>
           ))}
         </dl>
-      </div>
-    </section>
+      </section>
 
-    <!-- ══════════ 03 QUESTIONS ══════════ -->
-    <section class="surface-paper" id="questions">
-      <div class="wrap sec sec-tight">
-        <div class="kicker"><span class="num">03</span><span class="mono">Questions</span></div>
+      <!-- ══════════ § 4 QUESTIONS ══════════ -->
+      <section class="lg-sec" id="questions">
+        <h2 class="lg-h2"><span class="lg-par">§ 4</span>Questions.</h2>
         <div class="p-faq">
           {faq.map((f) => (
             <details>
@@ -205,23 +225,23 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
             </details>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ══════════ CLOSE ══════════ -->
-    <section class="surface-rose">
-      <div class="wrap sec p-close">
-        <div>
-          <h2 class="h1">Point your AI at Kyde.</h2>
-          <p class="p-close-sub">No account. No credit card. Just OpenTelemetry in, score out.</p>
+      <!-- ══════════ CLOSE ══════════ -->
+      <section class="lg-sec">
+        <div class="lg-feature p-close">
+          <div>
+            <h2 class="lg-h2">Point your AI at Kyde.</h2>
+            <p class="lg-small">No account. No credit card. Just OpenTelemetry in, score out.</p>
+          </div>
+          <div class="p-close-cta">
+            <a href="/#start" class="btn btn-ink">Get a free key →</a>
+            <button type="button" onclick="openModal()" class="btn p-ghost">Contact sales →</button>
+          </div>
         </div>
-        <div class="p-close-cta">
-          <a href="/#start" class="btn btn-ink">Get a free key →</a>
-          <button type="button" onclick="openModal()" class="btn p-ghost">Contact sales →</button>
-        </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <Footer />
 
@@ -231,9 +251,13 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .p-title { font-size: clamp(2.8rem, 4.8vw, 5.6rem); font-weight: 400; line-height: 0.94; letter-spacing: -0.055em; max-width: 12ch; margin: 0; text-wrap: balance; }
 
     /* Free, Pro, Team, Control (D-071). */
-    .p-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); padding-top: 0; padding-bottom: 12px; }
-    /* With the rail, four cards need ~1300px; below that two by two. */
-    @media (max-width: 1300px) { .p-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .p-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); padding-bottom: 12px; }
+    /* With the rail, four cards need ~1440px of window; below that two by two. */
+    @media (max-width: 1440px) { .p-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .lg-page .plan-line1, .lg-page .plan-price { font-family: var(--serif); }
+    .lg-page .p-cmp, .lg-page .p-faq summary, .lg-page .p-lims dt { font-family: var(--serif); }
+    .lg-page .p-close { align-items: end; }
+    .lg-page .p-close .lg-small { margin-bottom: 0; }
     .plan-free, .plan-pro, .plan-team { box-shadow: inset 0 0 0 1px var(--color-ink); }
     .plan.plan-pro { background: var(--color-blush); }
     .plan-line1 { font-size: clamp(1.25rem, 1.6vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 20px; min-height: 2.4em; }
@@ -262,7 +286,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .btn-neon:hover { background: var(--color-paper); }
     .p-ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
     .p-ghost:hover { background: var(--color-ink); color: #fff; }
-    .p-draft { font-size: 0.75rem; color: var(--color-ink-2); margin: 0; padding: 8px 0 clamp(40px, 5vw, 64px); }
+    .p-draft { font-size: 0.75rem; color: var(--color-ink-2); margin: 0; padding: 12px 0 0; }
 
     .p-cmp { width: 100%; border-collapse: collapse; font-size: 0.9375rem; table-layout: fixed; }
     .p-cmp th, .p-cmp td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--color-line-0); font-weight: 400; vertical-align: top; }
@@ -276,11 +300,13 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .p-cmp .no { color: var(--color-ink-2); }
 
     .p-split { align-items: end; }
-    .p-lims { margin: clamp(40px, 5vw, 64px) 0 0; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: clamp(32px, 5vw, 80px); }
+    .p-lims { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: clamp(32px, 5vw, 80px); }
     .p-lims div { padding: 18px 0; border-top: 1px solid var(--color-line-0); }
     .p-lims dt { font-size: 1.25rem; letter-spacing: -0.02em; }
     .p-v { font-family: var(--font-mono); font-weight: 500; }
     .p-lims dd { margin: 6px 0 0; color: var(--color-ink-2); font-size: 0.9375rem; line-height: 1.45; }
+    .p-pkgs { grid-template-columns: repeat(3, 1fr); }
+    .p-pkgs dd.p-pkg-cta { margin-top: 14px; }
 
     .p-faq { max-width: 860px; border-top: 1px solid var(--color-ink); }
     .p-faq details { border-bottom: 1px solid var(--color-line-0); }
@@ -301,7 +327,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
       .plan-line1 { min-height: 0; }
     }
     @media (max-width: 760px) {
-      .p-lims { grid-template-columns: 1fr; }
+      .p-lims, .p-pkgs { grid-template-columns: 1fr; }
       .p-cmp { table-layout: auto; }
       .p-cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       .p-cmp, .p-cmp tbody, .p-cmp tr, .p-cmp th, .p-cmp td { display: block; width: 100% !important; }

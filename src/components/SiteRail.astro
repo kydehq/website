@@ -1,19 +1,21 @@
 ---
 // The one navigation of kyde.com since the relaunch (Joerg 14.12.2026: "a page
 // with another nav makes no sense"). Desktop: a fixed rail on the left with
-// the mark, the pages and the one action. On the home, "Home" unfolds into
-// the sections of the page and the current one is marked while scrolling.
+// the mark, the pages and the one action. The current page unfolds into
+// its sections (home, since 16.12.2026 also Pricing and Score) and the current one is marked while scrolling.
 // Below 1001px the rail is a bar (mark, action, menu) and the list opens as
 // a panel. LabNav and Navbar render this, so every page carries it.
 import KydeLogo from "./KydeLogo.astro";
 
 interface Props {
-  /** anchors of the current page, shown under "Home" (home only) */
+  /** anchors of the current page, shown under its entry in the rail */
   sections?: { label: string; href: string }[];
+  /** a page outside the four main entries that should unfold its sections (e.g. Score) */
+  here?: { label: string; href: string };
   /** the same page in the other language, if it exists */
   alt?: { href: string; lang: string };
 }
-const { sections = [], alt } = Astro.props;
+const { sections = [], alt, here } = Astro.props;
 const path = Astro.url.pathname;
 const pages = [
   { label: "Home", href: "/" },
@@ -21,6 +23,7 @@ const pages = [
   { label: "Research", href: "/research/" },
   { label: "Docs", href: "/docs/" },
 ];
+if (here && !pages.some((p) => p.href === here.href)) pages.splice(1, 0, here);
 const isOn = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const SIGN_IN = "https://score.kyde.com/dashboard";
 ---
@@ -32,7 +35,7 @@ const SIGN_IN = "https://score.kyde.com/dashboard";
       {pages.map((p) => (
         <li>
           <a href={p.href} aria-current={isOn(p.href) ? "page" : undefined}>{p.label}</a>
-          {p.href === "/" && sections.length > 0 && (
+          {isOn(p.href) && sections.length > 0 && (
             <ol class="sr-sections">
               {sections.map((s) => <li><a href={s.href} data-spy>{s.label}</a></li>)}
             </ol>

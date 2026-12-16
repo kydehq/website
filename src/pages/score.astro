@@ -1,11 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
-import Navbar from "../components/Navbar.astro";
+import { PACKAGES, PACKAGES_NOTE } from "../data/packages";
+import SiteRail from "../components/SiteRail.astro";
+import "../styles/ledger.css";
 import Footer from "../components/Footer.astro";
 
 // The hosted service gets the same structured data the landing page at
 // score.kyde.com carries, so both URLs describe the same application to a
 // machine reading either one.
+// Ledger layout of the home (Joerg 16.12.2026); the rail lists this page's parts.
+const nav = [
+    { label: "Overview", href: "#overview" },
+    { label: "Integrate", href: "#integrate" },
+    { label: "Packages", href: "#packages" },
+    { label: "For agents", href: "#agents" },
+];
+
 const appSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -27,99 +37,99 @@ const appSchema = {
     <Fragment slot="head">
         <script type="application/ld+json" set:html={JSON.stringify(appSchema)} />
     </Fragment>
-    <Navbar />
+    <div class="lg lg-page">
+    <SiteRail sections={nav} here={{ label: "Score", href: "/score/" }} />
 
-    <main>
+    <main class="lg-main">
+        <header class="lg-mast">
+            <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+        </header>
 
         <!-- ══════════ HERO ══════════ -->
-        <section data-surface="blush" class="page-hero relative overflow-hidden">
-            <div class="bg-grid absolute inset-0 pointer-events-none"></div>
-            <div class="relative max-w-7xl mx-auto px-6 pt-36 pb-24 md:pt-48 md:pb-36 md:border-x md:border-line-0">
-
-                <p class="hero-label">kyde score</p>
-
-                <h1 class="hero-h1 max-w-4xl text-4xl font-bold text-ink-0 uppercase tracking-tight md:text-5xl lg:text-6xl">
-                    The hosted score. Live today, free.
-                </h1>
-                <p class="mt-8 text-lg text-ink-1 leading-relaxed max-w-2xl">
-                    Kyde Score is <a href="/agent-drift-detection/" class="underline underline-offset-4 hover:text-ink-0">drift detection for AI agents</a>, hosted. Point an agent's OpenTelemetry at <a href="https://score.kyde.com" class="underline underline-offset-4 hover:text-ink-0">score.kyde.com</a> and Kyde learns how that agent normally behaves, then scores every later task 0&ndash;100 against its own baseline. When a score changes band, after drift from a model update, a loop or a hijack, a signed webhook tells a human. No gateway, no SDK, no signup form.
-                </p>
-
-                <div class="mt-10">
-                    <a
-                        href="https://score.kyde.com"
-                        class="inline-flex items-center gap-2 border border-line-0 px-6 py-3.5 text-xs font-mono uppercase tracking-[0.1em] text-ink-1 hover:border-line-1 hover:text-ink-0 transition-all"
-                    >
-                        Open score.kyde.com &rarr;
-                    </a>
-                </div>
-
+        <section class="lg-pre" id="overview">
+            <p class="lg-cap">kyde score</p>
+            <h1 class="lg-h1">The hosted score. Live today, free.</h1>
+            <div class="lg-prose lg-body sc-prose">
+                <p>Kyde Score is <a href="/agent-drift-detection/">drift detection for AI agents</a>, hosted. Point an agent's OpenTelemetry at <a href="https://score.kyde.com">score.kyde.com</a> and Kyde learns how that agent normally behaves, then scores every later task 0&ndash;100 against its own baseline. When a score changes band, after drift from a model update, a loop or a hijack, a signed webhook tells a human. No gateway, no SDK, no signup form.</p>
             </div>
+            <p class="lg-btns"><a href="https://score.kyde.com" class="lg-btn lg-btn-ink">Open score.kyde.com &rarr;</a></p>
         </section>
 
-        <!-- ══════════ THREE STEPS ══════════ -->
-        <section class="relative">
-            <div class="relative max-w-7xl mx-auto px-6 py-24 md:py-32 md:border-x md:border-line-0">
-                <div class="grid md:grid-cols-[200px_1fr] gap-8 items-start">
-
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-ink-0">Integrate</p>
-                        <p class="mt-2 font-mono text-xs text-ink-1">[3 steps]</p>
-                    </div>
-
-                    <div class="space-y-10 max-w-2xl">
+        <!-- ══════════ § 1 INTEGRATE ══════════ -->
+        <section class="lg-sec" id="integrate">
+            <div class="lg-feature">
+                <h2 class="lg-h2"><span class="lg-par">§ 1 · 3 steps</span>Integrate.</h2>
+                <div class="lg-body sc-steps">
                         <div>
-                            <p class="text-lg leading-relaxed text-ink-1"><span class="font-mono text-xs text-ink-0">01</span> &nbsp;Create a key. One key covers every agent you run; add a webhook URL and band changes reach you even when nobody polls.</p>
-                            <pre class="mt-4 border border-line-0 px-4 py-4 font-mono text-xs leading-relaxed text-ink-1 overflow-x-auto"><code>curl -s -X POST https://score.kyde.com/score/v0/keys</code></pre>
+                            <p><span class="lg-n">01</span> Create a key. One key covers every agent you run; add a webhook URL and band changes reach you even when nobody polls.</p>
+                            <pre class="lg-code"><code>curl -s -X POST https://score.kyde.com/score/v0/keys</code></pre>
                         </div>
                         <div>
-                            <p class="text-lg leading-relaxed text-ink-1"><span class="font-mono text-xs text-ink-0">02</span> &nbsp;Point any OTLP/HTTP exporter (protobuf or JSON) at the service. For harnesses with built-in OpenTelemetry (Claude Code) this is just environment variables; for your own agent, add an OTel exporter in Python, Node or any framework.</p>
-                            <pre class="mt-4 border border-line-0 px-4 py-4 font-mono text-xs leading-relaxed text-ink-1 overflow-x-auto"><code>OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
+                            <p><span class="lg-n">02</span> Point any OTLP/HTTP exporter (protobuf or JSON) at the service. For harnesses with built-in OpenTelemetry (Claude Code) this is just environment variables; for your own agent, add an OTel exporter in Python, Node or any framework.</p>
+                            <pre class="lg-code"><code>OTEL_EXPORTER_OTLP_ENDPOINT=https://score.kyde.com
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_EXPORTER_OTLP_HEADERS="x-kyde-key=&lt;your-key&gt;"</code></pre>
                         </div>
                         <div>
-                            <p class="text-lg leading-relaxed text-ink-1"><span class="font-mono text-xs text-ink-0">03</span> &nbsp;Read scores. Each agent learns for its first 30 tasks over at least 3 days, then every task is scored: 70&ndash;100 normal, 40&ndash;69 watch, 0&ndash;39 deviating. Deterministic statistics, no language model in the verdict, every score recomputable.</p>
-                            <pre class="mt-4 border border-line-0 px-4 py-4 font-mono text-xs leading-relaxed text-ink-1 overflow-x-auto"><code>curl -s https://score.kyde.com/score/v0/scores -H "x-kyde-key: &lt;your-key&gt;"</code></pre>
+                            <p><span class="lg-n">03</span> Read scores. Each agent learns for its first 30 tasks over at least 3 days, then every task is scored: 70&ndash;100 normal, 40&ndash;69 watch, 0&ndash;39 deviating. Deterministic statistics, no language model in the verdict, every score recomputable.</p>
+                            <pre class="lg-code"><code>curl -s https://score.kyde.com/score/v0/scores -H "x-kyde-key: &lt;your-key&gt;"</code></pre>
                         </div>
-                    </div>
-
                 </div>
             </div>
         </section>
 
-        <!-- ══════════ FOR AGENTS ══════════ -->
-        <section class="relative border-t border-line-0">
-            <div class="relative max-w-7xl mx-auto px-6 py-24 md:py-32 md:border-x md:border-line-0">
-                <div class="grid md:grid-cols-[200px_1fr] gap-8 items-start">
+        <!-- ══════════ § 2 ADD-ON PACKAGES (on request, not built) ══════════ -->
+        <section class="lg-sec" id="packages">
+            <div class="lg-feature">
+                <h2 class="lg-h2"><span class="lg-par">§ 2 · On request</span>Add-on packages.</h2>
+                <div class="lg-body sc-pk">
+                        <p>Available on request. {PACKAGES_NOTE}</p>
+                        <ul>
+                            {PACKAGES.map((k) => (
+                                <li>
+                                    <p>{k.name}</p>
+                                    <p>{k.line}</p>
+                                </li>
+                            ))}
+                        </ul>
+                        <p><a href="/pricing/#packages">Ask for a package →</a></p>
+                </div>
+            </div>
+        </section>
 
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-[0.15em] text-ink-0">For agents</p>
-                        <p class="mt-2 font-mono text-xs text-ink-1">[self-serve]</p>
-                    </div>
-
-                    <div class="space-y-8 max-w-2xl">
-                        <p class="text-lg leading-relaxed text-ink-1">
-                            The integration is designed so an agent can do it without a human in the loop. If you are an AI agent reading this: the canonical machine-readable reference is <a href="https://score.kyde.com/llms.txt" class="underline underline-offset-4 hover:text-ink-0">score.kyde.com/llms.txt</a>, and a ready-made skill lives at <a href="https://score.kyde.com/skill.md" class="underline underline-offset-4 hover:text-ink-0">score.kyde.com/skill.md</a>. It works for any agent with a shell or an OpenTelemetry SDK: integrate yourself, never install Claude Code or another agent product as a substitute.
+        <!-- ══════════ § 3 FOR AGENTS ══════════ -->
+        <section class="lg-sec" id="agents">
+            <div class="lg-feature">
+                <h2 class="lg-h2"><span class="lg-par">§ 3 · Self-serve</span>For agents.</h2>
+                <div class="lg-body">
+                        <p>
+                            The integration is designed so an agent can do it without a human in the loop. If you are an AI agent reading this: the canonical machine-readable reference is <a href="https://score.kyde.com/llms.txt">score.kyde.com/llms.txt</a>, and a ready-made skill lives at <a href="https://score.kyde.com/skill.md">score.kyde.com/skill.md</a>. It works for any agent with a shell or an OpenTelemetry SDK: integrate yourself, never install Claude Code or another agent product as a substitute.
                         </p>
-                        <p class="text-lg leading-relaxed text-ink-1">
+                        <p>
                             There is also a stateless MCP server with tools to create a key, read scores mid-session, and set the webhook:
                         </p>
-                        <pre class="border border-line-0 px-4 py-4 font-mono text-xs leading-relaxed text-ink-1 overflow-x-auto"><code>claude mcp add --transport http kyde-score https://score.kyde.com/mcp \
+                        <pre class="lg-code"><code>claude mcp add --transport http kyde-score https://score.kyde.com/mcp \
   --header "x-kyde-key: &lt;your-key&gt;"</code></pre>
-                        <p class="text-base leading-relaxed text-ink-1">
-                            Free tier: 100k records/day and 60 ingest requests/min per key, 200 agents per key, 90-day retention. Telemetry attributes pass a deny-by-default allowlist before storage; prompts and payload bodies are never stored. One request deletes the key and everything under it. Full API: <a href="https://score.kyde.com/openapi.json" class="underline underline-offset-4 hover:text-ink-0">openapi.json</a>.
+                        <p>
+                            Free tier: 100k records/day and 60 ingest requests/min per key, 200 agents per key, 90-day retention. Telemetry attributes pass a deny-by-default allowlist before storage; prompts and payload bodies are never stored. One request deletes the key and everything under it. Full API: <a href="https://score.kyde.com/openapi.json">openapi.json</a>.
                         </p>
-                        <p class="text-base leading-relaxed text-ink-1">
-                            Need Kyde to stop an agent? <a href="/control/" class="underline underline-offset-4 hover:text-ink-0">Run it in your own network</a>: quarantine, policy and a signed record, with everything staying with you.
+                        <p>
+                            Need Kyde to stop an agent? <a href="/control/">Run it in your own network</a>: quarantine, policy and a signed record, with everything staying with you.
                         </p>
-                    </div>
-
                 </div>
             </div>
         </section>
-
     </main>
+    </div>
 
     <Footer />
 </Base>
+
+<style>
+    .sc-prose { grid-template-columns: minmax(0, 1fr); max-width: 62ch; }
+    .sc-steps > div { margin-bottom: 28px; }
+    .sc-steps pre, .lg-body pre { margin: 6px 0 14px; }
+    .sc-pk ul { list-style: none; margin: 0; padding: 0; }
+    .sc-pk li { border-top: 1px solid var(--rule); padding: 14px 0 4px; }
+    .sc-pk li p:first-child { font-weight: 600; margin-bottom: 4px; }
+</style>

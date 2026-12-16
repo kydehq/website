@@ -1,0 +1,45 @@
+/* The ledger layout of the home (index.astro) for other pages (Joerg
+   16.12.2026: Pricing and Score in the style of the home). Copied from the
+   home's scoped styles, so the home itself stays untouched; keep the two in
+   step. Wrap a page in <div class="lg lg-page"> with SiteRail and
+   <main class="lg-main">. */
+body:has(.lg-page) { background: #F4F3F1; }
+html:has(.lg-page) { scroll-behavior: smooth; }
+.lg-page {
+  --paper: #F4F3F1; --tint: #EAE8E5; --ink: #1C1A1B; --ink-2: #5E585A; --ink-3: #6F6A6C;
+  --rule: rgba(28, 26, 27, .14); --rose: #F8D9D4; --rose-2: #F2C4BD;
+  --serif: "Newsreader Variable", "Times New Roman", serif;
+  color: var(--ink); background: var(--paper);
+  font-family: var(--serif); font-variation-settings: "opsz" 14;
+}
+.lg-page [id] { scroll-margin-top: 24px; }
+@media (max-width: 1000px) { .lg-page [id] { scroll-margin-top: 84px; } }
+.lg-page .lg-main { padding-bottom: clamp(110px, 11vw, 170px); margin-left: var(--kx-pad); margin-right: var(--kx-pad); max-width: 1150px; }
+.lg-page .lg-mast { display: flex; justify-content: space-between; align-items: flex-start; padding-top: 26px; }
+.lg-page .lg-word { font-family: var(--font-sans, inherit); font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.01em; color: var(--ink-2); text-decoration: none; margin-top: 4px; }
+.lg-page .lg-word b { font-weight: 600; color: var(--ink); margin-right: .25em; }
+.lg-page .lg-pre { padding: clamp(80px, 10vw, 150px) 0 clamp(48px, 6vw, 88px); }
+.lg-page .lg-h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 4.6vw, 4.25rem); line-height: 1.04; letter-spacing: -.018em; max-width: 17ch; margin: 20px 0 0; font-variation-settings: "opsz" 72; }
+.lg-page .lg-prose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 44px); max-width: 760px; margin-top: clamp(32px, 4vw, 52px); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.45; }
+.lg-page .lg-prose p { margin: 0 0 1.1em; }
+.lg-page .lg-cap { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+.lg-page .lg-sec { padding: clamp(96px, 10vw, 150px) 0 0; }
+.lg-page .lg-par { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 18px; }
+.lg-page .lg-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.06; letter-spacing: -.015em; margin: 0 0 clamp(20px, 2.5vw, 32px); max-width: 22ch; font-variation-settings: "opsz" 60; }
+.lg-page .lg-small { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 52ch; margin: 0 0 clamp(36px, 4vw, 56px); }
+.lg-page .lg-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 3vw, 48px); align-items: start; border-top: 1px solid var(--rule); padding-top: 28px; }
+.lg-page .lg-code { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+.lg-page .lg-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 26px 0 0; }
+.lg-page .lg-btn { font-family: var(--font-mono); font-size: .75rem; padding: 6px 11px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; background: transparent; cursor: pointer; }
+.lg-page .lg-btn:hover { border-color: var(--ink); }
+.lg-page .lg-btn-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.lg-page .lg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+.lg-page .lg-steps > li { display: grid; gap: 12px; }
+.lg-page .lg-body p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 14px; max-width: 62ch; }
+.lg-page .lg-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.lg-page .lg-n { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); margin-right: 10px; }
+@media (max-width: 1000px) {
+  .lg-page .lg-main { margin: 0 var(--kx-pad); }
+  .lg-page .lg-prose, .lg-page .lg-feature { grid-template-columns: minmax(0, 1fr); }
+  .lg-page .lg-word { display: none; }
+}
