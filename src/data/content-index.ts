@@ -183,7 +183,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Technical",
         title: "How to pause risky Claude Code tool calls with hooks",
-        summary: "A PreToolUse hook runs before every Claude Code tool call and can allow, ask or deny it. The hard part is the rule. Kyde's hook pauses a call outside the agent's confirmed task contract until a person decides by mail: approve once, approve and extend the contract, or deny.",
+        summary: "A PreToolUse hook runs before every Claude Code tool call and can allow, ask or deny it. The hard part is the rule. Kyde's hook tells the agent and you when a call leaves its baseline; stopping it needs a gateway in the path.",
         href: "/pause-claude-code-tool-calls/",
         date: "2026-12-04",
         readTime: "5 min read",

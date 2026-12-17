@@ -69,7 +69,7 @@ const tools: Tool[] = [
     what: "A behavior score for each agent. Kyde learns what an agent normally does from its own tasks and alerts when that changes: a loop, a hijack (a new tool, a new recipient), a different flow.",
     reads: "Only OpenTelemetry metadata. No prompts, arguments or results; recipients only as a one-way fingerprint.",
     finds: "Statistics on each agent's own tasks, no LLM. Loops from the first task; the first score after 30 tasks over at least 3 days.",
-    pause: "Yes. The Claude Code hook pauses a call outside the agent's confirmed task contract until a person decides. Run in your own network, Kyde also stops and quarantines (on request).",
+    pause: "Kyde Score: no, it alerts and keeps the evidence. Run in your own network as a gateway, Kyde stops and quarantines (on request).",
     otel: "Yes, OpenTelemetry in. Setup: tell your agent “Set up score.kyde.com/skill.md”.",
     pricing: "Flat monthly price per key, within fixed limits per key. No per-trace pricing.",
     stronger: [],
@@ -265,7 +265,7 @@ service:
           </div>
           <div class="sf-choose">
             <p><strong>A wrong or unhelpful answer to a user.</strong> You need a tool that reads the content: Raindrop, LangSmith, Langfuse, Braintrust or Datadog, depending on where you build and what you already run.</p>
-            <p><strong>An agent that suddenly does something else.</strong> It loops, calls a tool it never used, pays or writes to a new recipient, or takes a different path. Kyde alerts on that without reading content, and can pause the call.</p>
+            <p><strong>An agent that suddenly does something else.</strong> It loops, calls a tool it never used, pays or writes to a new recipient, or takes a different path. Kyde alerts on that without reading content.</p>
             <p><strong>Both.</strong> Send the same OpenTelemetry traces to two tools. One OpenTelemetry Collector with two exporters is enough:</p>
             <pre class="code"><code>{collector}</code></pre>
             <p class="note">Kyde's exporter as in the <a href="/docs/score/quickstart/">quickstart</a>. You can drop or hash attributes in the Collector first; Kyde still scores.</p>

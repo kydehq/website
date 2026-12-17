@@ -11,10 +11,10 @@ These are the limits the service enforces, per key. You need no sign-up. A perso
 | --- | --- | --- |
 | Records | 100,000 a day | Records are dropped, the score is marked `degraded` |
 | Ingest requests | 60 a minute | Retryable `429`; OTLP exporters retry on their own |
-| Agents | 200 per key | One `service.name` each |
+| Agents | 5 on Free, 20 on Pro, 25 and more on Team | One `service.name` each |
 | Request size | 4 MB | Batch below that |
 | New keys | 5 an hour per IP | Use one key per team for all its agents |
-| Retention | 90 days | Older records are deleted |
+| Retention | 30 days on Free, 90 days on Pro, 1 year on Team | Older records are deleted |
 | Idle keys | 30 days | A key that never received data expires |
 
 Every limit degrades instead of breaking. Kyde never turns your agent's export into an error.

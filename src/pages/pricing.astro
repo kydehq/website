@@ -5,7 +5,10 @@
 // public-claims 15), no priority support, no claim about other tools.
 // Plans D-071; flat price per key, the same limits on every hosted plan
 // (limits.DAILY_RECORD_QUOTA, MAX_SERVICES_PER_KEY, public-claims 21).
-// Pausing a call: Claude Code hook from Pro (public-claims 4, D-073).
+// D-123/D-125 (17.12.2026): no plan pauses a call any more; stopping and
+// quarantine only through a gateway (Control). New ladder: Free 5 agents 30 days,
+// Pro 49 € 20 agents 90 days and day-one detection, Team 299 € 25 agents and
+// up, Control from 1,990 €.
 // Nothing is billed yet (KYDE-377): Pro and Team are a plan request,
 // lead_source website_plan_<plan>. No competitor names on this page.
 import Base from "../layouts/Base.astro";
@@ -24,40 +27,42 @@ const plans: {
     id: "free", tag: "Free", line1: "Detect & alert when your AI changes.",
     price: "€0", sub: "No card, no sign-up.",
     items: [
-      "Up to 100,000 records/day · 200 agents per key",
+      "Up to 5 agents · 100,000 records/day",
       "Hijack, loop and drift detection, deterministic",
       "New tools and model changes",
       "While learning: loops, and quiet notes on payments, deletions and sends",
       "Every alert instantly + weekly Friday review",
       "Webhook, Slack, dashboard, API, and MCP",
-      "90 days history",
+      "30 days history",
     ],
     cta: { label: "Get a free key →", href: "/#start", event: "pricing-free-key" },
   },
   {
-    id: "pro", tag: "Pro", line1: "Pause a call outside the baseline until you decide.",
-    price: "€29", sub: "For one developer and their AI.",
+    id: "pro", tag: "Pro", line1: "Detect from the first day.",
+    price: "€49", sub: "For developers running several agents.",
     items: [
       "Everything in Free",
-      "Pause calls outside the confirmed baseline (via Claude Code hook)",
-      "One click: No, Yes this once, or Yes from now on",
+      "Up to 20 agents",
+      "Detects from the first day: read in old logs, or start from the baseline of a similar agent",
       "90 days history",
     ],
     cta: { label: "Request Pro access →", plan: "Pro", event: "plan-open-pro" },
   },
   {
-    id: "team", tag: "Team", line1: "Report agent behavior to your customers.",
-    price: "€299", sub: "For teams running AI systems for clients.",
+    id: "team", tag: "Team", line1: "Share the evidence with customers and auditors.",
+    price: "€299", sub: "25 agents included, more in steps.",
     items: [
       "Everything in Pro",
-      "Client-ready behavior reports",
+      "Share agent behavior with customers and auditors",
+      "Evidence of every alert and every decision",
+      "1 year history",
     ],
-    note: "Included as they ship: multi-user access, PagerDuty, 1-year history, and EU AI Act Art. 12 evidence export",
+    note: "Included as they ship: multi-user access, PagerDuty, and EU AI Act Art. 12 evidence export",
     cta: { label: "Request Team access →", plan: "Team", event: "plan-open-team" },
   },
   {
     id: "control", tag: "Control", line1: "Stop & quarantine inside your own network.",
-    price: "€990", from: true, sub: "For AI you must stop and quarantine in your network.",
+    price: "€1,990", from: true, sub: "For AI you must stop and quarantine in your network.",
     items: [
       "Self-hosted Kyde Gateway in your network",
       "Hard stop & quarantine until a human releases",
@@ -72,15 +77,15 @@ type Cell = string | true | "";
 const cols = ["Free", "Pro", "Team", "Control"];
 const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["Volume", "100k records/day", "100k records/day", "100k records/day", "Unlimited (self-hosted)"],
-  ["Agents", "200 per key", "200 per key", "200 per key", "Your fleet"],
+  ["Agents", "Up to 5", "Up to 20", "25, more in steps", "Your fleet"],
   ["Hijack, loop and drift detection", true, true, true, true],
   ["New tools, model changes", true, true, true, true],
+  ["Detects from the first day (old logs, similar agent)", "", true, true, ""],
   ["Quiet notes while learning: payments, deletions, sends", true, true, true, ""],
   ["Instant alerts", "All, mail capped daily", "All, mail capped daily", "All, mail capped daily", "Unlimited"],
   ["Webhook, Slack, dashboard, API & MCP", true, true, true, true],
-  ["History", "90 days", "90 days", "90 days (1 yr coming)", "Yours"],
-  ["Pause a call until a human decides", "", "Yes (Claude Code)", "Yes (Claude Code)", true],
-  ["Client-ready behavior reports", "", "", true, true],
+  ["History", "30 days", "90 days", "1 year", "Yours"],
+  ["Share behavior and evidence with customers and auditors", "", "", true, true],
   ["Multi-user, PagerDuty, EU AI Act export", "", "", "Roadmap", "Roadmap"],
   ["Gateway: hard stop & quarantine", "", "", "", true],
   ["Deployment", "Hosted (EU)", "Hosted (EU)", "Hosted (EU)", "Your network"],
@@ -95,11 +100,12 @@ const limits = [
 
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
-  { q: "What does \"pause\" mean?", a: "Kyde learns the tools your agent uses in its first 30 tasks, and you confirm that baseline. On Pro, the Kyde hook in Claude Code checks each call against it on your machine. A call outside it pauses, and you choose: No, Yes this once, or Yes from now on. The first use of one of Claude Code's standard tools is only reported, quietly. Free alerts on the same calls, but does not pause them. Kyde never pauses while it is still learning." },
+  { q: "Does Kyde stop my agents?", a: "Kyde Score detects, alerts and keeps the evidence. It does not step into a run, on any plan. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
+  { q: "What does \"detects from the first day\" mean?", a: "On Free, Kyde learns an agent from its first 30 tasks before it scores. On Pro it can start from the agent's old logs, or from the baseline of a similar agent of yours, so it knows what is normal on the first day." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
   { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
   { q: "Why is nothing billed yet?", a: "Kyde is currently in Early Access. You can request Pro or Team features today and we will switch them on for your key at no cost. We will give you advance notice before billing starts. No surprise charges." },
-  { q: "How is Kyde Control priced?", a: "From €990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
+  { q: "How is Kyde Control priced?", a: "From €1,990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
   { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
 ];
 
@@ -117,7 +123,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 
 <Base
   title="Pricing: Kyde Score and Kyde Control"
-  description="Flat pricing, no per-trace tax. Start free with up to 100,000 records a day. Pro €29 and Team €299 a month, Kyde Control from €990 a month."
+  description="Flat pricing, no per-trace tax. Start free with up to 100,000 records a day. Pro €49 and Team €299 a month, Kyde Control from €1,990 a month."
 >
   <div class="lg lg-page kx">
     <SiteRail sections={nav} />
@@ -132,7 +138,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <p class="lg-cap">Pricing</p>
         <h1 class="lg-h1">Flat pricing. No per-trace tax.</h1>
         <div class="lg-prose">
-          <p>Start free with up to 100,000 records a day. Pay only when you want Kyde to pause, report, or block your agents.</p>
+          <p>Start free with up to 5 agents. Pay when you want Kyde to know an agent from the first day, to share the evidence with customers and auditors, or to stop agents in your own network.</p>
         </div>
       </section>
 

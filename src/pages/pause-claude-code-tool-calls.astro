@@ -53,9 +53,9 @@ const decisions = [
 
 const faq = [
   { q: "What is the difference between deny and ask in a PreToolUse hook?", a: "Deny stops the call and shows your reason to Claude. Ask shows the call to the person at the terminal, who confirms or rejects it. Ask needs someone watching the session; deny does not." },
-  { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. What Kyde adds is the rule per agent: the baseline it learns from the agent's own tasks and you confirm, and a decision by mail or in the dashboard when a call falls outside it." },
-  { q: "Does Kyde pause actions on the free plan?", a: "No. On every plan Kyde warns both your agent and you. Pausing an action before it runs starts with Pro. Detect on Free, pause on Pro." },
-  { q: "What does Kyde see of a paused action?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. The secret behind the fingerprint stays on your machine." },
+  { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. Write your own hook when a fixed rule should stop a call. Kyde adds what a fixed rule cannot: the baseline it learns from each agent's own tasks, and an alert to the agent and to you when a call leaves it. Kyde's hook does not stop the call." },
+  { q: "Does Kyde pause the call?", a: "No, on no plan. Kyde Score detects, tells the agent and you, and keeps the record. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
+  { q: "What does Kyde see of a call?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. The secret behind the fingerprint stays on your machine." },
 ];
 
 const breadcrumb = {
@@ -73,7 +73,7 @@ const faqSchema = {
 
 <Base
   title={`${TITLE} | Kyde`}
-  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How to pause only the risky actions, those outside the agent's baseline, until a person decides."
+  description="A PreToolUse hook runs before every Claude Code tool call and can deny it. How a hook denies a call, why the hard part is the rule, and what Kyde's hook does: it tells the agent and you when a call leaves its baseline."
   datePublished="2026-12-04"
   headline={TITLE}
 >
@@ -88,7 +88,7 @@ const faqSchema = {
       <div class="wrap ph-hero">
         <p class="mono label">Guide · Claude Code hooks</p>
         <h1 class="ph-title">{TITLE}</h1>
-        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To pause only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook uses the agent's baseline, learned from its own tasks and confirmed by a person: an action outside it is paused before it runs, and you decide by mail or in the dashboard.</p>
+        <p class="ph-answer">Claude Code runs a PreToolUse hook before every tool call. The hook can let the call run, ask the person at the terminal, or deny it. To deny only the risky calls, the hook needs a rule for what is risky for this agent. Kyde's hook learns that rule, the agent's baseline, from its own tasks. It does not deny anything: when a call leaves the baseline, it tells the agent in its session and you by mail. Stopping the call is the job of a gateway in the agent's path.</p>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
     </section>
@@ -124,7 +124,7 @@ const faqSchema = {
           </div>
           <div class="ph-body">
             <p>A fixed list catches <code>rm -rf</code>. It does not catch a call that looks like any other: a payment to an IBAN the agent has never paid, a mail to a new address, a tool this agent has no reason to use. Whether a call is risky depends on the agent's job.</p>
-            <p>That needs a rule per agent: its <strong>baseline</strong>, the tools and recipients its job needs. And it needs a decision that reaches a person who is not watching the terminal, because <em>ask</em> waits for someone at the session.</p>
+            <p>That needs a rule per agent: its <strong>baseline</strong>, the tools and recipients its job needs. And it needs a message that reaches a person who is not watching the terminal, because <em>ask</em> waits for someone at the session.</p>
           </div>
         </div>
       </div>
@@ -142,19 +142,19 @@ const faqSchema = {
             <pre class="code"><code>{settings}</code></pre>
           </li>
           <li>
-            <h3>Kyde learns the baseline, and you confirm it.</h3>
-            <p>The agent's first 30 tasks, spread over at least 3 days, become its baseline: the tools it uses and how often. Until then Kyde reports loops and quietly flags payments, deletions and sends. Then you confirm the list in the dashboard, or take a tool out before you confirm.</p>
+            <h3>Kyde learns the baseline.</h3>
+            <p>The agent's first 30 tasks, spread over at least 3 days, become its baseline: the tools it uses and how often. Until then Kyde reports loops and quietly flags payments, deletions and sends. On Pro, Kyde can start from the agent's old logs or from a similar agent's baseline, so it knows what is normal on the first day.</p>
           </li>
           <li>
-            <h3>An action falls outside the baseline.</h3>
-            <p>On every plan, Kyde warns both your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. On Pro, the hook pauses the action before it runs.</p>
+            <h3>A call leaves the baseline.</h3>
+            <p>Kyde tells your agent and you: the agent's next tool call carries the warning in its context, and you get the alert. The call itself is not stopped.</p>
           </li>
           <li>
             <h3>You answer one question.</h3>
-            <p>The mail and the card in the dashboard ask the same thing, for example “billing-agent wants to send a bank transfer. Let it?”, and nothing has happened yet. Three answers: <strong>No</strong> keeps it blocked, <strong>Yes, this once</strong> lets it run once, <strong>Yes, from now on</strong> adds the tool to the baseline. The mail link opens a confirmation page, no sign-in needed.</p>
+            <p>The mail and the card in the dashboard ask the same thing, for example “billing-agent sent a bank transfer to a new recipient. Was that OK?” Three answers: <strong>No</strong> records it as a problem, <strong>Yes, this once</strong> closes it, <strong>Yes, from now on</strong> adds it to the baseline. Each answer is kept in the record, with who gave it and when.</p>
           </li>
         </ol>
-        <p class="ph-plans mono">Detect on Free. Pause on Pro. <a href="/pricing/">Pricing →</a></p>
+        <p class="ph-plans mono">Kyde Score detects and tells. Stopping needs a gateway. <a href="/pricing/">Pricing →</a></p>
       </div>
     </section>
 
@@ -163,8 +163,8 @@ const faqSchema = {
         <div class="kicker"><span class="num">04</span><span class="mono">What to know</span></div>
         <ul class="ph-limits">
           <li><strong>Recipients stay on your machine.</strong> Kyde gets only a one-way fingerprint of a recipient. The exact target stays on the agent's machine.</li>
-          <li><strong>Pausing needs a confirmed baseline.</strong> While Kyde is still learning, or before you confirm, it warns but does not pause.</li>
-          <li><strong>Claude Code only.</strong> The hook pauses Claude Code actions. For other agents, Kyde stops actions when it <a href="/control/">runs in your own network</a>.</li>
+          <li><strong>No plan pauses a call.</strong> Kyde Score alerts and keeps the record. To stop agents, run Kyde <a href="/control/">as a gateway in your own network</a>, or use another gateway.</li>
+          <li><strong>In the session for Claude Code.</strong> The warning in the agent's own context works in Claude Code. Other agents get the alert by mail, webhook and dashboard.</li>
         </ul>
       </div>
     </section>
@@ -180,7 +180,7 @@ const faqSchema = {
 
     <section class="surface-rose">
       <div class="wrap sec ph-close">
-        <h2 class="h1">Pause the actions that do not fit the job.</h2>
+        <h2 class="h1">Know when an action does not fit the job.</h2>
         <p class="ctas">
           <a href="/#start" class="btn btn-ink" data-umami-event="hook-page-start-free">Start free →</a>
           <a href={QS} class="link-u mono">Quickstart, Claude Code tab</a>
