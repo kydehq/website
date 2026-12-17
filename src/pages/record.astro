@@ -22,12 +22,13 @@ const nav = [
   { label: "FAQ", href: "#faq" },
 ];
 
-// Example only: a demo agent, no customer data (plan, limits)
+// Exactly what is in the example file /verify/examples/billing-agent.json
+// (made-up agent, public example key; Score repo feat/astra-example 7741ace)
 const parts = [
-  { k: "Usual", v: "Baseline v3: reads invoices, reads the ERP, sends one mail per task. Confirmed by a person on 2 Dec." },
-  { k: "Happened", v: "#I-04 · 16 Dec, 11:42 · sent a bank transfer to a new recipient · seen 11:42" },
-  { k: "Decided", v: "#I-04 · Yes, this once · finance lead · “supplier changed bank” · 11:51" },
-  { k: "Signed", v: "Entry 1,284 of the chain · the previous entry is part of this one" },
+  { k: "Usual", v: "Baseline v2, confirmed by the accountable person on 15 Dec, 08:45 UTC" },
+  { k: "Happened", v: "#I-03 · 17 Dec, 09:15 UTC · invoice sent to a new recipient · seen 09:15" },
+  { k: "Decided", v: "#I-03 · No · monitor · “The recipient was outside the billing team. Follow-up opened.” · 09:18 · control RACM-AI-07" },
+  { k: "Signed", v: "Entry 12 of 13 in the chain · the previous entry is part of this one · example key" },
 ];
 
 const tech = [
@@ -117,14 +118,16 @@ const checked = [
         <p class="rc-lead">The living record of what your AI agents do.</p>
         <div class="rc-hero-grid">
           <p class="rc-intro">Kyde keeps one record per agent: what it normally does, what it actually did, and who decided what. Every entry is signed, so the record holds up when someone asks.</p>
+          <div>
           <figure class="rc-spec" aria-label="Example record of a demo agent with four parts: usual, happened, decided, signed">
-            <figcaption><span>billing-agent · Record v3</span><span>Example</span></figcaption>
+            <figcaption><span>billing-agent · Kyde Record</span><span>Example</span></figcaption>
             <dl>
               {parts.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
             </dl>
           </figure>
-        </div>
         <p class="rc-dl"><a href="/verify/examples/billing-agent.json" download>Download an example Record</a> · <a href="/verify/">Check it in your browser</a><br /><span>Made-up billing agent, signed with a public example key that anyone can use. Demo only: it proves nothing about a real agent.</span></p>
+          </div>
+        </div>
       </section>
 
       <!-- ══════════ § 1 PROBLEM ══════════ -->
@@ -276,10 +279,9 @@ const checked = [
   .rc-market ul { padding-left: 1.1em; }
   .rc-market a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .lg-small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-  .rc-dl { margin: 18px 0 0; font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; text-align: right; }
+  .rc-dl { max-width: none !important; margin: 14px 0 0; font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; }
   .rc-dl a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .rc-dl span { color: var(--ink-3); font-size: .75rem; }
-  @media (max-width: 1000px) { .rc-dl { text-align: left; } }
   .rc-three .rc-link { margin: 10px 0 0; font-size: 1rem; }
   .rc-three .rc-link a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; }
