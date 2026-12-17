@@ -2,10 +2,10 @@
 // The Kyde Record (D-128, D-131, 17.12.2026): one page for the record Kyde
 // keeps per agent. Built like a product page for one core technology:
 // name and sentence, the problem, three technologies, where it works,
-// measured, a closing note. Content is ours; plan in the company repo
+// measured (Joerg 17.12.: no closing note). Content is ours; plan in the company repo
 // (the Kyde Record plan of 17.12.2026). Live with
-// record step 2 (D-129), not before. The measured numbers and the closing
-// note are placeholders until the test report and the note are signed off.
+// record step 2 (D-129), not before. The measured numbers stay a placeholder
+// until Juergen confirms the test report.
 import Base from "../layouts/Base.astro";
 import SiteRail from "../components/SiteRail.astro";
 import Footer from "../components/Footer.astro";
@@ -17,7 +17,6 @@ const nav = [
   { label: "Technology", href: "#technology" },
   { label: "Where it works", href: "#where" },
   { label: "Measured", href: "#measured" },
-  { label: "Note", href: "#note" },
 ];
 
 // Example only: a demo agent, no customer data (plan, limits)
@@ -47,7 +46,7 @@ const where = [
   description="One record per AI agent: what it normally does, what it actually did, and who decided what. Signed into a chain anyone can check offline."
 >
   <div class="lg lg-page">
-    <SiteRail sections={nav} here={{ label: "Record", href: "/record/" }} />
+    <SiteRail sections={nav} />
 
     <main class="lg-main">
       <header class="lg-mast">
@@ -119,16 +118,7 @@ const where = [
             </dl>
           </div>
         </div>
-      </section>
 
-      <!-- ══════════ § 5 NOTE ══════════ -->
-      <section class="lg-sec" id="note">
-        <div class="lg-feature">
-          <h2 class="lg-h2"><span class="lg-par">§ 5 · A note</span>Why we keep a record.</h2>
-          <div class="lg-body rc-note">
-            <p>A short note from the founder follows here.</p>
-          </div>
-        </div>
         <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start free &rarr;</a> <a href="/pricing/" class="lg-btn">Pricing</a></p>
       </section>
     </main>
@@ -161,7 +151,6 @@ const where = [
   .rc-nums div { border-top: 1px solid var(--ink); padding-top: 12px; }
   .rc-nums dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .rc-nums dd { margin: 8px 0 0; font-size: 1.5rem; color: var(--ink-3); }
-  .rc-note p { font-style: italic; color: var(--ink-3); }
   @media (max-width: 1000px) {
     .rc-hero-grid, .rc-three, .rc-where { grid-template-columns: minmax(0, 1fr); }
   }
