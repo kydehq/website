@@ -9,7 +9,7 @@ import { SERVICES } from './src/data/features.ts';
 export default defineConfig({
   site: 'https://kyde.com',
   // /products and /platform became /control on 2026-12-02 (Joerg, option A):
-  // Kyde Score is the home page, Kyde Control has its own page. GitHub Pages
+  // Hosted Kyde is the home page, Kyde Control has its own page. GitHub Pages
   // serves static files only, so Astro emits a meta refresh page with a
   // canonical link for each, not an HTTP 301.
   redirects: {
@@ -38,7 +38,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Kyde Docs',
-      description: 'Documentation for Kyde Score and Kyde Control: quickstarts, API, MCP, limits, deployment, and reference.',
+      description: 'Documentation for Kyde and Kyde Control: quickstarts, API, MCP, limits, deployment, and reference.',
       // The marketing site owns the homepage and 404; Starlight only serves /docs/**
       disable404Route: true,
       favicon: '/favicon.svg?v=4',
@@ -63,7 +63,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', slug: 'docs' },
         {
-          label: 'Kyde Score',
+          label: 'Kyde, hosted',
           items: [
             { label: 'Overview', slug: 'docs/score' },
             { label: 'Quickstart', slug: 'docs/score/quickstart' },

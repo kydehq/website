@@ -1,9 +1,9 @@
 ---
 title: "For agents"
-description: "Let an AI agent set up Kyde Score by itself: one sentence, the skill file, the Claude Code plugin, the MCP server and llms.txt."
+description: "Let an AI agent set up Kyde by itself: one sentence, the skill file, the Claude Code plugin, the MCP server and llms.txt."
 ---
 
-Kyde Score is built so an agent can set it up for its human. Pick one way.
+Kyde is built so an agent can set it up for its human. Pick one way.
 
 ## One sentence
 

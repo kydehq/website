@@ -1,6 +1,6 @@
 ---
 title: "Limits and privacy"
-description: "Kyde Score free tier limits as the service enforces them, what happens over quota, what is stored, retention and deletion."
+description: "Kyde free tier limits as the service enforces them, what happens over quota, what is stored, retention and deletion."
 ---
 
 ## Limits

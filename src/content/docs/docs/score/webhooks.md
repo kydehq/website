@@ -1,9 +1,9 @@
 ---
 title: "Webhooks"
-description: "Kyde Score webhooks: the events and their fields, verifying the signature, Slack in one step, the test alert, the delivery log and the retry rules."
+description: "Kyde webhooks: the events and their fields, verifying the signature, Slack in one step, the test alert, the delivery log and the retry rules."
 ---
 
-Kyde Score sends you a POST when one of your agents changes. A webhook serves every agent under the key. Each event names its agent in `service_name`.
+Kyde sends you a POST when one of your agents changes. A webhook serves every agent under the key. Each event names its agent in `service_name`.
 
 ## Set it up
 

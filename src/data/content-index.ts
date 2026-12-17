@@ -461,7 +461,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "AI Agent Drift Detection",
-    summary: "How to detect drift in AI agents in production: hijacked agents, loops and silent changes after updates, and how Kyde Score turns them into a score per agent and an alert.",
+    summary: "How to detect drift in AI agents in production: hijacked agents, loops and silent changes after updates, and how Kyde turns them into a score per agent and an alert.",
     href: "/agent-drift-detection/",
   },
   {

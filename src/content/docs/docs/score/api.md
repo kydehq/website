@@ -1,6 +1,6 @@
 ---
 title: "API"
-description: "Kyde Score API: create, change and delete keys, OTLP ingest, read scores, the response format and the band-change webhook."
+description: "Kyde API: create, change and delete keys, OTLP ingest, read scores, the response format and the band-change webhook."
 ---
 
 Base URL: `https://score.kyde.com`. Authentication: the `x-kyde-key` header. Machine-readable schema: [openapi.json](https://score.kyde.com/openapi.json), interactive reference: [score.kyde.com/docs](https://score.kyde.com/docs).

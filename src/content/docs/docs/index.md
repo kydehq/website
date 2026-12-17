@@ -1,16 +1,16 @@
 ---
 title: "Kyde Docs"
-description: "Documentation for Kyde Score, the hosted behavioral score for AI agents, and Kyde Control, which stops agents in your network. Quickstarts, API, MCP, limits, deployment."
+description: "Documentation for Kyde, the hosted behavioral score for AI agents, and Kyde Control, which stops agents in your network. Quickstarts, API, MCP, limits, deployment."
 ---
 
 Kyde gives every AI agent a behavioral score. It learns how each agent normally works, scores every task against that, and tells you when an agent stops behaving like itself.
 
 | | What it does | Start |
 | --- | --- | --- |
-| **Kyde Score** | Hosted, free to start. Send OpenTelemetry, get a 0 to 100 score per agent. Alerts by email and webhook when an agent changes band. | [Quickstart](/docs/score/quickstart/) |
+| **Kyde, hosted** | Hosted, free to start. Send OpenTelemetry, get a 0 to 100 score per agent. Alerts by email and webhook when an agent changes band. | [Quickstart](/docs/score/quickstart/) |
 | **Kyde Control** | Runs in your network on the Kyde Gateway. Sits in the agent's path, stops and quarantines on a band change, writes a signed record. | [Overview](/docs/control/) |
 
-Most teams start with Kyde Score on one agent and add Kyde Control for the agents they need to stop.
+Most teams start with hosted Kyde on one agent and add Kyde Control for the agents they need to stop.
 
 ## Set up with your agent
 
@@ -24,7 +24,7 @@ The agent reads the skill, creates a key, sets the environment variables and che
 
 For agents that read docs themselves: [llms.txt](https://score.kyde.com/llms.txt) · MCP server at `https://score.kyde.com/mcp`.
 
-## Kyde Score
+## Kyde, hosted
 
 | Guide | Covers |
 | --- | --- |
@@ -49,5 +49,5 @@ For agents that read docs themselves: [llms.txt](https://score.kyde.com/llms.txt
 | Repository | What is in it |
 | --- | --- |
 | [kydehq/gateway](https://github.com/kydehq/gateway) | Kyde Control, the open-source gateway (sandbox edition) |
-| [kydehq/behavioral-drift-detection](https://github.com/kydehq/behavioral-drift-detection) | The open drift detectors Kyde Score runs |
+| [kydehq/behavioral-drift-detection](https://github.com/kydehq/behavioral-drift-detection) | The open drift detectors Kyde runs |
 | [kydehq/kyde-score-skill](https://github.com/kydehq/kyde-score-skill) | The setup skill and MCP config for coding agents |

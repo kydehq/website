@@ -141,9 +141,9 @@ const loopRows = [
               With the tool name and a parameter digest on every call, a loop becomes a simple, deterministic rule: the same tool with the same digest, called back to back within one run. It needs no learning period and no model to judge it, so it works from the very first task.
             </p>
 
-            <h2>How Kyde Score handles loops</h2>
+            <h2>How Kyde handles loops</h2>
             <p>
-              Kyde Score counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one task. A different call in between, or a call without a digest, starts the count again. Loop detection does not wait for a baseline, so it works from the first task:
+              Kyde counts consecutive calls with the same tool and the same parameter digest (<code>kyde.args.digest</code>) within one task. A different call in between, or a call without a digest, starts the count again. Loop detection does not wait for a baseline, so it works from the first task:
             </p>
             <div class="not-prose loop-table-wrap">
               <table class="loop-table">
@@ -177,9 +177,9 @@ const loopRows = [
             </p>
 
             <div class="not-prose mt-12 border border-line-0 bg-bg-1 p-8">
-              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde Score</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3">Kyde</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde Score flags an agent that repeats the same call: from three identical calls in a row it raises an alarm, from ten it marks the task as runaway. It works from the first task, reads only a hash of the parameters, and sends a signed webhook when the score changes band.
+                Kyde flags an agent that repeats the same call: from three identical calls in a row it raises an alarm, from ten it marks the task as runaway. It works from the first task, reads only a hash of the parameters, and sends a signed webhook when the score changes band.
               </p>
               <a
                 href="/score/"

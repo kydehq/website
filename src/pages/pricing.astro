@@ -100,13 +100,13 @@ const limits = [
 
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
-  { q: "Does Kyde stop my agents?", a: "Kyde Score detects, alerts and keeps the evidence. It does not step into a run, on any plan. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
+  { q: "Does Kyde stop my agents?", a: "Kyde detects, alerts and keeps the evidence. It does not step into a run, on any plan. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
   { q: "What does \"detects from the first day\" mean?", a: "On Free, Kyde learns an agent from its first 30 tasks before it scores. On Pro it can start from the agent's old logs, or from the baseline of a similar agent of yours, so it knows what is normal on the first day." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
   { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
   { q: "Why is nothing billed yet?", a: "Kyde is currently in Early Access. You can request Pro or Team features today and we will switch them on for your key at no cost. We will give you advance notice before billing starts. No surprise charges." },
   { q: "How is Kyde Control priced?", a: "From €1,990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
-  { q: "Where does my data go?", a: "Kyde Score is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
+  { q: "Where does my data go?", a: "Kyde is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
 ];
 
 // Ledger layout of the home (Joerg 16.12.2026); the rail lists this page's parts.
@@ -122,7 +122,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 ---
 
 <Base
-  title="Pricing: Kyde Score and Kyde Control"
+  title="Pricing: Kyde and Kyde Control"
   description="Flat pricing, no per-trace tax. Start free with up to 100,000 records a day. Pro €49 and Team €299 a month, Kyde Control from €1,990 a month."
 >
   <div class="lg lg-page kx">

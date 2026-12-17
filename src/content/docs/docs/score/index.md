@@ -1,9 +1,9 @@
 ---
-title: "Kyde Score"
-description: "How Kyde Score works: a per-agent baseline from the first 30 tasks over at least 3 days, deterministic detectors, a 0 to 100 score per task and three bands."
+title: "Kyde, hosted"
+description: "How Kyde works: a per-agent baseline from the first 30 tasks over at least 3 days, deterministic detectors, a 0 to 100 score per task and three bands."
 ---
 
-Kyde Score is a hosted service at `score.kyde.com`. Your agents send OpenTelemetry. Kyde learns each agent's normal behavior and scores every later task against it.
+Kyde is a hosted service at `score.kyde.com`. Your agents send OpenTelemetry. Kyde learns each agent's normal behavior and scores every later task against it.
 
 ## How it works
 

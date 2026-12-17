@@ -30,7 +30,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "behavioral-drift",
     de: "de/wissen/behavioral-drift",
-    sourceHash: "453f52852be9136a",
+    sourceHash: "a15bee257f70bc41",
     note: "Dieselbe Argumentation in zwei Sprachen, nicht zwei eigenständige Texte: die Befunde sind dieselben und jede Zahl ist gegen dieselbe Arbeit geprüft. Übersetzt wird sie, weil sie an Forschung und an Artikel 72 hängt statt an unserem Produkt, also selten veraltet, und weil KI-MIG und BaFin deutsches Publikum sind.",
   },
   {
@@ -42,7 +42,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "blog/genai-semantic-conventions-drift",
     de: "de/wissen/opentelemetry-genai-konventionen",
-    sourceHash: "c72e13651345fe36",
+    sourceHash: "0a1099494d51239b",
     note: "Gekürzte Übertragung derselben Argumentation. Sie hängt an einer offenen Spezifikation statt an unserem Produkt, und deutsche Plattform- und Observability-Teams suchen auf Deutsch danach.",
   },
   {
@@ -54,13 +54,13 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "blog/drcf-agentic-ai-foresight",
     de: "de/wissen/drcf-agentic-ai",
-    sourceHash: "2a71c1e5428762f3",
+    sourceHash: "067c85ad48dadb61",
     note: "Gekürzte Übertragung. Das DRCF-Papier ist britisch, wird aber in deutschen Compliance-Teams gelesen. Die Seite sagt offen, dass wir es über Kanzleizusammenfassungen kennen.",
   },
   {
     en: "blog/agent-goal-hijacking",
     de: "de/wissen/agent-goal-hijacking",
-    sourceHash: "d9aea2e2f0be0167",
+    sourceHash: "59e4d582460c9612",
     note: "Gekürzte Übertragung. Hängt an OWASP ASI01 statt an unserem Produkt, und der englische Fachbegriff wird auch auf Deutsch gesucht.",
   },
   {
@@ -84,32 +84,32 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "agent-prompt-injection-detection",
     de: "de/wissen/prompt-injection-erkennen",
-    sourceHash: "34e5fae4fa489f5a",
-    note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Hängt an OWASP und an der Erkennungslogik von Kyde Score, beides in beiden Sprachen gleich, deshalb der Hash.",
+    sourceHash: "08a9618b4a783866",
+    note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Hängt an OWASP und an der Erkennungslogik von Kyde, beides in beiden Sprachen gleich, deshalb der Hash.",
   },
   {
     en: "agent-loop-detection",
     de: "de/wissen/agent-endlosschleife-erkennen",
-    sourceHash: "e5690141a098f6e2",
-    note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde Score (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
+    sourceHash: "b4ead69a57445add",
+    note: "Kernseite in der Sprache des Problems (SEO-Plan 07.11.2026). Nennt die Schwellen aus dem Code von Kyde (3 und 10 Aufrufe), die in beiden Sprachen gleich bleiben müssen.",
   },
   {
     en: "rogue-ai-agents",
     de: "de/wissen/rogue-ai-agents-erkennen",
-    sourceHash: "6d921e2438442c8d",
+    sourceHash: "441dea122563680d",
     note: "Hauptseite der Problem-Seiten (SEO-Plan 07.11.2026). Verteilt auf Injection, Schleife, Drift und Kill Switch, die alle zweisprachig sind.",
   },
   {
     en: "ai-agent-kill-switch",
     de: "de/wissen/kill-switch-ki-agenten",
-    sourceHash: "b63ecb95e469bc5e",
+    sourceHash: "bc11ae0cbb49b51e",
     note: "Für Security und Einkauf, führt zum Gateway beim Kunden. Die Funktionsaussagen sind gegen Code und Handbuch des Gateway geprüft und müssen in beiden Sprachen gleich bleiben.",
   },
   {
     en: "llm-as-judge-vs-deterministic-detectors",
     de: "de/wissen/llm-as-judge-vs-deterministische-detektoren",
-    sourceHash: "124dd2c765928c9f",
-    note: "Für technische Entscheider. Hängt an Forschung (Zheng et al. 2023) und an der Methode von Kyde Score, beides ändert sich selten.",
+    sourceHash: "fb9ef955780ea392",
+    note: "Für technische Entscheider. Hängt an Forschung (Zheng et al. 2023) und an der Methode von Kyde, beides ändert sich selten.",
   },
   {
     en: "company",

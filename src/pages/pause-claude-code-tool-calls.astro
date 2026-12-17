@@ -54,7 +54,7 @@ const decisions = [
 const faq = [
   { q: "What is the difference between deny and ask in a PreToolUse hook?", a: "Deny stops the call and shows your reason to Claude. Ask shows the call to the person at the terminal, who confirms or rejects it. Ask needs someone watching the session; deny does not." },
   { q: "Can I write my own hook instead of using Kyde?", a: "Yes. A hook is any command that reads the call as JSON and returns a decision, and a fixed rule such as blocking rm -rf takes a few lines. Write your own hook when a fixed rule should stop a call. Kyde adds what a fixed rule cannot: the baseline it learns from each agent's own tasks, and an alert to the agent and to you when a call leaves it. Kyde's hook does not stop the call." },
-  { q: "Does Kyde pause the call?", a: "No, on no plan. Kyde Score detects, tells the agent and you, and keeps the record. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
+  { q: "Does Kyde pause the call?", a: "No, on no plan. Kyde detects, tells the agent and you, and keeps the record. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
   { q: "What does Kyde see of a call?", a: "The tool name and, for recipient fields such as an IBAN or an email address, only a one-way fingerprint. The secret behind the fingerprint stays on your machine." },
 ];
 
@@ -154,7 +154,7 @@ const faqSchema = {
             <p>The mail and the card in the dashboard ask the same thing, for example “billing-agent sent a bank transfer to a new recipient. Was that OK?” Three answers: <strong>No</strong> records it as a problem, <strong>Yes, this once</strong> closes it, <strong>Yes, from now on</strong> adds it to the baseline. Each answer is kept in the record, with who gave it and when.</p>
           </li>
         </ol>
-        <p class="ph-plans mono">Kyde Score detects and tells. Stopping needs a gateway. <a href="/pricing/">Pricing →</a></p>
+        <p class="ph-plans mono">Kyde detects and tells. Stopping needs a gateway. <a href="/pricing/">Pricing →</a></p>
       </div>
     </section>
 
@@ -163,7 +163,7 @@ const faqSchema = {
         <div class="kicker"><span class="num">04</span><span class="mono">What to know</span></div>
         <ul class="ph-limits">
           <li><strong>Recipients stay on your machine.</strong> Kyde gets only a one-way fingerprint of a recipient. The exact target stays on the agent's machine.</li>
-          <li><strong>No plan pauses a call.</strong> Kyde Score alerts and keeps the record. To stop agents, run Kyde <a href="/control/">as a gateway in your own network</a>, or use another gateway.</li>
+          <li><strong>No plan pauses a call.</strong> Kyde alerts and keeps the record. To stop agents, run Kyde <a href="/control/">as a gateway in your own network</a>, or use another gateway.</li>
           <li><strong>In the session for Claude Code.</strong> The warning in the agent's own context works in Claude Code. Other agents get the alert by mail, webhook and dashboard.</li>
         </ul>
       </div>

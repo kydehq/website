@@ -18,15 +18,15 @@ const faqs = [
     },
     {
         q: "How do you detect drift in an AI agent?",
-        a: "Record the agent's actions, learn what normal looks like for that specific agent, and compare every new run against it. Kyde Score learns from the first 30 tasks over at least 3 days, then runs three deterministic detectors on every later run: one for abrupt shifts, one for gradual drift, and a task contract that flags tools the agent has never used for that task.",
+        a: "Record the agent's actions, learn what normal looks like for that specific agent, and compare every new run against it. Kyde learns from the first 30 tasks over at least 3 days, then runs three deterministic detectors on every later run: one for abrupt shifts, one for gradual drift, and a task contract that flags tools the agent has never used for that task.",
     },
     {
         q: "Can drift detection catch prompt injection?",
-        a: "Not the injected text itself. Kyde Score never sees prompts or page content. What it can catch is the change in behavior that a successful injection usually causes, such as an agent calling a tool it has never used for that task or suddenly making far more calls than usual.",
+        a: "Not the injected text itself. Kyde never sees prompts or page content. What it can catch is the change in behavior that a successful injection usually causes, such as an agent calling a tool it has never used for that task or suddenly making far more calls than usual.",
     },
     {
         q: "Do I need an SDK?",
-        a: "No. Kyde Score reads OpenTelemetry. Harnesses with built-in telemetry, such as Claude Code, only need a few environment variables. For your own agent, any OpenTelemetry exporter works.",
+        a: "No. Kyde reads OpenTelemetry. Harnesses with built-in telemetry, such as Claude Code, only need a few environment variables. For your own agent, any OpenTelemetry exporter works.",
     },
     {
         q: "Why not use an LLM to judge whether an agent drifted?",
@@ -96,7 +96,7 @@ const detectors = [
 
 <Base
     title="AI Agent Drift Detection: Know When an Agent Stops Behaving Like Itself | Kyde"
-    description="How to detect drift in AI agents in production: hijacked agents, loops and silent changes after updates. Kyde Score learns each agent's baseline from OpenTelemetry and alerts on change with deterministic detectors. Free hosted tier."
+    description="How to detect drift in AI agents in production: hijacked agents, loops and silent changes after updates. Kyde learns each agent's baseline from OpenTelemetry and alerts on change with deterministic detectors. Free hosted tier."
 >
     <Fragment slot="head">
         <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -131,7 +131,7 @@ const detectors = [
                         href="/score/"
                         class="inline-flex items-center gap-2 border border-line-0 px-6 py-3.5 text-xs font-mono uppercase tracking-[0.1em] text-ink-1 hover:border-line-1 hover:text-ink-0 transition-all w-fit"
                     >
-                        How Kyde Score works
+                        How Kyde works
                     </a>
                 </div>
 
@@ -185,10 +185,10 @@ const detectors = [
 
                     <div class="max-w-2xl">
                         <h2 class="text-2xl md:text-3xl font-bold tracking-tight leading-[1.1] text-ink-0 mb-6">
-                            How drift detection works in Kyde Score
+                            How drift detection works in Kyde
                         </h2>
                         <p class="text-lg leading-relaxed text-ink-1 mb-6">
-                            Kyde Score reads the OpenTelemetry your agent already emits: which tool was called, when, in which step and with what result. It does not store prompts or payloads. Each agent learns from its first 30 tasks over at least 3 days, and that baseline is then frozen and fingerprinted, so later runs are always measured against the same reference.
+                            Kyde reads the OpenTelemetry your agent already emits: which tool was called, when, in which step and with what result. It does not store prompts or payloads. Each agent learns from its first 30 tasks over at least 3 days, and that baseline is then frozen and fingerprinted, so later runs are always measured against the same reference.
                         </p>
                         <p class="text-lg leading-relaxed text-ink-1 mb-10">
                             Every task after that passes three detectors. Their results combine into a score from 0 to 100: 70 to 100 is normal, 40 to 69 is worth watching, and below 40 the agent is deviating from its own baseline. When the score changes band, Kyde sends a webhook signed with HMAC-SHA256 to the URL you choose.
@@ -231,7 +231,7 @@ const detectors = [
                             A common way to monitor agents is to ask a second language model whether the first one behaved well. That can be useful for reviewing quality, but it has two weaknesses for drift. The judge is itself a model that may change between versions, and it reads the same content that may have misled the agent in the first place.
                         </p>
                         <p class="text-lg leading-relaxed text-ink-1">
-                            Kyde Score keeps language models out of the verdict. The same log always produces the same score, and every score names the baseline and method version it was computed against. In practice, that means an alert can be checked by someone who does not trust Kyde: replay the log and the number comes out the same.
+                            Kyde keeps language models out of the verdict. The same log always produces the same score, and every score names the baseline and method version it was computed against. In practice, that means an alert can be checked by someone who does not trust Kyde: replay the log and the number comes out the same.
                         </p>
                     </div>
 
@@ -254,7 +254,7 @@ const detectors = [
                             What drift detection does not do
                         </h2>
                         <p class="text-lg leading-relaxed text-ink-1">
-                            Kyde Score does not read prompts, so it cannot tell you that a page contained an injection. It tells you that the agent's behavior changed afterwards, which is often the more useful signal because it holds regardless of how the injection was phrased. The drift score also needs a baseline: during its first 30 tasks and at least 3 days, an agent is learning and has no score. Loop detection is the exception. Three identical calls in a row raise an alarm from the first task, provided the agent sends a parameter digest with each tool call.
+                            Kyde does not read prompts, so it cannot tell you that a page contained an injection. It tells you that the agent's behavior changed afterwards, which is often the more useful signal because it holds regardless of how the injection was phrased. The drift score also needs a baseline: during its first 30 tasks and at least 3 days, an agent is learning and has no score. Loop detection is the exception. Three identical calls in a row raise an alarm from the first task, provided the agent sends a parameter digest with each tool call.
                         </p>
                         <p class="text-lg leading-relaxed text-ink-1">
                             The hosted service alerts on every plan; it does not step into a run. Run Kyde in your own network as a gateway and it can stop or quarantine an agent there, as described in the <a href="/docs/" class="underline underline-offset-4 hover:text-ink-0">documentation</a>.
@@ -296,7 +296,7 @@ const detectors = [
                         Try it on one agent
                     </h2>
                     <p class="text-lg leading-relaxed text-ink-1 mb-8">
-                        Kyde Score is free to start. Create a key, set three environment variables and let the agent run. After 30 tasks over at least 3 days it has a baseline, and from then on you get a score per task and a webhook when it changes band.
+                        Kyde is free to start. Create a key, set three environment variables and let the agent run. After 30 tasks over at least 3 days it has a baseline, and from then on you get a score per task and a webhook when it changes band.
                     </p>
                     <a
                         href="https://score.kyde.com"
