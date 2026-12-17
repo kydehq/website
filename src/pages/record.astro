@@ -33,7 +33,7 @@ const parts = [
 const tech = [
   { n: "01", h: "It learns what is normal, per agent.", p: "Kyde watches the first tasks of each agent and keeps what it normally does: which tools, how often, which targets. There are no rules to write. Each agent gets its own baseline, and every version of it stays in the record, with the person who confirmed it." },
   { n: "02", h: "It reports what deviates, and says why.", p: "Kyde scores every task with fixed statistics, no language model. When an agent leaves its baseline, the alert says why in plain words and names the baseline version it was measured against." },
-  { n: "03", h: "It signs every entry into a chain.", p: "Each entry carries the one before it. Change or delete one, and the chain no longer adds up. The check runs offline, with the record file alone, so nobody has to trust Kyde for it." },
+  { n: "03", h: "It signs every entry into a chain.", p: "Each entry carries the one before it. Change or delete one, and the chain no longer adds up. The check runs offline, with the record file alone, so nobody has to trust Kyde for it.", link: { label: "Check a record file →", href: "/verify/" } },
 ];
 
 const where = [
@@ -124,6 +124,7 @@ const checked = [
             </dl>
           </figure>
         </div>
+        <p class="rc-dl"><a href="/verify/examples/billing-agent.json" download>Download an example Record</a> · <a href="/verify/">Check it in your browser</a><br /><span>Made-up billing agent, signed with a public example key that anyone can use. Demo only: it proves nothing about a real agent.</span></p>
       </section>
 
       <!-- ══════════ § 1 PROBLEM ══════════ -->
@@ -146,6 +147,7 @@ const checked = [
               <p class="lg-cap">{t.n}</p>
               <h3>{t.h}</h3>
               <p>{t.p}</p>
+              {t.link && <p class="rc-link"><a href={t.link.href}>{t.link.label}</a></p>}
             </li>
           ))}
         </ol>
@@ -210,7 +212,7 @@ const checked = [
             <details><summary>{q}</summary><p>{a}</p></details>
           ))}
         </div>
-        <p class="rc-aside">On the law itself: <a href="/blog/eu-ai-act-audit-trails/">what the EU AI Act asks of audit trails</a>. Sharing a record with a customer is part of <a href="/pricing/">Team</a>.</p>
+        <p class="rc-aside">On the law itself: <a href="/blog/eu-ai-act-audit-trails/">what the EU AI Act asks of audit trails</a>. Sharing a record with a customer is part of <a href="/pricing/">Team</a>. Have a record file? <a href="/verify/">Check it in your browser</a>; nothing is sent to Kyde.</p>
         <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start free &rarr;</a> <a href="/pricing/" class="lg-btn">Pricing</a></p>
 
         <details class="rc-market" id="market">
@@ -244,7 +246,7 @@ const checked = [
   .rc-three { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
   .rc-three li { border-top: 1px solid var(--ink); padding-top: 18px; }
   .rc-three h3, .rc-where h3 { font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; margin: 12px 0 10px; }
-  .rc-three p:last-child, .rc-where p { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
+  .rc-three p:not(.lg-cap):not(.rc-link), .rc-where p { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
   .rc-where { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
   .rc-where li { border-top: 1px solid var(--rule); padding: 20px 0 26px; }
   .rc-where h3 { margin-top: 0; }
@@ -274,6 +276,12 @@ const checked = [
   .rc-market ul { padding-left: 1.1em; }
   .rc-market a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .lg-small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .rc-dl { margin: 18px 0 0; font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; text-align: right; }
+  .rc-dl a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .rc-dl span { color: var(--ink-3); font-size: .75rem; }
+  @media (max-width: 1000px) { .rc-dl { text-align: left; } }
+  .rc-three .rc-link { margin: 10px 0 0; font-size: 1rem; }
+  .rc-three .rc-link a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; }
   .rc-nums div { border-top: 1px solid var(--ink); padding-top: 12px; }
   .rc-nums dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
