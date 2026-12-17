@@ -1,0 +1,82 @@
+---
+// Guide B of the record package (3.4): keyword "tamper-evident logs".
+// Technical readers. Local; per the package it goes live only after
+// KYDE-566 and the check page of record step 2 (D-129).
+import RecordGuide from "../components/RecordGuide.astro";
+
+const nav = [
+  { label: "Evident and proof", href: "#evident" },
+  { label: "How it is built", href: "#built" },
+  { label: "Checking it", href: "#check" },
+  { label: "The limit", href: "#limit" },
+  { label: "Related standards", href: "#standards" },
+];
+const WIMSE = "https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims";
+---
+<RecordGuide
+  title="Tamper-Evident Logs for AI Agents, Checked Offline"
+  description="How a signed hash chain makes an AI agent's log tamper-evident, what it proves and what it does not, and how to check it offline."
+  cap="Guide · Integrity"
+  h1="Tamper-evident logs for AI agents"
+  lead="A log is only evidence if a change to it would show. Here is how a signed chain does that, and where it stops."
+  nav={nav}
+>
+  <section class="lg-sec" id="evident">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 1</span>Tamper-evident, and what it proves.</h2>
+      <div class="lg-body">
+        <p>Tamper-proof would mean nobody can change the log. No log stored on a computer can promise that. Tamper-evident means something smaller and more useful: if anyone changes or deletes an entry, it shows.</p>
+        <p>A chain proves that the entries you hold were not altered after they were signed. On its own it does not prove that the operator left nothing out. That is why each entry also carries a running number per agent, and why a pause in the data becomes an entry of its own. A missing number, or a gap, stands out.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="built">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 2</span>How the chain is built.</h2>
+      <div class="lg-body">
+        <ul class="rg-list">
+          <li><b>Canonical JSON.</b> Each entry is written in one fixed byte order, so the same entry always gives the same bytes.</li>
+          <li><b>Ed25519 signature.</b> Kyde signs those bytes with its private key.</li>
+          <li><b>Each entry carries the one before it.</b> The previous signature is part of the signed content. Change one entry, and every later one no longer adds up.</li>
+          <li><b>A running number per agent.</b> Entry 1,284 follows 1,283. A missing number is visible without any key.</li>
+        </ul>
+        <p>The IETF draft on agent identity asks the same of agents in general:</p>
+        <blockquote class="rg-quote">Audit records MUST be tamper-evident.<cite><a href={WIMSE}>IETF draft-ietf-wimse-aims</a></cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="check">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 3</span>Checking it without trusting us.</h2>
+      <div class="lg-body">
+        <p>The check needs two things: the record file and Kyde's public keys, published as a JSON Web Key Set. With both, anyone can check every signature and every link of the chain on their own machine, offline, without a Kyde account.</p>
+        <p>For people who do not want to run a script, the same check will run in the browser, on the file you drop in. The file does not leave your machine.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="limit">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 4</span>The limit, said plainly.</h2>
+      <div class="lg-body">
+        <p>Today the chain is known only to Kyde. Kyde could, in theory, keep a second version of a chain and show different people different ones. The usual answer is to anchor the head of the chain outside, with a trusted timestamp or with independent witnesses. That is planned for the record. We give no date yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="standards">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 5</span>Related standards.</h2>
+      <div class="lg-body">
+        <ul class="rg-list">
+          <li><b><a href="https://www.rfc-editor.org/rfc/rfc9943.html">SCITT, RFC 9943</a>:</b> an architecture for signed statements in a transparency service, with receipts as proof of inclusion.</li>
+          <li><b><a href="https://c2sp.org/tlog-checkpoint">Transparency log checkpoints</a>:</b> a common format to publish the head of a log so witnesses can co-sign it.</li>
+          <li><b><a href="https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html">C2PA</a>:</b> content credentials for media, a good pattern for stating what a record includes and what it leaves out.</li>
+        </ul>
+        <p>What goes into each entry is covered in <a href="/ai-agent-audit-trail/">AI agent audit trail</a>.</p>
+      </div>
+    </div>
+  </section>
+</RecordGuide>

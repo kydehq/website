@@ -15,8 +15,11 @@ const nav = [
   { label: "The record", href: "#record" },
   { label: "Problem", href: "#problem" },
   { label: "Technology", href: "#technology" },
+  { label: "Record and audit log", href: "#audit-log" },
+  { label: "Every entry", href: "#entry" },
   { label: "Where it works", href: "#where" },
   { label: "Measured", href: "#measured" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 // Example only: a demo agent, no customer data (plan, limits)
@@ -29,7 +32,7 @@ const parts = [
 
 const tech = [
   { n: "01", h: "It learns what is normal, per agent.", p: "Kyde watches the first tasks of each agent and keeps what it normally does: which tools, how often, which targets. There are no rules to write. Each agent gets its own baseline, and every version of it stays in the record, with the person who confirmed it." },
-  { n: "02", h: "It reports what deviates, and anyone can recompute it.", p: "Kyde scores every task with fixed statistics, no language model. When an agent leaves its baseline, the alert says why in plain words. The same data gives the same result, so an auditor can run the numbers again and arrive where Kyde did." },
+  { n: "02", h: "It reports what deviates, and says why.", p: "Kyde scores every task with fixed statistics, no language model. When an agent leaves its baseline, the alert says why in plain words and names the baseline version it was measured against." },
   { n: "03", h: "It signs every entry into a chain.", p: "Each entry carries the one before it. Change or delete one, and the chain no longer adds up. The check runs offline, with the record file alone, so nobody has to trust Kyde for it." },
 ];
 
@@ -39,12 +42,59 @@ const where = [
   { h: "Export for auditors", p: "One agent or all of them, for a time span, as PDF for people, and as JSON and OSCAL for tools. Content and counts are the same in every format." },
   { h: "An agent asks its own record", p: "Over Kyde's MCP server an agent can look up its own record: is this action normal for me? If not, it can ask its person first. Kyde gives the answer; it does not step in." },
 ];
+
+// Record and audit log (marketing package 1.3, four rows)
+const vs = [
+  { k: "Unit", a: "Events of one platform", r: "One record per agent" },
+  { k: "Time", a: "One timestamp", r: "When it happened and when Kyde saw it, apart" },
+  { k: "Gaps", a: "Go unnoticed", r: "Entries of their own, with start and end" },
+  { k: "Integrity", a: "Platform storage, mechanism mostly not disclosed", r: "A signed chain, checked offline with the file alone" },
+];
+
+// What every entry holds (research §5, AU-3 as checklist)
+const fields = [
+  ["What", "the type of event, from a fixed list"],
+  ["When it happened", "time of the event, in UTC"],
+  ["When Kyde saw it", "time of detection, in UTC"],
+  ["Where", "the agent and the service it runs in"],
+  ["Source", "OpenTelemetry, MCP or a hook"],
+  ["Outcome", "what the event led to"],
+  ["Who", "the person who answered, as a pseudonym"],
+  ["Role", "the role that person held at the time"],
+  ["Why", "the reason they gave"],
+  ["Control ID", "your own control ID, from your control matrix"],
+];
+
+const faqs = [
+  { q: "Does the Kyde Record make us compliant with the EU AI Act?", a: "No tool does that alone. Article 12 asks for automatic logs for high-risk AI systems. The record adds the baseline, the decisions and a signed chain, which gives your evidence more weight." },
+  { q: "Can Kyde change an entry?", a: "Not without breaking the chain. Anyone can check that offline, with the record file alone." },
+  { q: "What if Kyde stops receiving data?", a: "The gap becomes an entry of its own, with its start and end." },
+  { q: "Does Kyde see prompts?", a: "No. Kyde reads metadata only: which tool, when, how often, with what outcome." },
+  { q: "Who is the person in a decision?", a: "The person who answered, as declared in Kyde. The chain stores a pseudonym; names stay with you." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+
+// What we found in the market (D-135): footnote only, names only here,
+// each with its public source and the date we read it.
+const checked = [
+  { n: "Drata, AI Agent Governance", f: "Chain of custody described as tamper-evident; mechanism not disclosed", u: "https://drata.com/blog/introducing-ai-agent-governance" },
+  { n: "OneTrust, Agent Governance", f: "Policy version per action, exceptions with owners and expiry dates; nothing on integrity", u: "https://www.onetrust.com/solutions/ai-governance/agent-governance/" },
+  { n: "Datadog, Audit Trail", f: "Export as CSV or archive, 90 days; agent and delegating person as separate fields", u: "https://docs.datadoghq.com/account_management/audit_trail/" },
+  { n: "Microsoft Agent 365 and Purview", f: "Audit an agent instance like a user, with owner and agent ID; platform log", u: "https://learn.microsoft.com/en-us/purview/ai-agent-365" },
+];
 ---
 
 <Base
-  title="The Kyde Record: the living record of what your AI agents do"
+  title="The Kyde Record: a signed audit trail per AI agent"
   description="One record per AI agent: what it normally does, what it actually did, and who decided what. Signed into a chain anyone can check offline."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
   <div class="lg lg-page">
     <SiteRail sections={nav} />
 
@@ -94,21 +144,46 @@ const where = [
         </ol>
       </section>
 
-      <!-- ══════════ § 3 WHERE IT WORKS ══════════ -->
+      <!-- ══════════ § 3 RECORD AND AUDIT LOG ══════════ -->
+      <section class="lg-sec" id="audit-log">
+        <h2 class="lg-h2"><span class="lg-par">§ 3 · Record and audit log</span>Keep your audit log. The record sits next to it.</h2>
+        <p class="lg-small">Audit logs tell you what happened on a platform. The Kyde Record tells you, per agent, what was normal, what deviated and who decided what, and it holds up when someone checks it. <a href="#market">What we found in the market</a></p>
+        <table class="rc-vs">
+          <thead><tr><th scope="col"><span class="sr-only">Aspect</span></th><th scope="col">Audit log, as usual</th><th scope="col">Kyde Record</th></tr></thead>
+          <tbody>
+            {vs.map((x) => (<tr><th scope="row">{x.k}</th><td data-l="Audit log">{x.a}</td><td data-l="Kyde Record">{x.r}</td></tr>))}
+          </tbody>
+        </table>
+        <p class="rc-aside">More on the question: <a href="/ai-agent-audit-trail/">what an AI agent audit trail needs</a>, <a href="/tamper-evident-agent-logs/">how a signed chain makes logs tamper-evident</a>, and <a href="/auditing-ai-agents/">the evidence auditors ask for</a>.</p>
+      </section>
+
+      <!-- ══════════ § 4 EVERY ENTRY ══════════ -->
+      <section class="lg-sec" id="entry">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 4 · Every entry</span>What every entry holds.</h2>
+          <div class="lg-body">
+            <dl class="rc-fields">
+              {fields.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+            </dl>
+            <p>The fields follow the audit record checklist of NIST SP 800-53, control AU-3. Every entry also carries the one before it and its own number per agent, so a missing entry stands out.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ § 5 WHERE IT WORKS ══════════ -->
       <section class="lg-sec" id="where">
-        <h2 class="lg-h2"><span class="lg-par">§ 3 · Where it works</span>One record, four places.</h2>
+        <h2 class="lg-h2"><span class="lg-par">§ 5 · Where it works</span>One record, four places.</h2>
         <ul class="rc-where">
           {where.map((w) => (
             <li><h3>{w.h}</h3><p>{w.p}</p></li>
           ))}
         </ul>
-        <p class="rc-aside">Kyde keeps the record and does not intervene in a run. To stop or quarantine an agent, use a gateway in its path, such as <a href="/control/">Kyde Control</a>.</p>
       </section>
 
       <!-- ══════════ § 4 MEASURED ══════════ -->
       <section class="lg-sec" id="measured">
         <div class="lg-feature">
-          <h2 class="lg-h2"><span class="lg-par">§ 4 · Measured</span>Numbers from the test report.</h2>
+          <h2 class="lg-h2"><span class="lg-par">§ 6 · Measured</span>Numbers from the test report.</h2>
           <div class="lg-body">
             <p>We test the detection on a test ground with known incidents and compare it with simple fixed rules. The numbers appear here once the report is reviewed.</p>
             <dl class="rc-nums">
@@ -118,8 +193,29 @@ const where = [
             </dl>
           </div>
         </div>
+      </section>
 
+      <!-- ══════════ FAQ ══════════ -->
+      <section class="lg-sec" id="faq">
+        <h2 class="lg-h2"><span class="lg-par">Questions</span>Asked about the record.</h2>
+        <div class="rc-faq">
+          {faqs.map(({ q, a }) => (
+            <details><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+        <p class="rc-aside">On the law itself: <a href="/blog/eu-ai-act-audit-trails/">what the EU AI Act asks of audit trails</a>. Sharing a record with a customer is part of <a href="/pricing/">Team</a>.</p>
         <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start free &rarr;</a> <a href="/pricing/" class="lg-btn">Pricing</a></p>
+
+        <details class="rc-market" id="market">
+          <summary>What we found in the market</summary>
+          <p>Checked in December 2026, from public product pages and documentation.</p>
+          <p><b>Usual</b> at every provider we checked: an event log, export as CSV, JSON or to a SIEM, mapping to frameworks, an owner per agent, a portal for auditors, short retention.</p>
+          <p><b>Rare:</b> the person the agent acted for, a workload ID, the policy version per action, exceptions with an expiry date.</p>
+          <p><b>Not documented:</b> No provider we checked documents a signed record per agent with published keys that anyone can check offline, separate times for occurrence and detection, gaps as entries of their own, versioned baselines with who adopted and confirmed them, OSCAL export, or metadata only.</p>
+          <ul>
+            {checked.map((c) => (<li><a href={c.u} rel="noopener">{c.n}</a>: {c.f}. Read December 2026.</li>))}
+          </ul>
+        </details>
       </section>
     </main>
   </div>
@@ -147,6 +243,30 @@ const where = [
   .rc-where h3 { margin-top: 0; }
   .rc-aside { margin: 18px 0 0; font-size: 1rem; color: var(--ink-2); max-width: 62ch; }
   .rc-aside a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .rc-vs { width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.45; }
+  .rc-vs th, .rc-vs td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-top: 1px solid var(--rule); }
+  .rc-vs thead th { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; border-top: 1px solid var(--ink); }
+  .rc-vs tbody th { font-family: var(--font-mono); font-size: .75rem; font-weight: 400; color: var(--ink-3); width: 16%; padding-top: 17px; }
+  .rc-vs td:first-of-type { color: var(--ink-2); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rc-fields { margin: 0 0 20px; }
+  .rc-fields div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .rc-fields dt { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); padding-top: 3px; }
+  .rc-fields dd { margin: 0; font-size: 1.0625rem; }
+  .rc-faq details { border-top: 1px solid var(--rule); }
+  .rc-faq details:last-child { border-bottom: 1px solid var(--rule); }
+  .rc-faq summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; padding: 16px 0; list-style: none; }
+  .rc-faq summary::-webkit-details-marker, .rc-market summary::-webkit-details-marker { display: none; }
+  .rc-faq summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--ink-3); }
+  .rc-faq details[open] summary::after { content: "–"; }
+  .rc-faq p { margin: 0 0 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 62ch; }
+  .rc-market { margin-top: clamp(56px, 6vw, 88px); border-top: 1px solid var(--rule); padding-top: 14px; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); max-width: 72ch; }
+  .rc-market summary { cursor: pointer; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .04em; color: var(--ink-3); list-style: none; }
+  .rc-market summary::before { content: "↳ "; }
+  .rc-market p, .rc-market ul { margin: 12px 0 0; }
+  .rc-market ul { padding-left: 1.1em; }
+  .rc-market a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .lg-small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; }
   .rc-nums div { border-top: 1px solid var(--ink); padding-top: 12px; }
   .rc-nums dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
@@ -156,6 +276,11 @@ const where = [
   }
   @media (max-width: 520px) {
     .rc-nums { grid-template-columns: minmax(0, 1fr); }
-    .rc-spec dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .rc-spec dl div, .rc-fields div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .rc-vs thead { display: none; }
+    .rc-vs tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); padding: 10px 0; }
+    .rc-vs tbody th { grid-column: 1 / -1; width: auto; padding: 0 0 6px; border: 0; }
+    .rc-vs td { border: 0; padding: 0 12px 0 0; font-size: 1rem; }
+    .rc-vs td::before { content: attr(data-l); display: block; font-family: var(--font-mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
   }
 </style>

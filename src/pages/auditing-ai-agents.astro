@@ -1,0 +1,87 @@
+---
+// Guide C of the record package (3.5): keyword "auditing ai agents".
+// For auditors, internal audit and compliance: what to ask for. Local,
+// live with record step 2 (D-129).
+import RecordGuide from "../components/RecordGuide.astro";
+
+const nav = [
+  { label: "Who, with what authority", href: "#who" },
+  { label: "What was reviewed", href: "#what" },
+  { label: "Was anything changed", href: "#changed" },
+  { label: "Can it be repeated", href: "#repeat" },
+  { label: "Financial sector", href: "#finance" },
+  { label: "Control IDs", href: "#control" },
+];
+const SAPA = "https://pcaobus.org/Standards/QandA/10-24-2013_SAPA_11.pdf";
+const AS1105 = "https://assets.pcaobus.org/pcaob-dev/docs/default-source/rulemaking/docket-052/pcaob-release-no-2025-004.pdf";
+const IIA = "https://www.theiia.org/en/content/artificial-intelligence/tools/assurance-framework/";
+const RTS = "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj";
+---
+<RecordGuide
+  title="Auditing AI Agents: The Evidence Auditors Ask For | Kyde"
+  description="What auditors ask of AI agent controls: who decided with what authority, what was reviewed, whether data was changed, and if it can be repeated."
+  cap="Guide · Audit"
+  h1="Auditing AI agents: the evidence auditors ask for"
+  lead="Auditors ask four questions about any control. With agents, the answers have to come from the record of each agent."
+  nav={nav}
+>
+  <section class="lg-sec" id="who">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">1</span>Who decided, with what authority?</h2>
+      <div class="lg-body">
+        <p>Auditors assess whether the person who performs a control has <q>the necessary authority and competence to perform the control effectively</q> (<a href={SAPA}>PCAOB Staff Audit Practice Alert No. 11</a>). Internal audit working papers name the people who did and supervised the work (<a href={IIA}>IIA, Global Internal Audit Standards 14.6</a>).</p>
+        <p><b>In the record:</b> who holds which role for an agent is an entry of its own, with the date it began and ended. Each decision carries the person as a pseudonym and the role they held at that moment.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="what">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">2</span>What was reviewed, and why was it decided?</h2>
+      <div class="lg-body">
+        <blockquote class="rg-quote">Verifying that a review was signed off provides little or no evidence by itself about the control's effectiveness.<cite><a href={SAPA}>PCAOB Staff Audit Practice Alert No. 11</a></cite></blockquote>
+        <p><b>In the record:</b> every decision carries the reason given and points to the exact event it answered. An auditor sees the alert, the answer, and the ground for it in one place.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="changed">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">3</span>Was anything changed?</h2>
+      <div class="lg-body">
+        <p>Since fiscal years beginning on 15 December 2025, PCAOB AS 1105.10A has auditors consider whether electronic information was modified by the company (<a href={AS1105}>PCAOB Release 2025-004</a>).</p>
+        <p><b>In the record:</b> entries form a signed chain. The auditor checks it offline, with the record file and the published keys. A change or a deletion shows. See <a href="/tamper-evident-agent-logs/">tamper-evident logs for AI agents</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="repeat">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">4</span>Can someone else repeat it?</h2>
+      <div class="lg-body">
+        <p>Another auditor must be able to repeat the work and <q>derive the same engagement results</q> (<a href={IIA}>IIA, Global Internal Audit Standards 14.6</a>). For agents, that requires knowing what the agent was judged against.</p>
+        <p><b>In the record:</b> every alert names the baseline version and the method version it was measured with. Every version of the baseline stays in the record, with who adopted and who confirmed it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="finance">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">Finance</span>The financial sector.</h2>
+      <div class="lg-body">
+        <p>Under DORA, the <a href={RTS}>Delegated Regulation 2024/1774</a> asks firms to log, for each detected anomalous activity, the date and time of occurrence, the date and time of detection and its type (Article 23(4)), and to protect logs against tampering (Articles 12(2)(d) and 23(3)).</p>
+        <p><b>In the record:</b> both times are separate fields, the type comes from a fixed list, and the chain makes tampering evident. Whether that meets your obligations is for you and your auditor to judge.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="control">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">Practice</span>Control IDs from your matrix.</h2>
+      <div class="lg-body">
+        <p>No audit standard asks for a control ID on every line. In practice, auditors map each performance of a control to the control in the risk and control matrix of the company. So the record lets you assign your own control ID to an agent, as an entry of its own, and every decision carries the ID that applied at the time.</p>
+        <p>On Team, you export a record as PDF for people, and as JSON and OSCAL for audit tools, with the same content and counts in every format. Plans are on <a href="/pricing/">Pricing</a>.</p>
+      </div>
+    </div>
+  </section>
+</RecordGuide>

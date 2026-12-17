@@ -1,0 +1,65 @@
+---
+// Shell for the three record guides (marketing package 3.3 to 3.5, 17.12.2026):
+// /ai-agent-audit-trail/, /tamper-evident-agent-logs/, /auditing-ai-agents/.
+// Ledger style like /record/. Each guide links back to /record/; the
+// example record of the demo agent sits on /record/.
+import Base from "../layouts/Base.astro";
+import SiteRail from "./SiteRail.astro";
+import Footer from "./Footer.astro";
+import "../styles/ledger.css";
+
+interface Props {
+  title: string;
+  description: string;
+  cap: string;
+  h1: string;
+  lead: string;
+  nav: { label: string; href: string }[];
+  faqs?: { q: string; a: string }[];
+}
+const { title, description, cap, h1, lead, nav, faqs = [] } = Astro.props;
+const faqSchema = faqs.length ? {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+} : null;
+---
+<Base title={title} description={description}>
+  {faqSchema && <Fragment slot="head"><script type="application/ld+json" set:html={JSON.stringify(faqSchema)} /></Fragment>}
+  <div class="lg lg-page">
+    <SiteRail sections={nav} />
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+      <section class="lg-pre rg-hero">
+        <p class="lg-cap">{cap}</p>
+        <h1 class="lg-h1 rg-h1">{h1}</h1>
+        <p class="rg-lead">{lead}</p>
+      </section>
+      <slot />
+      <section class="lg-sec">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">Next</span>See it in a record.</h2>
+          <div class="lg-body">
+            <p>The <a href="/record/">Kyde Record</a> keeps one signed record per agent: what it normally does, what it actually did, and who decided what. On its page you see the record of a demo agent.</p>
+            <p class="lg-btns"><a href="/record/" class="lg-btn lg-btn-ink">See the record of a demo agent &rarr;</a> <a href="/#start" class="lg-btn">Start free</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style is:global>
+  .rg-h1 { max-width: 18ch; }
+  .rg-lead { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.3; color: var(--ink-2); margin: 20px 0 0; max-width: 40ch; }
+  .rg-quote { margin: 4px 0 16px; padding-left: 16px; border-left: 2px solid var(--ink); font-style: italic; max-width: 60ch; }
+  .rg-quote cite { display: block; font-style: normal; font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); margin-top: 6px; }
+  .rg-list { margin: 0 0 16px; padding: 0; list-style: none; }
+  .rg-list li { border-top: 1px solid var(--rule); padding: 10px 0; font-size: 1.0625rem; line-height: 1.45; max-width: 62ch; }
+  .rg-list li b { font-weight: 500; }
+  .rg-code { font-family: var(--font-mono); font-size: .8125rem; line-height: 1.5; background: var(--ink); color: var(--paper); padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; }
+  .lg-page .lg-body ul.rg-list a, .rg-quote a { color: var(--ink); }
+</style>

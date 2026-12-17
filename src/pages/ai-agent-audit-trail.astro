@@ -1,0 +1,107 @@
+---
+// Guide A of the record package (3.3): keyword "ai agent audit trail".
+// One question per page: what belongs in an audit trail for agents, and is
+// my log enough. Local, live with record step 2 (D-129).
+import RecordGuide from "../components/RecordGuide.astro";
+
+const nav = [
+  { label: "Why a log says too little", href: "#log" },
+  { label: "The fields", href: "#fields" },
+  { label: "Two times and gaps", href: "#time" },
+  { label: "Decisions", href: "#decisions" },
+  { label: "What is usual", href: "#usual" },
+  { label: "In the Kyde Record", href: "#kyde" },
+];
+const fields = [
+  ["What", "the type of event, from a fixed list"],
+  ["When it happened", "time of the event, in UTC"],
+  ["When it was seen", "time of detection, in UTC"],
+  ["Where", "the agent, with a stable ID, and the service it runs in"],
+  ["Source", "where the event came from: OpenTelemetry, MCP, a hook"],
+  ["Outcome", "what the event led to"],
+  ["Who", "the person who decided, with their role at the time"],
+  ["Why", "the reason they gave, and the event they answered"],
+];
+const NIST = "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final";
+const WIMSE = "https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims";
+const RTS = "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj";
+const ISACA = "https://www.isaca.org/resources/news-and-trends/industry-news/2026/auditing-agentic-ai-workflows-how-to-control-test-when-the-system-decides-for-itself";
+const SAPA = "https://pcaobus.org/Standards/QandA/10-24-2013_SAPA_11.pdf";
+---
+<RecordGuide
+  title="AI Agent Audit Trail: What to Record and How to Prove It | Kyde"
+  description="What an audit trail for AI agents needs: event, two times, gaps, decisions with role and reason, and a chain anyone can check offline."
+  cap="Guide · Audit trail"
+  h1="AI agent audit trail: what to record, and how to prove it"
+  lead="An agent makes a thousand calls a day. When someone asks what it did and who allowed it, the answer has to come from the trail, not from memory."
+  nav={nav}
+>
+  <section class="lg-sec" id="log">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 1</span>Why a platform log says too little.</h2>
+      <div class="lg-body">
+        <p>Platform logs were built for people who log in and click. They record who did what on that platform, with one timestamp. An agent works differently: one agent, many tools, often several platforms, and thousands of calls a day.</p>
+        <p>Three questions stay open in such a log. Was this call normal for this agent? Who allowed the unusual one, in which role, and why? And did anything go missing on the way? An audit trail for agents has to answer all three.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="fields">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 2</span>The fields, as a checklist.</h2>
+      <div class="lg-body">
+        <p>A good starting point is the audit record checklist in <a href={NIST}>NIST SP 800-53, control AU-3</a>: what happened, when, where, from which source, with what outcome, and who was involved. The IETF draft on agent identity puts the bar for agents plainly:</p>
+        <blockquote class="rg-quote">Audit records MUST be tamper-evident.<cite><a href={WIMSE}>IETF draft-ietf-wimse-aims</a></cite></blockquote>
+        <ul class="rg-list">
+          {fields.map(([k, v]) => (<li><b>{k}:</b> {v}</li>))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="time">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 3</span>Two times, and the gaps.</h2>
+      <div class="lg-body">
+        <p>When something unusual happens, the time it happened and the time anyone noticed are two different facts. In the financial sector, the <a href={RTS}>DORA rules on ICT risk (Delegated Regulation 2024/1774, Article 23(4))</a> ask for both: the date and time of occurrence and the date and time of detection of each anomalous activity.</p>
+        <p>Just as important is the time nobody was watching. If the data stops, the trail should say so as an entry of its own, with a start and an end. ISACA says it bluntly:</p>
+        <blockquote class="rg-quote">The absence of adequate logging is itself a finding.<cite><a href={ISACA}>ISACA, Auditing agentic AI workflows, September 2026</a></cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="decisions">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 4</span>Decisions that hold up for auditors.</h2>
+      <div class="lg-body">
+        <p>A click on "approve" is little evidence by itself. The PCAOB staff wrote this about controls in general, and it fits agents well:</p>
+        <blockquote class="rg-quote">Verifying that a review was signed off provides little or no evidence by itself about the control's effectiveness.<cite><a href={SAPA}>PCAOB Staff Audit Practice Alert No. 11</a></cite></blockquote>
+        <p>So each decision in the trail should carry the person, their role at the time, the reason, and a reference to the exact event they answered. Then an auditor can see what was reviewed, by whom, and on what grounds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="usual">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 5</span>What is usual today.</h2>
+      <div class="lg-body">
+        <p>We read the public documentation of agent governance and observability tools in December 2026. Usual are an event log, export as CSV, JSON or to a SIEM, mapping to frameworks, an owner per agent and a portal for auditors.</p>
+        <p>Rare are the person the agent acted for and the policy version per action. No provider we checked documents separate times for occurrence and detection, gaps as entries of their own, or a signed record per agent that anyone can check offline. The list of what we read is on the <a href="/record/#market">Kyde Record page</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="kyde">
+    <div class="lg-feature">
+      <h2 class="lg-h2"><span class="lg-par">§ 6</span>How the Kyde Record does it.</h2>
+      <div class="lg-body">
+        <p>Kyde learns what each agent normally does and keeps every version of that baseline. When an agent deviates, the entry carries both times. When data stops, the gap becomes an entry. Every answer carries the person as a pseudonym, their role, the reason and the event. Every entry is signed and carries the one before it.</p>
+        <pre class="rg-code"><code>#I-04 · happened 16 Dec 11:42 UTC · seen 11:42 UTC
+billing-agent · sent a bank transfer to a new recipient
+answer: Yes, this once · finance lead · "supplier changed bank" · 11:51
+entry 1,284 · signed · carries entry 1,283</code></pre>
+        <p>For a closer look at the chain, read <a href="/tamper-evident-agent-logs/">tamper-evident logs for AI agents</a>. For what auditors ask, read <a href="/auditing-ai-agents/">auditing AI agents</a>.</p>
+      </div>
+    </div>
+  </section>
+</RecordGuide>
