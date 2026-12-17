@@ -138,7 +138,7 @@ export const ARTICLES: Article[] = [
     {
         category: "Compliance",
         title: "AI Agent Audit Trail: What to Record and How to Prove It",
-        summary: "What an audit trail for AI agents needs: the event, when it happened and when it was seen, gaps as entries, decisions with role and reason, and a chain anyone can check offline.",
+        summary: "What an audit trail for AI agents needs: the event, when it happened and when it was seen, periods with no data as entries, decisions with role and reason, and a chain anyone can check offline.",
         href: "/ai-agent-audit-trail/",
         readTime: "6 min read",
         live: true,

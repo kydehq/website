@@ -48,7 +48,7 @@ const where = [
 const vs = [
   { k: "Unit", a: "Events of one platform", r: "One record per agent" },
   { k: "Time", a: "One timestamp", r: "When it happened and when Kyde saw it, apart" },
-  { k: "Gaps", a: "Go unnoticed", r: "Entries of their own, with start and end" },
+  { k: "No data", a: "Goes unnoticed", r: "An entry of its own, with start and end" },
   { k: "Integrity", a: "Platform storage, mechanism mostly not disclosed", r: "A signed chain, checked offline with the file alone" },
 ];
 
@@ -69,7 +69,7 @@ const fields = [
 const faqs = [
   { q: "Does the Kyde Record make us compliant with the EU AI Act?", a: "No tool does that alone. Article 12 asks for automatic logs for high-risk AI systems. The record adds the baseline, the decisions and a signed chain, which gives your evidence more weight." },
   { q: "Can Kyde change an entry?", a: "Not without breaking the chain. Anyone can check that offline, with the record file alone." },
-  { q: "What if Kyde stops receiving data?", a: "The gap becomes an entry of its own, with its start and end." },
+  { q: "What if no data arrives for a while?", a: "The period with no data becomes an entry of its own, with its start and end. The entry says that no data arrived, not why." },
   { q: "Does Kyde see prompts?", a: "No. Kyde reads metadata only: which tool, when, how often, with what outcome." },
   { q: "Who is the person in a decision?", a: "The person who answered, as declared in Kyde. The chain stores a pseudonym; names stay with you." },
 ];
@@ -223,7 +223,7 @@ const checked = [
           <p>Checked in December 2026, from public product pages and documentation.</p>
           <p><b>Usual</b> at every provider we checked: an event log, export as CSV, JSON or to a SIEM, mapping to frameworks, an owner per agent, a portal for auditors, short retention.</p>
           <p><b>Rare:</b> the person the agent acted for, a workload ID, the policy version per action, exceptions with an expiry date.</p>
-          <p><b>Not documented:</b> No provider we checked documents a signed record per agent with published keys that anyone can check offline, separate times for occurrence and detection, gaps as entries of their own, versioned baselines with who adopted and confirmed them, OSCAL export, or metadata only.</p>
+          <p><b>Not documented:</b> No provider we checked documents a signed record per agent with published keys that anyone can check offline, separate times for occurrence and detection, periods with no data as entries of their own, versioned baselines with who adopted and confirmed them, OSCAL export, or metadata only.</p>
           <ul>
             {checked.map((c) => (<li><a href={c.u} rel="noopener">{c.n}</a>: {c.f}. Read December 2026.</li>))}
           </ul>
