@@ -1,0 +1,172 @@
+---
+// The Kyde Record (D-128, D-131, 17.12.2026): one page for the record Kyde
+// keeps per agent. Built like a product page for one core technology:
+// name and sentence, the problem, three technologies, where it works,
+// measured, a closing note. Content is ours; plan in the company repo
+// (08_topics/kyde-als-loesung/2026-12-17-kyde-record-plan.md). Live with
+// record step 2 (D-129), not before. The measured numbers and the closing
+// note are placeholders until the test report and the note are signed off.
+import Base from "../layouts/Base.astro";
+import SiteRail from "../components/SiteRail.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/ledger.css";
+
+const nav = [
+  { label: "The record", href: "#record" },
+  { label: "Problem", href: "#problem" },
+  { label: "Technology", href: "#technology" },
+  { label: "Where it works", href: "#where" },
+  { label: "Measured", href: "#measured" },
+  { label: "Note", href: "#note" },
+];
+
+// Example only: a demo agent, no customer data (plan, Grenzen)
+const parts = [
+  { k: "Usual", v: "Baseline v3: reads invoices, reads the ERP, sends one mail per task. Confirmed by a person on 2 Dec." },
+  { k: "Happened", v: "#I-04 · 16 Dec, 11:42 · sent a bank transfer to a new recipient · seen 11:42" },
+  { k: "Decided", v: "#I-04 · Yes, this once · finance lead · “supplier changed bank” · 11:51" },
+  { k: "Signed", v: "Entry 1,284 of the chain · the previous entry is part of this one" },
+];
+
+const tech = [
+  { n: "01", h: "It learns what is normal, per agent.", p: "Kyde watches the first tasks of each agent and keeps what it normally does: which tools, how often, which targets. There are no rules to write. Each agent gets its own baseline, and every version of it stays in the record, with the person who confirmed it." },
+  { n: "02", h: "It reports what deviates, and anyone can recompute it.", p: "Kyde scores every task with fixed statistics, no language model. When an agent leaves its baseline, the alert says why in plain words. The same data gives the same result, so an auditor can run the numbers again and arrive where Kyde did." },
+  { n: "03", h: "It signs every entry into a chain.", p: "Each entry carries the one before it. Change or delete one, and the chain no longer adds up. The check runs offline, with the record file alone, so nobody has to trust Kyde for it." },
+];
+
+const where = [
+  { h: "Alerts", p: "Every alert is an entry in the record, with the time it happened and the time Kyde saw it. Every answer to it is an entry too: who answered, in which role, why, and when." },
+  { h: "Evidence for your customers", p: "On Team, you share an agent's record with a customer, so they see how the agent behaved for them. They read it; they need no Kyde account." },
+  { h: "Export for auditors", p: "One agent or all of them, for a time span, as PDF for people, and as JSON and OSCAL for tools. Content and counts are the same in every format." },
+  { h: "An agent asks its own record", p: "Over Kyde's MCP server an agent can look up its own record: is this action normal for me? If not, it can ask its person first. Kyde gives the answer; it does not step in." },
+];
+---
+
+<Base
+  title="The Kyde Record: the living record of what your AI agents do"
+  description="One record per AI agent: what it normally does, what it actually did, and who decided what. Signed into a chain anyone can check offline."
+>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} here={{ label: "Record", href: "/record/" }} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <!-- ══════════ NAME AND SENTENCE ══════════ -->
+      <section class="lg-pre rc-hero" id="record">
+        <p class="lg-cap">Kyde Record</p>
+        <h1 class="lg-h1">The Kyde Record.</h1>
+        <p class="rc-lead">The living record of what your AI agents do.</p>
+        <div class="rc-hero-grid">
+          <p class="rc-intro">Kyde keeps one record per agent: what it normally does, what it actually did, and who decided what. Every entry is signed, so the record holds up when someone asks.</p>
+          <figure class="rc-spec" aria-label="Example record of a demo agent with four parts: usual, happened, decided, signed">
+            <figcaption><span>billing-agent · Record v3</span><span>Example</span></figcaption>
+            <dl>
+              {parts.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
+            </dl>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 1 PROBLEM ══════════ -->
+      <section class="lg-sec" id="problem">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 1 · The problem</span>Nobody can watch every step.</h2>
+          <div class="lg-body">
+            <p>AI agents act thousands of times a day. They read files, call tools, pay invoices and send mail. No person can look at all of it, and most of it is fine.</p>
+            <p>Then an auditor, a customer or your own board asks two questions: what did the AI do, and who allowed it? Logs answer the first only in part, and the second not at all. The Kyde Record answers both, for every agent, at any time.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ § 2 TECHNOLOGY ══════════ -->
+      <section class="lg-sec" id="technology">
+        <h2 class="lg-h2"><span class="lg-par">§ 2 · Technology</span>Three things carry the record.</h2>
+        <ol class="rc-three">
+          {tech.map((t) => (
+            <li>
+              <p class="lg-cap">{t.n}</p>
+              <h3>{t.h}</h3>
+              <p>{t.p}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ══════════ § 3 WHERE IT WORKS ══════════ -->
+      <section class="lg-sec" id="where">
+        <h2 class="lg-h2"><span class="lg-par">§ 3 · Where it works</span>One record, four places.</h2>
+        <ul class="rc-where">
+          {where.map((w) => (
+            <li><h3>{w.h}</h3><p>{w.p}</p></li>
+          ))}
+        </ul>
+        <p class="rc-aside">Kyde keeps the record and does not intervene in a run. To stop or quarantine an agent, use a gateway in its path, such as <a href="/control/">Kyde Control</a>.</p>
+      </section>
+
+      <!-- ══════════ § 4 MEASURED ══════════ -->
+      <section class="lg-sec" id="measured">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 4 · Measured</span>Numbers from the test report.</h2>
+          <div class="lg-body">
+            <p>We test the detection on a test ground with known incidents and compare it with simple fixed rules. The numbers appear here once the report is reviewed.</p>
+            <dl class="rc-nums" aria-label="Measurements, not yet published">
+              <div><dt>Incidents found</dt><dd>to follow</dd></div>
+              <div><dt>Alerts without cause</dt><dd>to follow</dd></div>
+              <div><dt>Time to alert</dt><dd>to follow</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ § 5 NOTE ══════════ -->
+      <section class="lg-sec" id="note">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 5 · A note</span>Why we keep a record.</h2>
+          <div class="lg-body rc-note">
+            <p>A short note from the founder follows here.</p>
+          </div>
+        </div>
+        <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start free &rarr;</a> <a href="/pricing/" class="lg-btn">Pricing</a></p>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .rc-lead { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.2; color: var(--ink-2); margin: 18px 0 0; max-width: 28ch; }
+  .rc-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+  .rc-intro { font-size: 1.125rem; line-height: 1.5; margin: 0; max-width: 40ch; }
+  .rc-spec { margin: 0; border: 1px solid var(--ink); background: var(--paper); }
+  .rc-spec figcaption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .75rem; padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+  .rc-spec figcaption span:last-child { color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; font-size: .6875rem; }
+  .rc-spec dl { margin: 0; }
+  .rc-spec dl div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+  .rc-spec dl div:first-child { border-top: 0; }
+  .rc-spec dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .rc-spec dd { margin: 0; font-size: .9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .rc-three { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+  .rc-three li { border-top: 1px solid var(--ink); padding-top: 18px; }
+  .rc-three h3, .rc-where h3 { font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; margin: 12px 0 10px; }
+  .rc-three p:last-child, .rc-where p { font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
+  .rc-where { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+  .rc-where li { border-top: 1px solid var(--rule); padding: 20px 0 26px; }
+  .rc-where h3 { margin-top: 0; }
+  .rc-aside { margin: 18px 0 0; font-size: 1rem; color: var(--ink-2); max-width: 62ch; }
+  .rc-aside a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; }
+  .rc-nums div { border-top: 1px solid var(--ink); padding-top: 12px; }
+  .rc-nums dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .rc-nums dd { margin: 8px 0 0; font-size: 1.5rem; color: var(--ink-3); }
+  .rc-note p { font-style: italic; color: var(--ink-3); }
+  @media (max-width: 1000px) {
+    .rc-hero-grid, .rc-three, .rc-where { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .rc-nums { grid-template-columns: minmax(0, 1fr); }
+    .rc-spec dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>
