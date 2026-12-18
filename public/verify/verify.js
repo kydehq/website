@@ -1,7 +1,9 @@
 // Deliberately usable from file:// without an ES module loader or server.
 globalThis.KydeVerify = (() => {
   "use strict";
-  const pins = Object.freeze([]); // Release: independently supplied SHA-256 key IDs.
+  const pins = Object.freeze([
+    "631fbf0152761f03b6e7ed0fd20a761f1e712d85e0d771912412e25f170344a1"
+  ]); // Release v0.13.0 live JWKS kid (score.kyde.com/.well-known/jwks.json).
   const limit = 32 * 1024 * 1024;
   const bytes = s => new TextEncoder().encode(s);
   // Keep the entire signed tree, including future extension fields.
@@ -49,13 +51,18 @@ globalThis.KydeVerify = (() => {
 
   // Two pinned RFC 3161 profiles. Never import trust anchors from the upload.
   const exampleKid = "49e96db83b755162673a5225bc925bbc509c4d48d3831e77caaf8d03725fe595";
-  const exampleAuthority = ["57607c684a19c3c79fd5385a5e1c2acfea96f8af40903ebfa03a2b19a5e5abf5",
-    "20260101000000", "20270101000000"];
+  const exampleAuthority = {"57607c684a19c3c79fd5385a5e1c2acfea96f8af40903ebfa03a2b19a5e5abf5":
+    ["20260101000000", "20270101000000"]};
   const authorities = {
-    freetsa: ["32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc",
-      "20260215194422", "20400202194422"],
-    sectigo: ["d14751ba71cd8883e560166406cf62cd229a5fe91e308d301976feb23ea90156",
-      "20260325000000", "20370624235959"]
+    freetsa: {
+      "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc": ["20260215194422", "20400202194422"]
+    },
+    sectigo: {
+      "d14751ba71cd8883e560166406cf62cd229a5fe91e308d301976feb23ea90156": ["20260325000000", "20370624235959"],
+      "a1275b9c448e09844a9c729d623ae5718d84733e0477b86a451895c5fe909ead": ["20250327000000", "20360321235959"],
+      "628f3382fbc41070c3f68dd0e1836cde5027aff295f39ffb1d587dd3e0b949b7": ["20240115000000", "20350414235959"],
+      "1b301a2c8cfec98e087fe49aa1193b49da4a7d461914e7fcc124a3478601ec04": ["20240115000000", "20350414235959"]
+    }
   };
   const need = ok => require(ok, "Invalid timestamp proof.");
   function parts(data) {
@@ -110,12 +117,20 @@ globalThis.KydeVerify = (() => {
     need(hex(value(fields[0], 2)) === "01" && imprint.length === 2 &&
       oid(children(imprint[0])[0]) === sha+"01" && hex(value(imprint[1], 4)) === root);
     const when = new TextDecoder().decode(value(fields[4], 24));
-    const [pin, from, until] = provider === "example" ? exampleAuthority : authorities[provider];
-    need(/^\d{14}(\.\d+)?Z$/.test(when) && when.slice(0,8) === day.replaceAll("-", "") &&
-      when.slice(0,14) >= from && when.slice(0,14) <= until);
+    const trusted = provider === "example" ? exampleAuthority : authorities[provider];
     const matches = [];
-    for (const c of children(cms[3], 160)) if (await hash(c.raw) === pin) matches.push(c);
-    const cert = children(children(one(matches))[0]);
+    for (const c of children(cms[3], 160)) {
+      const validity = trusted[await hash(c.raw)];
+      if (validity) matches.push({c, validity});
+    }
+    const {c, validity: [from, until]} = one(matches);
+    // A snapshot requested just before midnight can be stamped up to 15s later.
+    const tomorrow = new Date(Date.parse(day + "T00:00:00Z") + 86400000).toISOString().slice(0,10);
+    const date = when.slice(0,8), clock = when.slice(8,14);
+    need(/^\d{14}(\.\d+)?Z$/.test(when) && /^(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/.test(clock)
+      && (date === day.replaceAll("-", "") || (date === tomorrow.replaceAll("-", "") && clock < "000015")) &&
+      when.slice(0,14) >= from && when.slice(0,14) <= until);
+    const cert = children(children(c)[0]);
     const signer = children(one(children(cms[4], 49)));
     const sid = children(signer[1]), ec = provider === "freetsa" || provider === "example";
     need(signer.length === 6 && sid.length === 2 && hex(sid[0].raw) === hex(cert[3].raw)
@@ -208,7 +223,7 @@ globalThis.KydeVerify = (() => {
           "The example key is for demo Records only.");
       }
       const agent = await digest(r.baseline_account + "\0" + r.service_name);
-      const versions = new Map();
+      const versions = new Map(), signatures = new Set(), retired = new Set();
       let count = 0, latest = "", head = null;
       for (const baseline of [true, false]) {
         where = baseline ? "Baseline" : "Events";
@@ -240,6 +255,7 @@ globalThis.KydeVerify = (() => {
             require(p.previous_hash === (head?.hash ?? null)
               && p.scope === (r.service_name ? "agent" : "organization"), "Baseline history does not match.");
             head = p;
+            signatures.add(entry.signature);
             stamps.set(p.hash + "|" + p.confirmed_at, p);
           } else {
             if (["role_assigned", "role_revoked"].includes(p.kind)) {
@@ -250,6 +266,11 @@ globalThis.KydeVerify = (() => {
               require(typeof p.control_id === "string" && "catalog" in p && p.from, "Incomplete control.");
               continue;
             }
+            if (p.kind === "baseline_retired") {
+              require(signatures.has(p.retired_signature), "Retired baseline does not match.");
+              retired.add(p.retired_signature);
+              continue;
+            }
             if (p.kind === "baseline_version") {
               require(p.version >= 1 && p.sha256 && "adopted_by" in p && "confirmed_by" in p
                 && (!versions.has(p.version) || versions.get(p.version) === p.sha256)
@@ -258,52 +279,66 @@ globalThis.KydeVerify = (() => {
               versions.set(p.version, p.sha256);
               continue;
             }
-            if (!records.has(p.ref)) records.set(p.ref, {stack: [], notes: []});
+            if (!records.has(p.ref)) records.set(p.ref, {stack: [], notes: new Map()});
             const rec = records.get(p.ref);
-            if (p.kind !== "event")
-              require(p.event_ref === (rec.hash ?? null), "Link to event does not match.");
+            if (p.kind !== "event") {
+              const expected = p.recipient_call
+                ? rec.recipients?.get(p.recipient_call.record_id) : (rec.hash ?? null);
+              require(p.event_ref === expected, "Link to event does not match.");
+            }
             if (p.kind === "event") {
               require(["otel","hook","mcp"].includes(p.event.source) && p.event.outcome
                 && p.event.baseline_sha256 === p.baseline_sha256, "Incomplete event.");
               rec.hash = await digest(canonical(p));
+              if ("recipient_record_id" in p) {
+                rec.recipients ??= new Map();
+                rec.recipients.set(p.recipient_record_id, rec.hash);
+              }
               if (rec.action?.kind === "closure") {
-                rec.stack = []; rec.action = null; rec.event = null; rec.notes = [];
+                rec.stack = []; rec.action = null; rec.event = null; rec.notes.clear();
               }
               rec.event ??= p;
-            } else if (p.kind === "reason") rec.notes.push(p);
+            } else if (p.kind === "reason") {
+              if (!rec.notes.has(p.alert_id)) rec.notes.set(p.alert_id, []);
+              rec.notes.get(p.alert_id).push(p);
+            }
             else {
               if (p.kind === "undo") {
-                const prior = rec.stack.at(-1);
+                const index = rec.stack.findLastIndex(d => d.alert_id === p.alert_id);
+                const prior = rec.stack[index];
                 if (p.answer === "unextend") {
                   require(p.ref.startsWith("P-") && prior?.answer === "yes_from_now_on", "Invalid extension undo.");
                   rec.unextended = p.at;
-                } else rec.stack.pop();
+                } else if (prior) rec.stack.splice(index, 1);
                 require(p.undoes === (prior ? await digest(canonical(prior)) : null), "Undo target does not match.");
               } else {
                 require(["decision", "closure"].includes(p.kind), "Unknown action.");
                 rec.stack.push(p);
               }
               rec.action = rec.stack.at(-1);
-              rec.notes = [];
+              rec.notes.set(p.alert_id, []);
             }
           }
         }
       }
       where = "Record";
       require(count, "No signed entries.");
+      if (retired.has(r.baseline_chain.at(-1)?.signature)) head = null;
       require(head ? r.contract?.hash === head.hash && r.contract.confirmed_at === head.confirmed_at
         && r.contract.schema_version === head.schema_version : r.contract === null, "Current baseline does not match.");
       if (r.service_name) {
         const c = r.contract_in_force;
         const actor = (by, id, p) => (id ?? null) === p.confirmed_by
-          && (!by || !("role" in p) || by.role === p.role);
+          && (p.confirmed_by === null ? by === null
+            : typeof by?.email === "string" && by.email.trim() && by.role === p.role);
         require(head ? c?.hash === head.hash && c.confirmed_at === second(head.confirmed_at)
           && c.confirmed_via === head.confirmed_via && actor(c.confirmed_by, c.person_id, head) : c === null,
           "Current confirmation does not match.");
         for (const [i, item] of r.baseline_confirmations.entries()) {
           where = "Confirmation " + (i + 1);
           const p = stamps.get(item.hash + "|" + item.occurred_at);
-          require(p && item.detected_at === p.confirmed_at && item.at === second(p.confirmed_at)
+          // t50 17.12.: like verify_baseline.py, person_id must be present (null for no person)
+          require(p && Object.hasOwn(item, "person_id") && item.detected_at === p.confirmed_at && item.at === second(p.confirmed_at)
             && item.via === p.confirmed_via && actor(item.by, item.person_id, p), "Confirmation does not match.");
         }
         await compare(r, records, name => { where = name; });
@@ -335,6 +370,9 @@ globalThis.KydeVerify = (() => {
       locate("Case " + (i + 1));
       const ref = String(c.id), rec = records.get(ref), p = rec?.action;
       require(!seen.has(ref) && clocks(c, rec?.event) && c.kind === rec.event.event.type, "Event or times do not match.");
+      const detail = p?.recipient_call ?? rec.event.recipient_call ?? null;
+      require(canonical(c.recipient_call ?? null) === canonical(detail)
+        && (!p?.recipient_call || c.answer_text === p.answer_text), "Recipient does not match.");
       seen.add(ref);
       if (!p) {
         require(!c.by && !c.closed_by && ["open","pending","expired","timed_out"].includes(c.status),
@@ -353,11 +391,12 @@ globalThis.KydeVerify = (() => {
       locate("Decision " + (i + 1));
       const ref = "case_id" in d ? String(d.case_id) : "P-" + d.hold_id;
       require(expected.delete(ref), "Unexpected decision.");
-      const {action:p, notes, event} = records.get(ref);
+      const {action:p, event} = records.get(ref);
+      const notes = records.get(ref).notes.get(p.alert_id);
+      require(canonical(d.recipient_call ?? null) === canonical(p.recipient_call ?? null)
+        && (!p.recipient_call || d.what === p.answer_text), "Recipient decision does not match.");
       require(d.answer === p.answer && d.at === second(p.at) && d.via === p.via
         && person(d, p) && clocks(d, event) && d.channel === p.channel && d.event_ref === p.event_ref
-        && d.attested_by === p.attested_by
-        && (p.channel !== "chat" || ["Claude","ChatGPT","email"].includes(p.attested_by))
         && d.control_id === p.control_id && d.extension_undone_at === records.get(ref).unextended, "Decision details do not match.");
       require(notes.length === d.reasons.length && d.reason === (d.reasons.at(-1)?.reason ?? null)
         && d.reason_at === (notes.at(-1)?.at ?? null), "Reason does not match.");
