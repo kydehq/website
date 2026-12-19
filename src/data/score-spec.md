@@ -85,7 +85,7 @@ Payload:
 
 | Claim | Meaning |
 |---|---|
-| `score` | Integer 0 to 100. Higher means behavior closer to the agent's own baseline. |
+| `score` | Integer 0 to 90; 90 is the highest score. Higher means behavior closer to the agent's own baseline. |
 | `band` | `normal` (score 70 and above), `watch` (40 to 69), `deviating` (below 40), or `insufficient` while the baseline is still being learned. |
 | `evidence` | `declared`: the operator registered the agent but sent no records. `measured`: the scorer computed the score from records the operator supplied. `observed`: the scorer saw the traffic itself, for example at a gateway, so the operator could not filter it. |
 | `principal` | How the human or company behind the agent is bound: `self-declared`, `sso-attested` (company login such as Entra or Okta), or `human-signed`. |

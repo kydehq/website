@@ -42,7 +42,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "blog/genai-semantic-conventions-drift",
     de: "de/wissen/opentelemetry-genai-konventionen",
-    sourceHash: "0a1099494d51239b",
+    sourceHash: "944dae63bddbb29f",
     note: "Gekürzte Übertragung derselben Argumentation. Sie hängt an einer offenen Spezifikation statt an unserem Produkt, und deutsche Plattform- und Observability-Teams suchen auf Deutsch danach.",
   },
   {
@@ -108,7 +108,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "llm-as-judge-vs-deterministic-detectors",
     de: "de/wissen/llm-as-judge-vs-deterministische-detektoren",
-    sourceHash: "fb9ef955780ea392",
+    sourceHash: "9b5900b62ab82255",
     note: "Für technische Entscheider. Hängt an Forschung (Zheng et al. 2023) und an der Methode von Kyde, beides ändert sich selten.",
   },
   {

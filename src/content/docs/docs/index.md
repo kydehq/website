@@ -7,7 +7,7 @@ Kyde gives every AI agent a behavioral score. It learns how each agent normally 
 
 | | What it does | Start |
 | --- | --- | --- |
-| **Kyde, hosted** | Hosted, free to start. Send OpenTelemetry, get a 0 to 100 score per agent. Alerts by email and webhook when an agent changes band. | [Quickstart](/docs/score/quickstart/) |
+| **Kyde, hosted** | Hosted, free to start. Send OpenTelemetry, get a 0 to 90 score per agent. Alerts by email and webhook when an agent changes band. | [Quickstart](/docs/score/quickstart/) |
 | **Kyde Control** | Runs in your network on the Kyde Gateway. Sits in the agent's path, stops and quarantines on a band change, writes a signed record. | [Overview](/docs/control/) |
 
 Most teams start with hosted Kyde on one agent and add Kyde Control for the agents they need to stop.

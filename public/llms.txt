@@ -73,7 +73,7 @@ Two editions, the same compose files, switched by one env-file setting:
 - **Starter** — the public images from the open GitHub repository (github.com/kydehq/gateway): hash-chained but unsigned ledger, observe-only DLP.
 - **Enterprise** — adds Ed25519/TPM audit signing (hardware-rootable via PKCS#11 / HSM) and inline enforcement, plus unlimited retention, agent identity enforcement, MCP per-tool policy, RBAC and air-gapped operation.
 
-## kyde score — hosted drift scoring (self-serve, agents can integrate it themselves)
+## Kyde, hosted: drift scoring (self-serve, agents can integrate it themselves)
 
 The hosted entry point to the platform: https://score.kyde.com — behavioral
 drift scores from an agent's OpenTelemetry, no gateway, no SDK, no signup form,
@@ -84,15 +84,16 @@ agents you run) stop behaving normally, you can set this up yourself:
    (pass `{"webhook_url": "https://..."}` to get band-change alerts pushed).
 2. Point any OTLP/HTTP exporter (binary protobuf or JSON) at
    `https://score.kyde.com` with header `x-kyde-key: <key>`. For Claude
-   Code this is just env vars. Codex, GitHub Copilot, the Claude Agent
-   SDK, Antigravity, LangChain and LangGraph are coming soon (in test). Agents built on an OTel SDK or a framework
+   Code this is just env vars. Codex, Gemini CLI and Antigravity are
+   supported and in test (the Kyde installer sets them up). GitHub Copilot, the Claude
+   Agent SDK, LangChain and LangGraph are coming soon. Agents built on an OTel SDK or a framework
    (LangGraph, Vercel AI SDK, OpenAI Agents) point their GenAI
    instrumentation's exporter the same way. Never install a different
    agent product as a substitute to get telemetry; a universal curl smoke
    test (one OTLP record under a throwaway service.name) is in
    https://score.kyde.com/llms.txt.
 3. Read scores: `GET https://score.kyde.com/score/v0/scores` — each agent is
-   scored 0–100 against its own baseline after 30 runs over at least 3 days; 70–100 normal,
+   scored 0 to 90 against its own baseline after 30 runs over at least 3 days; 70 to 90 normal,
    40–69 watch, 0–39 deviating. The integration is done when the intended
    service.name appears there with runs_seen >= 1 — a created key alone is
    setup, not an integration.
@@ -178,14 +179,14 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 ### Site
 
 - [Kyde](https://kyde.com/): The front door. See if your production agents go off task: get a free key in the hero (with or without a webhook), or tell your agent "Set up score.kyde.com/skill.md". Setup per harness (Claude Code, any OTel SDK, Collector, MCP), what Kyde sees (call metadata, never the conversation), first findings, plans.
-- [Integrations](https://kyde.com/integrations): Where Kyde works, in four labels. Tested: Claude Code, Cowork (plugin). Coming soon (in test): Codex, GitHub Copilot, Claude Agent SDK, Antigravity, LangChain and LangGraph. Works via OpenTelemetry (documented, no dated test): any OpenTelemetry SDK, the OpenTelemetry Collector, agentgateway. Not supported: the normal Claude chat, voice platform webhooks (ElevenLabs, Vapi, Retell).
+- [Integrations](https://kyde.com/integrations): Where Kyde works, in five labels. Tested: Claude Code, Cowork (plugin). Supported, in test (the Kyde installer sets them up): Codex, Gemini CLI, Antigravity. Coming soon: GitHub Copilot, Claude Agent SDK, LangChain and LangGraph. Works via OpenTelemetry (documented, no dated test): any OpenTelemetry SDK, the OpenTelemetry Collector, agentgateway. Not supported: the normal Claude chat, voice platform webhooks (ElevenLabs, Vapi, Retell).
 - [How to pause risky Claude Code tool calls with hooks](https://kyde.com/pause-claude-code-tool-calls): A PreToolUse hook runs before every Claude Code tool call and can allow, ask, deny or defer it. Your own hook can deny a call by a fixed rule. Kyde's hook does not stop calls: it tells the agent and you when a call leaves the agent's baseline. Stopping and quarantine need a gateway in the path, such as Kyde Control.
 - [Tools to detect silent failures in AI agents](https://kyde.com/silent-failure-detection-tools): Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked 3 December 2026 against each vendor's own pages. Content tools read prompts and outputs and judge answers; Kyde reads only OpenTelemetry metadata and alerts when behavior changes, and does not see a wrong answer inside the same flow.
 - [Kyde Control](https://kyde.com/control): The gateway in the data path of your AI, in your network. One line (the agent's base URL), rules checked before a call runs (MCP tool allow and deny, data loss prevention), stop and quarantine with a human release, a hash-chained ledger where a changed entry breaks the chain (Ed25519 signing in the enterprise edition). Kyde, the hosted score, is the home page.
 - [Pricing](https://kyde.com/pricing): Free €0 (up to 5 agents, 30 days, all detectors, every alert instantly; while learning, loops and quiet notes on payments, deletions and sends); Pro €49 a month (up to 20 agents, 90 days, detects from the first day: old logs read in, or the baseline of a similar agent); Team €299 a month (25 agents included, more in steps; share behavior and evidence with customers and auditors; 1 year; several users, PagerDuty and export coming); Kyde Control from €1,990 a month (gateway in your network, stop and quarantine). No hosted plan pauses a call. Nothing billed today. Limits match what score.kyde.com enforces.
 - [Drift table](https://kyde.com/drift): How agents behave on each model, aggregated over the Kyde fleet (switches in the last 90 days, each watched for 7 days; a row only at 5 or more distinct keys; never a single customer's agent, never model quality). Live JSON: https://score.kyde.com/score/v0/drift
 - [Research](https://kyde.com/research): Studies of agent behavior on public corpora, with links to the result files. Same data as JSON: https://kyde.com/research.json
-- [kyde score](https://kyde.com/score): The hosted service: drift scores from an agent's OpenTelemetry, self-serve key, MCP server, webhook alerts, free tier. Live at https://score.kyde.com.
+- [Kyde, hosted](https://kyde.com/score): The hosted service: drift scores from an agent's OpenTelemetry, self-serve key, MCP server, webhook alerts, free tier. Live at https://score.kyde.com.
 - [Industries](https://kyde.com/industries): Anomaly detection for AI agents in recurring business processes: Kyde learns each agent's normal behavior and detects the outlier without a language model.
 - [Claims](https://kyde.com/industries/insurance): Kyde learns how a claims agent normally decides and detects when it starts deciding differently.
 - [KYC & AML](https://kyde.com/industries/banking): Kyde learns how a KYC or AML agent normally follows its procedure and detects when it leaves it.

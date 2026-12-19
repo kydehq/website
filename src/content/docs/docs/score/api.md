@@ -46,7 +46,7 @@ curl -s https://score.kyde.com/score/v0/scores -H "x-kyde-key: <KEY>"
 | Field | Meaning |
 | --- | --- |
 | `status` | `learning` until `runs_needed` tasks are seen, then `scored` |
-| `score`, `band` | 0 to 100 and `normal`, `watch` or `deviating`. `null` while learning |
+| `score`, `band` | 0 to 90 (90 is the highest score) and `normal`, `watch` or `deviating`. `null` while learning |
 | `alarms` | What the detectors flagged |
 | `baseline_fingerprint` | Identifies the frozen baseline the score is measured against |
 | `webhook` | `null` means poll-only: band changes reach nobody |

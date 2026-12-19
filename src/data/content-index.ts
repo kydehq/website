@@ -449,7 +449,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "Integrations",
-    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; coming soon: Codex, GitHub Copilot, Claude Agent SDK, Antigravity, LangChain and LangGraph; works via OpenTelemetry with your own SDK, the Collector and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
+    summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; supported and in test: Codex, Gemini CLI and Antigravity; coming soon: GitHub Copilot, Claude Agent SDK, LangChain and LangGraph; works via OpenTelemetry with your own SDK, the Collector and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
     href: "/integrations/",
   },
   {
@@ -467,7 +467,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "kyde score: Hosted Drift Scoring for AI Agents",
-    summary: "Point an agent's OpenTelemetry at score.kyde.com and get a 0–100 behavioral drift score per agent, with a signed webhook when a score changes band. Self-serve key, MCP server, no SDK, free tier.",
+    summary: "Point an agent's OpenTelemetry at score.kyde.com and get a 0 to 90 behavioral drift score per agent, with a signed webhook when a score changes band. Self-serve key, MCP server, no SDK, free tier.",
     href: "/score/",
   },
   {

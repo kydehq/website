@@ -29,12 +29,18 @@ const QS = "/docs/score/quickstart/";
 type Link = { label: string; href: string };
 type Entry = { name: string; what: string; how: string; link?: Link; more?: Link };
 
-const codex: Entry = CODEX_TESTED
-  ? { name: "Codex", what: `Kyde scores each Codex agent by its name. ${CODEX_SETUP}`, how: "Point its OpenTelemetry export at Kyde with the key header.", link: { label: "Quickstart, Codex tab", href: QS } }
-  : { name: "Codex", what: "In test now. Listed as tested once we have seen real tasks reach Kyde.", how: "" };
+// Codex (Score 0.13.0), Gemini CLI and Antigravity (0.13.3) are in the product, the
+// installer sets them up. "Tested" only once t4r has seen real tasks (t4y 19.12.).
+const codex: Entry = { name: "Codex", what: `Kyde scores each Codex agent by its name. ${CODEX_SETUP}`, how: "The Kyde installer sets it up, or point its OpenTelemetry export at Kyde with the key header.", link: { label: "Quickstart, Codex tab", href: QS } };
+
+const inTest: Entry[] = [
+  ...(CODEX_TESTED ? [] : [codex]),
+  { name: "Gemini CLI", what: "Kyde scores each Gemini CLI agent by its name. Listed as tested once we have seen real tasks reach Kyde.", how: "The Kyde installer sets it up." },
+  { name: "Antigravity", what: "Kyde scores each Antigravity agent by its name. Listed as tested once we have seen real tasks reach Kyde.", how: "The Kyde installer sets it up." },
+];
 
 const tested: Entry[] = [
-  { name: "Claude Code", what: "Terminal, IDE and the code tab of the desktop app. Kyde scores each agent by its service name, and the hook tells the agent in its own session when it leaves its baseline.", how: "Tell Claude Code “Set up score.kyde.com/skill.md”, or set the variables yourself.", link: { label: "Quickstart, Claude Code tab", href: QS }, more: { label: "How an action is paused", href: "/pause-claude-code-tool-calls/" } },
+  { name: "Claude Code", what: "Terminal, IDE and the code tab of the desktop app. Kyde scores each agent by its service name, and the hook tells the agent in its own session when it leaves its baseline.", how: "Tell Claude Code “Set up score.kyde.com/skill.md”, or set the variables yourself.", link: { label: "Quickstart, Claude Code tab", href: QS }, more: { label: "What a hook can pause, and what Kyde does", href: "/pause-claude-code-tool-calls/" } },
   ...(CODEX_TESTED ? [codex] : []),
   { name: "Cowork", what: "Claude's Cowork mode in the desktop app, through the Kyde plugin: hook, setup skill and MCP server in one.", how: "Install the plugin kyde-score-cowork, then store your key in its kyde_key setting.", link: { label: "Setup skill", href: "https://score.kyde.com/skill.md" } },
 ];
@@ -46,10 +52,8 @@ const otel: Entry[] = [
 ];
 
 const soon: Entry[] = [
-  ...(CODEX_TESTED ? [] : [codex]),
   { name: "GitHub Copilot", what: "In test now. Listed as tested once we have seen real tasks reach Kyde.", how: "" },
   { name: "Claude Agent SDK", what: "In test now. Listed as tested once we have seen real tasks reach Kyde.", how: "" },
-  { name: "Antigravity", what: "In test now. Listed as tested once we have seen real tasks reach Kyde.", how: "" },
   { name: "LangChain and LangGraph", what: "In test now with their OpenTelemetry instrumentation. Listed as tested once we have seen real tasks reach Kyde.", how: "" },
 ];
 
@@ -60,6 +64,7 @@ const unsupported: Entry[] = [
 
 const levels = [
   { id: "tested", title: "Tested", note: "We have seen real tasks, and the setup is in our docs and the setup skill.", items: tested },
+  { id: "in-test", title: "Supported, in test", note: "In the product: the Kyde installer sets it up. We move it to Tested once we have seen real tasks reach Kyde.", items: inTest },
   { id: "soon", title: "Coming soon", note: "Not connected today. We are testing each one and move it up once real tasks reach Kyde.", items: soon },
   { id: "otel", title: "Works via OpenTelemetry", note: "For your own agent code. Documented, sends OpenTelemetry Kyde can read, but without a dated test of ours. Tell us if something breaks.", items: otel },
   { id: "unsupported", title: "Not supported", note: "Said plainly, so you do not have to find out.", items: unsupported },
@@ -68,7 +73,7 @@ const levels = [
 
 <Base
   title="Integrations: where Kyde works, and where it doesn't | Kyde"
-  description="Kyde reads OpenTelemetry. Tested with Claude Code and Cowork. Coming soon: Codex, GitHub Copilot, Claude Agent SDK, Antigravity, LangChain and LangGraph. Works via OpenTelemetry with your own SDK, the Collector and agentgateway."
+  description="Kyde reads OpenTelemetry. Tested with Claude Code and Cowork. Supported, in test: Codex, Gemini CLI and Antigravity. Coming soon: GitHub Copilot, Claude Agent SDK, LangChain and LangGraph. Works via OpenTelemetry with your own SDK, the Collector and agentgateway."
 >
   <LabNav />
 
@@ -77,7 +82,7 @@ const levels = [
       <div class="wrap ig-hero">
         <p class="mono label">Integrations · Checked {CHECKED}</p>
         <h1 class="ig-title">Where Kyde works, and where it doesn't.</h1>
-        <p class="ig-lead">Kyde reads OpenTelemetry, so anything that sends OpenTelemetry tool spans can be scored. Every entry below carries one of four labels: tested, coming soon, works via OpenTelemetry, or not supported.</p>
+        <p class="ig-lead">Kyde reads OpenTelemetry, so anything that sends OpenTelemetry tool spans can be scored. Every entry below carries one of five labels: tested, supported and in test, coming soon, works via OpenTelemetry, or not supported.</p>
       </div>
       <div class="dots-band" aria-hidden="true"></div>
     </section>
@@ -131,6 +136,7 @@ const levels = [
   .ig-tag { display: inline-block; vertical-align: middle; margin-left: 6px; font-size: 0.68rem; letter-spacing: 0; border: 1px solid currentColor; padding: 0 5px; }
   .ig-tag-tested { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
   .ig-tag-unsupported { color: var(--color-ink-2); }
+  .ig-tag-in-test { border-style: solid; border-color: var(--color-ink); }
   .ig-list p { margin: 0 0 0.5rem; line-height: 1.5; font-size: 0.98rem; }
   .ig-how { color: var(--color-ink-2); }
   .ig-how .mono, .ig-link { font-size: 0.8rem; }

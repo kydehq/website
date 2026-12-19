@@ -44,10 +44,13 @@ const pm = PACKAGES.find((p) => p.key === "predictive-maintenance")!;
 const harnesses = [
   { n: "Claude Code", c: "Tested" },
   { n: "Cowork", c: "Tested" },
-  { n: "Codex", c: CODEX_TESTED ? "Tested" : "Coming soon" }, // flips with the Score release (src/data/codex.ts)
+  // In the product since Score 0.13.0 (Codex) and 0.13.3 (Antigravity), the
+  // installer sets them up; "Tested" only with t4r's proof of real tasks (t4y 19.12.)
+  { n: "Codex", c: CODEX_TESTED ? "Tested" : "In test" }, // flips with t4r's proof (src/data/codex.ts)
+  { n: "Gemini CLI", c: "In test" }, // in the product since 0.13.3, t4r tests (t39 19.12.)
+  { n: "Antigravity", c: "In test" }, // in the product since 0.13.3, t4r tests
   { n: "GitHub Copilot", c: "Coming soon" }, // CoS/Joerg 14.12.: target set, t4r tests
   { n: "Claude Agent SDK", c: "Coming soon" },
-  { n: "Antigravity", c: "Coming soon" }, // Joerg 15.12.: back in, t4r tests
   { n: "LangChain, LangGraph", c: "Coming soon" },
 ];
 
@@ -110,10 +113,10 @@ const nav = [
         <div class="lg-with-head">
           <p class="lg-cap">Works with</p>
           <p class="lg-with-t">Kyde reads OpenTelemetry from the agents your teams already run.</p>
-          <p class="lg-with-key"><span><i class="lg-mk lg-mk-on"></i>Tested</span><span><i class="lg-mk lg-mk-soon"></i>Coming soon</span></p>
+          <p class="lg-with-key"><span><i class="lg-mk lg-mk-on"></i>Tested</span><span><i class="lg-mk lg-mk-test"></i>In test</span><span><i class="lg-mk lg-mk-soon"></i>Coming soon</span></p>
         </div>
         <ul>
-          {harnesses.map((h) => <li><i class:list={["lg-mk", h.c === "Tested" && "lg-mk-on", h.c === "Coming soon" && "lg-mk-soon"]} aria-hidden="true"></i><span class="lg-with-n">{h.n}</span><span class="lg-cap">{h.c}</span></li>)}
+          {harnesses.map((h) => <li><i class:list={["lg-mk", h.c === "Tested" && "lg-mk-on", h.c === "In test" && "lg-mk-test", h.c === "Coming soon" && "lg-mk-soon"]} aria-hidden="true"></i><span class="lg-with-n">{h.n}</span><span class="lg-cap">{h.c}</span></li>)}
         </ul>
         <p class="lg-with-more"><a href="/integrations/">All integrations →</a></p>
       </section>
@@ -284,6 +287,7 @@ const nav = [
   .lg-mk { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--ink); }
   .lg-mk-on { background: var(--ink); }
   .lg-mk-soon { border-style: dashed; border-color: var(--ink-3); }
+  .lg-mk-test { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
   .lg-with li .lg-mk { position: absolute; top: 18px; right: 16px; }
   .lg .lg-with-more { display: flex; justify-content: flex-end; margin: 12px 0 0; max-width: none !important; width: 100%; font-family: var(--font-mono); font-size: .75rem; }
   .lg-with-more a { color: var(--ink); }
