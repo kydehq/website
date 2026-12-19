@@ -1,7 +1,7 @@
 
-**Version 1.2 · Effective 15 December 2026**
+**Version 1.3 · Effective 19 December 2026**
 
-These terms govern your use of Kyde Score: the hosted service at score.kyde.com, its API and MCP endpoint, the dashboard, the installer, the hook and the agent skill (together, the **Service**). The Service is provided by Jürgen Eckel and Jörg Radehaus, Klenzestraße 57, 80469 Munich, Germany, hello@kyde.com (**Kyde**, **we**).
+These terms govern your use of the Kyde service: the hosted service at score.kyde.com, its API and MCP endpoint, the dashboard, the Kyde Record, the installer, the hook, the plugins and the agent skill (together, the **Service**). The Service is provided by Jürgen Eckel and Jörg Radehaus, Klenzestraße 57, 80469 Munich, Germany, hello@kyde.com (**Kyde**, **we**).
 
 ## 1. Who may use the Service
 
@@ -15,17 +15,17 @@ These terms govern your use of Kyde Score: the hosted service at score.kyde.com,
 
 2.2 Before a key is claimed, it can be created and used by software acting for you, such as an AI agent, an installer or a script. The installer and the API show a link to these terms. By creating or using a key you accept these terms for that use. Anything an agent or script does on your instruction counts as your act.
 
-2.3 Some features work only on a claimed key. These include rebaselining from the dashboard and email alerts.
+2.3 Some features work only on a claimed key. These include rebaselining from the dashboard, email alerts, answering alerts, sharing Records and downloading the audit bundle.
 
 ## 3. What the Service does, and what it does not do
 
-3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later tasks against it with deterministic detectors. It can warn your agent through the hook and notify you. On a paid plan, the hook can also pause a tool call that falls outside a task contract you confirmed (section 3.3).
+3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later tasks against it with deterministic detectors. It can warn your agent through the hook and notify you. It keeps a signed record of what each agent did and how people on your side answered (the **Kyde Record**). The Service does not intervene in your agents: it does not pause, block or stop a tool call on any plan. Stopping and quarantining agents is only available through a gateway, such as Kyde Control, under a separate contract.
 
 3.2 **The Service gives a signal, not a guarantee.** A score describes how far an agent's observed behaviour departs from its own baseline. It does not certify that an agent is safe, correct, compliant or authorised. We do not promise that the Service detects every deviation, misuse or attack, or that it never flags legitimate work.
 
-3.3 **You decide what happens on a deviation.** On the free plan, and on any plan without a confirmed task contract, the hook only adds a warning to your agent's context and does not stop the agent. On a paid plan with a confirmed task contract, the hook pauses a tool call outside the contract before it runs. A person on your side then allows it once, allows it and extends the contract, or denies it, by email or in the dashboard. Whether and how you act on a warning or a paused call is your decision and your responsibility.
+3.3 **You decide what happens on a deviation.** The hook only adds a warning to your agent's context; the agent keeps running. A person on your side can answer an alert in the dashboard or by email. An answer is recorded in the Kyde Record and changes what Kyde treats as normal for that agent; it does not undo anything the agent already did. Whether and how you act on a warning is your decision and your responsibility.
 
-3.4 **The hook fails open.** If the Service is unreachable, slow or returns an error, the hook does not stop your agent, and the agent continues unchecked. If the confirmed contract cannot be fetched, pausing does not start. A call the hook has already paused stays paused until a person allows it. Do not use the Service as your only safety control for actions that can cause irreversible harm.
+3.4 **The hook fails open.** If the Service is unreachable, slow or returns an error, the hook does not stop your agent, and the agent continues unchecked. Do not use the Service as your only safety control for actions that can cause irreversible harm.
 
 3.5 The Service is not a high-risk AI system and is not designed for decisions about natural persons.
 
@@ -43,7 +43,7 @@ These terms govern your use of Kyde Score: the hosted service at score.kyde.com,
 
 5.2 Do not circumvent rate limits or quotas. Do not create keys in bulk, use webhooks to attack third parties, probe or disrupt the Service, or use it to build a competing product by systematic extraction.
 
-5.3 Keep your keys secret. Anyone with a key can send data and read scores under it. Revoke a key that has been exposed (DELETE /score/v0/keys or the revoke_key tool).
+5.3 Keep your keys, shared Record links and audit bundles secret. Anyone with a key can send data and read scores under it. An audit bundle is not redacted. Revoke a key that has been exposed (DELETE /score/v0/keys or the revoke_key tool).
 
 5.4 We may suspend or revoke a key that breaches this section or puts the Service or others at risk. Where possible we notify the claimed email first.
 

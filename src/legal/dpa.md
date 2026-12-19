@@ -1,11 +1,11 @@
 
-**Version 1.0 · Effective 11 November 2026**
+**Version 1.1 · Effective 19 December 2026**
 
-This Data Processing Agreement (**DPA**) applies when Kyde processes personal data on your behalf as part of Kyde Score. In this DPA, "you" means the customer as controller and "Kyde" means the processor. Terms such as "personal data", "processing" and "sub-processor" have the meaning given in the GDPR.
+This Data Processing Agreement (**DPA**) applies when Kyde processes personal data on your behalf as part of the Kyde service at score.kyde.com (the **Service**). In this DPA, "you" means the customer as controller and "Kyde" means the processor. Terms such as "personal data", "processing" and "sub-processor" have the meaning given in the GDPR.
 
 ## 1. Subject matter and duration
 
-1.1 Kyde processes telemetry about AI agents that you send to the Service, in order to learn baselines, compute scores, store call records, raise alarms and deliver notifications, as described in the Terms.
+1.1 Kyde processes telemetry about AI agents that you send to the Service, live or as an import of past sessions, in order to learn baselines (including a baseline adopted from another agent under the same key), compute scores, store call records, raise alarms, keep the Kyde Record, show shared Records to the people you give the link to, and deliver notifications, as described in the Terms.
 
 1.2 This DPA applies for as long as Kyde processes personal data for you under the Terms.
 
@@ -49,7 +49,7 @@ Kyde notifies you without undue delay, and where feasible within 48 hours, after
 
 ## 9. Deletion
 
-Call records are deleted after 90 days. The frozen baseline window is kept for the life of the key. Revoking a key deletes all data stored under it immediately. Backups are overwritten in the regular backup cycle.
+Call records, including imported ones, are deleted 90 days after they were received. The frozen baseline window, baseline versions, import records and the Kyde Record are kept until you revoke the key. Revoking a key deletes all data stored under it immediately. Backups are overwritten in the regular backup cycle.
 
 ## 10. Audits
 
@@ -66,18 +66,20 @@ Liability under this DPA follows the Terms. If this DPA conflicts with the Terms
 | | |
 |---|---|
 | **Data subjects** | People who operate or are associated with the AI agents you monitor, such as developers and employees whose agent sessions send telemetry |
-| **Categories of data** | Run identifiers (`session.id`, `prompt.id`, `request_id`, `tool_use_id`, `service.name`); tool-call metadata (tool name, success, error type, duration, input and result size in bytes, permission decision and its source); model name, token counts and estimated cost; hook execution metadata; terminal type; salted entity hashes computed on your side (`kyde.entity.*`, `kyde.args.digest`); timestamps. Optional webhook URL. |
+| **Categories of data** | Run identifiers (`session.id`, `prompt.id`, `request_id`, `tool_use_id`, `service.name`); tool-call metadata (tool name, success, error type, duration, input and result size in bytes, permission decision and its source); model name, token counts and estimated cost; hook execution metadata; terminal type; salted entity hashes computed on your side (`kyde.entity.*`, `kyde.args.digest`); class of a shell command; project folder name as agent name; timestamps. Kyde Record: alerts, gaps, baseline versions and their origin (live, imported, adopted), answers with a person pseudonym, role, reason, channel and time; agent roles and control ID; the link between email address and pseudonym. Import records (time, counts, items taken and why). Optional webhook URL. |
 | **Not processed** | Prompts, tool arguments, tool results, file contents, user email addresses, user and organisation IDs. These are dropped by a server-side allowlist before storage. |
 | **Special categories** | None intended. |
-| **Nature and purpose** | Storage, baseline learning, deterministic scoring, alarm generation, display in the dashboard and API, notification by webhook and email. |
-| **Retention** | 90 days for call records; the baseline window for the life of the key; deletion on revocation. |
+| **Nature and purpose** | Storage, baseline learning from live and imported calls, deterministic scoring, alarm generation, keeping and signing the Kyde Record, display in the dashboard and API, redacted display of shared Records to recipients you choose, export as audit bundle, notification by webhook and email. |
+| **Retention** | 90 days for call records; the baseline window, baseline versions, import records and the Kyde Record until the key is revoked; deletion on revocation. |
 
 ## Annex B: Technical and organisational measures
 
 - **Data minimisation:** deny-by-default allowlist on arrival; no raw table; content and user identifiers are never stored.
 - **Encryption in transit:** HTTPS (TLS) for all endpoints; webhooks HTTPS only and signed with HMAC-SHA256.
 - **Access control:** access only with the scoring key; critical actions on claimed keys only through the dashboard with email sign-in; session cookie HttpOnly, Secure, 24-hour expiry; administrative server access limited to the founders.
-- **Separation:** data is scoped per key.
+- **Separation:** data is scoped per key; baselines are adopted only within one key.
+- **Shared Records:** redacted (pseudonym instead of person, checksum instead of reason, only number and kind of recipients); Records containing an email address are not shown; links valid for 90 days and revocable.
+- **Integrity:** Record entries are signed with Ed25519 and chained; once a day an RFC 3161 timestamp over one checksum of all chain heads (FreeTSA, Sectigo; only this checksum is sent).
 - **Abuse protection:** rate limits per key and per IP; webhook targets restricted to public HTTPS hosts.
 - **Hosting:** Hetzner Online GmbH data centres in Germany (ISO/IEC 27001 certified).
 - **Availability:** regular backups.
@@ -88,3 +90,4 @@ Liability under this DPA follows the Terms. If this DPA conflicts with the Terms
 | Sub-processor | Location | Purpose |
 |---|---|---|
 | Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany | Germany | Server hosting and storage |
+| Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland | EU, transfer to the USA possible (EU-US Data Privacy Framework) | Sending alert and service emails (Google Workspace) |
