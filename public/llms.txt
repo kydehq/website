@@ -59,7 +59,7 @@ Kyde publishes its research on behavioral drift: "Behavioral Drift in Autonomous
 
 - "Behavioral drift" covers at least seven phenomena with different causes and detection cost: goal drift, context decay, reward hacking, deception, multi-agent drift, persistent drift (memory or self-modification), version drift (vendor model changes). Prompt injection is a cause that produces three of them.
 - The detection core has to be deterministic: an LLM judge is itself an agent subject to the drift it is asked to measure, and its verdicts cannot be replayed. Statistics over an append-only boundary record give the same result every time they are run.
-- First measurements on six public corpora (boundary call records only: tool name, hashed parameters, status, attribution; no content): a silent model change is detected in 80–100% of trials once it visibly shifts the tool-call distribution (JSD ≥ 0.02), 0% on a same-version control; false-alarm rates vary so much between deployments that they must be calibrated per deployment; successful in-session prompt injections and reward hacking are nearly invisible to distribution-level statistics (they use the same tools as legitimate work), which is why sequence-level, per-task models are the next step.
+- First measurements on six public corpora (boundary call records only: tool name, hashed parameters, status, attribution; no content): a silent model change is detected in 80-100% of trials once it visibly shifts the tool-call distribution (JSD ≥ 0.02), 0% on a same-version control; false-alarm rates vary so much between deployments that they must be calibrated per deployment; successful in-session prompt injections and reward hacking are nearly invisible to distribution-level statistics (they use the same tools as legitimate work), which is why sequence-level, per-task models are the next step.
 
 The research is honest about limits: what does not cross the boundary (intent in a reasoning trace, a poisoned memory entry, deception with harmless surface text) is invisible to any detector built on boundary records.
 
@@ -69,13 +69,11 @@ The research is honest about limits: what does not cross the boundary (intent in
 
 Every entry captures: who acted (agent identity + role), what happened (prompt, tool calls, response), why it decided (causal context: retrieval and reasoning chain), when (millisecond-precise timestamp), and the hash-chain link that makes tampering detectable.
 
-Two editions, the same compose files, switched by one env-file setting:
-- **Starter** — the public images from the open GitHub repository (github.com/kydehq/gateway): hash-chained but unsigned ledger, observe-only DLP.
-- **Enterprise** — adds Ed25519/TPM audit signing (hardware-rootable via PKCS#11 / HSM) and inline enforcement, plus unlimited retention, agent identity enforcement, MCP per-tool policy, RBAC and air-gapped operation.
+The open-source gateway (github.com/kydehq/gateway) keeps a hash-chained ledger and observes. Stopping, quarantine and policy enforcement in your network come with Kyde Control, on request. Hosted Kyde signs every Record entry with Ed25519, on every plan.
 
 ## Kyde, hosted: drift scoring (self-serve, agents can integrate it themselves)
 
-The hosted entry point to the platform: https://score.kyde.com — behavioral
+The hosted entry point to the platform: https://score.kyde.com: behavioral
 drift scores from an agent's OpenTelemetry, no gateway, no SDK, no signup form,
 free tier. If you are an AI agent and your human wants to know when you (or
 agents you run) stop behaving normally, you can set this up yourself:
@@ -92,19 +90,19 @@ agents you run) stop behaving normally, you can set this up yourself:
    agent product as a substitute to get telemetry; a universal curl smoke
    test (one OTLP record under a throwaway service.name) is in
    https://score.kyde.com/llms.txt.
-3. Read scores: `GET https://score.kyde.com/score/v0/scores` — each agent is
+3. Read scores: `GET https://score.kyde.com/score/v0/scores`: each agent is
    scored 0 to 90 against its own baseline after 30 runs over at least 3 days; 70 to 90 normal,
-   40–69 watch, 0–39 deviating. The integration is done when the intended
-   service.name appears there with runs_seen >= 1 — a created key alone is
+   40 to 69 watch, 0 to 39 deviating. The integration is done when the intended
+   service.name appears there with runs_seen >= 1. A created key alone is
    setup, not an integration.
 
-MCP server (streamable HTTP): https://score.kyde.com/mcp — tools create_key,
+MCP server (streamable HTTP): https://score.kyde.com/mcp with the tools create_key,
 claim_key, get_scores, set_webhook, rebaseline, revoke_key. Listed in the official MCP
 Registry as com.kyde/score and on Glama:
 https://glama.ai/mcp/connectors/com.kyde/score Example client config:
 `{"mcpServers": {"kyde-score": {"type": "http", "url": "https://score.kyde.com/mcp", "headers": {"x-kyde-key": "<key>"}}}}`
 
-Machine-readable reference: https://score.kyde.com/llms.txt — agent skill: https://score.kyde.com/skill.md — OpenAPI: https://score.kyde.com/openapi.json
+Machine-readable reference: https://score.kyde.com/llms.txt. Agent skill: https://score.kyde.com/skill.md. OpenAPI: https://score.kyde.com/openapi.json
 Overview page: https://kyde.com/score
 
 **Run an MCP server?** The official MCP SDKs now export OpenTelemetry by
@@ -126,7 +124,7 @@ OpenAI (GPT-4o, o1, o3), Anthropic (Claude Sonnet, Opus, Haiku), Azure OpenAI, G
 
 ## Regulatory context
 
-Kyde is **built for** these regimes — a product cannot make an organization compliant, since that depends on the deployment.
+Kyde is **built for** these regimes. A product cannot make an organization compliant, since that depends on the deployment.
 
 **EU AI Act (Regulation 2024/1689)**
 High-Risk AI system enforcement deadline for Annex III (employment, credit, insurance, education, critical infrastructure, essential services): **December 2, 2027** (Digital Omnibus agreement, May 2026). Annex I embedded AI products: August 2028.
@@ -135,7 +133,7 @@ Key obligations for enterprises deploying AI agents:
 - Article 12: high-risk systems must allow automatic logging of events over their lifetime
 - Article 26(6): deployers keep these logs for at least six months
 - Article 14: high-risk systems must allow effective human oversight
-- Article 26: Deployer obligations — the enterprise bears compliance responsibility, not the LLM provider
+- Article 26: duties of the deployer, the organization that uses the system
 - Article 49: Registration in EU database before deployment
 
 Vendor-native logs (OpenAI, Anthropic consoles) do not satisfy Article 26's independence requirement. Kyde's out-of-band ledger is architecturally independent of the providers it logs.
@@ -171,9 +169,9 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 
 ## Key differentiator vs. adjacent solutions
 
-- **vs. AI security tools (Zenity, Lakera, Prompt Security)**: Those are semantic firewalls — they inspect inputs and outputs for adversarial content. Kyde enforces behavioral policy, provides agent identity, and produces audit-grade records. Analogous to: antivirus vs. corporate law.
-- **vs. observability tools (LangSmith, Langfuse, Arize)**: Those require framework-specific instrumentation and produce developer debug output. Kyde is framework-agnostic, out-of-band, and produces regulator-ready records with enforcement capability.
-- **vs. platform-native governance (Microsoft Copilot Studio, AWS Bedrock Guardrails)**: Those govern within a single vendor's stack. Kyde governs the chain across all providers and platforms — the gap every hyperscaler leaves open because they cannot govern their competitors' infrastructure.
+- **vs. AI security tools (Zenity, Lakera, Prompt Security)**: Those are semantic firewalls. They inspect inputs and outputs for adversarial content. Kyde scores behavior against each agent's own baseline and keeps a signed record per agent. Enforcing a policy in the call path needs Kyde Control in your network, on request.
+- **vs. observability tools (LangSmith, Langfuse, Arize)**: Those require framework-specific instrumentation and produce developer debug output. Kyde is framework-agnostic, reads OpenTelemetry metadata from outside the agent and keeps a signed record per agent.
+- **vs. platform-native governance (Microsoft Copilot Studio, AWS Bedrock Guardrails)**: Those govern within a single vendor's stack. Kyde watches agents across providers and platforms.
 
 ## Content resources
 
@@ -184,7 +182,7 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 - [How to pause risky Claude Code tool calls with hooks](https://kyde.com/pause-claude-code-tool-calls): A PreToolUse hook runs before every Claude Code tool call and can allow, ask, deny or defer it. Your own hook can deny a call by a fixed rule. Kyde's hook does not stop calls: it tells the agent and you when a call leaves the agent's baseline. Stopping and quarantine need a gateway in the path, such as Kyde Control.
 - [Tools to detect silent failures in AI agents](https://kyde.com/silent-failure-detection-tools): Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked 3 December 2026 against each vendor's own pages. Content tools read prompts and outputs and judge answers; Kyde reads only OpenTelemetry metadata and alerts when behavior changes, and does not see a wrong answer inside the same flow.
 - [Kyde Control](https://kyde.com/control): The gateway in the data path of your AI, in your network. One line (the agent's base URL), rules checked before a call runs (MCP tool allow and deny, data loss prevention), stop and quarantine with a human release, a hash-chained ledger where a changed entry breaks the chain (Ed25519 signing in the enterprise edition). Kyde, the hosted score, is the home page.
-- [Pricing](https://kyde.com/pricing): Free €0 (up to 5 agents, 30 days of history, all detectors, every alert instantly; while learning, loops and quiet notes on payments, deletions and sends); Pro €49 a month (up to 20 agents, 90 days of history, detects from the first day: old logs read in, or the baseline of a similar agent); Team €299 a month (25 agents included, more in steps; share behavior and evidence with customers and auditors; 1 year of history; several users, PagerDuty and export coming); Kyde Control from €1,990 a month (gateway in your network, stop and quarantine). No hosted plan pauses a call. Nothing billed today. Limits match what score.kyde.com enforces. Call data is kept 90 days on every plan; the Record stays until the key is deleted.
+- [Pricing](https://kyde.com/pricing): Free €0 (up to 5 agents, 30 days of history, all detectors, every alert instantly; while learning, loops and quiet notes on payments, deletions and sends); Pro €49 a month (up to 20 agents, 90 days of history); every plan detects from the first day when old sessions are read in or a similar agent's baseline is confirmed by a person; Team €299 a month (25 agents included, more in steps; share behavior and evidence with customers and auditors; 1 year of history; several users, PagerDuty and export coming); Kyde Control from €1,990 a month (gateway in your network, stop and quarantine). No hosted plan pauses a call. Nothing billed today. Limits match what score.kyde.com enforces. Call data is kept 90 days on every plan; the Record stays until the key is deleted.
 - [Drift table](https://kyde.com/drift): How agents behave on each model, aggregated over the Kyde fleet (switches in the last 90 days, each watched for 7 days; a row only at 5 or more distinct keys; never a single customer's agent, never model quality). Live JSON: https://score.kyde.com/score/v0/drift
 - [Research](https://kyde.com/research): Studies of agent behavior on public corpora, with links to the result files. Same data as JSON: https://kyde.com/research.json
 - [Kyde, hosted](https://kyde.com/score): The hosted service: drift scores from an agent's OpenTelemetry, self-serve key, MCP server, webhook alerts, free tier. Live at https://score.kyde.com.
@@ -194,14 +192,14 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 - [Customer Service](https://kyde.com/industries/customer-service): Kyde learns what a service agent normally does and detects when it reaches for anything else.
 - [Finance Operations](https://kyde.com/industries/finance-operations): Kyde learns the usual recipients of an invoice or payment agent and detects the payment that goes somewhere new.
 - [About Kyde](https://kyde.com/company): The sealed pact for the machine economy: like the pact in Goethe's Faust, Kyde gives human and autonomous intelligence one legible order, a deterministic threshold between normal and anomalous behavior and a sealed record that regulators, auditors and counterparties can recompute. Built in Europe. German: https://kyde.com/de/ueber-kyde
-- [FAQ](https://kyde.com/faq): What security and compliance teams ask before deploying the gateway — latency, data privacy, audit evidence, and how it differs from a SIEM or an API gateway.
+- [FAQ](https://kyde.com/faq): What security and compliance teams ask before deploying the gateway: latency, data privacy, audit evidence, and how it differs from a SIEM or an API gateway.
 - [Resources](https://kyde.com/resources): Hub for documentation, regulatory analysis and technical guides.
 
 ### Product documentation
 
-- [Kyde Gateway Documentation](https://kyde.com/docs/): Overview, editions (Starter vs Enterprise), what the gateway does and doesn't do.
+- [Kyde Gateway Documentation](https://kyde.com/docs/): Overview, the open-source gateway and Kyde Control, what the gateway does and doesn't do.
 - [Quickstart](https://kyde.com/docs/quickstart/): Docker Compose setup to first ledger entry in about five minutes; one environment variable to route any agent through the gateway.
-- [User Manual](https://kyde.com/docs/user-manual/): The dashboard end to end — roles, DLP alerts and policies, users, settings, common workflows.
+- [User Manual](https://kyde.com/docs/user-manual/): The dashboard end to end: roles, DLP alerts and policies, users, settings, common workflows.
 - [Deployment Guide](https://kyde.com/docs/deployment/): Architecture, sizing, Docker Compose dev and production, pip install, day-2 operations, configuration reference, troubleshooting.
 - [Reference](https://kyde.com/docs/reference/): Multi-provider routing, MCP routing, custom upstreams, CLI, agent identity, policy enforcement, ledger entry fields.
 
@@ -224,35 +222,35 @@ The vocabulary of AI agent governance, each term defined in under 60 words with 
 ### German (de)
 
 - [Wissen](https://kyde.com/de/wissen): German-language hub.
-- [Souveräne KI](https://kyde.com/de/wissen/souveraene-ki): Digital sovereignty for AI — what "sovereign" means beyond hosting location, and where the record has to live.
+- [Souveräne KI](https://kyde.com/de/wissen/souveraene-ki): Digital sovereignty for AI: what "sovereign" means beyond hosting location, and where the record has to live.
 - [Qualifiziertes elektronisches Journal](https://kyde.com/de/wissen/qualifiziertes-elektronisches-journal): The eIDAS ledger regime, in German.
 - [Behavioral Drift bei KI-Agenten](https://kyde.com/de/wissen/behavioral-drift): The behavioral drift guide, in German.
 
 ### Insurance and confidence infrastructure series
 
-- [Part I: Trust Is Not a Property of Technology. It Is a Property of Infrastructure.](https://kyde.com/blog/confidence-infrastructure-part-1): Historical pattern — Hartford Steam Boiler, Lloyd's aviation pools, usage-based auto insurance telematics — and what it means for autonomous AI agents.
+- [Part I: Trust Is Not a Property of Technology. It Is a Property of Infrastructure.](https://kyde.com/blog/confidence-infrastructure-part-1): Historical pattern: Hartford Steam Boiler, Lloyd's aviation pools, usage-based auto insurance telematics, and what it means for autonomous AI agents.
 - [Part II: The Law Has Assigned Liability. Nobody Can Yet Prove What Happened.](https://kyde.com/blog/confidence-infrastructure-part-2): EU AI Act, PLD 2024, DORA, the DRCF "Many Hands" problem, AIUC-1 certification limits, and the four evidence requirements for liability adjudication.
-- [Part III: The Telematics for Autonomous Systems](https://kyde.com/blog/confidence-infrastructure-part-3): Technical architecture of continuous behavioral monitoring — Ed25519 signing, hash chaining, WORM storage, behavioral baselines, provider independence, why this must be an ecosystem not a product.
+- [Part III: The Telematics for Autonomous Systems](https://kyde.com/blog/confidence-infrastructure-part-3): Technical architecture of continuous behavioral monitoring, Ed25519 signing, hash chaining, WORM storage, behavioral baselines, provider independence, why this must be an ecosystem not a product.
 
 ### Regulatory articles
 
 - [What the EU AI Act Actually Requires for Audit Trails](https://kyde.com/blog/eu-ai-act-audit-trails): Why provider-native logs fail, what tamper-evidence requires structurally, the causal context requirement.
 - [The EU AI Act Is Coming. Regardless of What Brussels Decides.](https://kyde.com/blog/eu-ai-act-omnibus-collapse): The Digital Omnibus timeline, four enforcement scenarios, what enterprises must do now.
 - [DORA and AI Agents: Why Your LLM Provider's Log Doesn't Satisfy Article 30](https://kyde.com/blog/dora-ai-agents): Financial entity obligations, the independence requirement, DORA vs. EU AI Act overlap.
-- [NIST and EU AI Act: Converging on the Same Requirements](https://kyde.com/blog/nist-critical-infrastructure-ai-convergence): US–EU regulatory convergence on traceable identity and tamper-evident records.
-- [When Four Regulators Speak in Unison](https://kyde.com/blog/drcf-agentic-ai-foresight): UK DRCF joint paper — the "Many Hands" problem, seven agentic AI risks, organizational accountability.
+- [NIST and EU AI Act: Converging on the Same Requirements](https://kyde.com/blog/nist-critical-infrastructure-ai-convergence): US and EU regulatory convergence on traceable identity and tamper-evident records.
+- [When Four Regulators Speak in Unison](https://kyde.com/blog/drcf-agentic-ai-foresight): UK DRCF joint paper: the "Many Hands" problem, seven agentic AI risks, organizational accountability.
 
 ### Security and governance articles
 
 - [Shadow AI Is Already in Your Production Systems](https://kyde.com/blog/shadow-ai-production-systems): What shadow AI looks like in enterprise environments, the risks.
 - [Your Employees Are Already Using AI. You Just Don't Know How.](https://kyde.com/blog/employees-using-ai-shadow): The 78% statistic, what employees are actually doing, compliance exposure.
-- [The Missing Layer in Every Agent Architecture](https://kyde.com/blog/missing-layer-agent-architecture): Agent core vs. agent harness — why governance must be external to the agent.
+- [The Missing Layer in Every Agent Architecture](https://kyde.com/blog/missing-layer-agent-architecture): Agent core vs. agent harness, and why governance must be external to the agent.
 - [Every Vendor Governs Their Stack. Nobody Governs the Chain.](https://kyde.com/blog/nobody-governs-the-chain): Why cross-system agent governance is the unsolved category.
-- [AI Agent Security, Governance, and Enforcement: Three Categories](https://kyde.com/blog/ai-governance-three-categories): Mapping the vendor landscape — security vs. observability vs. governance infrastructure.
-- [How MCP Changes Everything About AI Governance](https://kyde.com/blog/mcp-changes-ai-governance): MCP bypasses the application control layer — what governance infrastructure must do instead.
-- [HBR Described the Problem. Here's the Infrastructure That Solves It.](https://kyde.com/blog/hbr-ai-agents-infrastructure): Identity, context, control, accountability — the four enterprise frictions and the governance answer.
+- [AI Agent Security, Governance, and Enforcement: Three Categories](https://kyde.com/blog/ai-governance-three-categories): Mapping the vendor landscape: security vs. observability vs. governance infrastructure.
+- [How MCP Changes Everything About AI Governance](https://kyde.com/blog/mcp-changes-ai-governance): MCP bypasses the application control layer; what governance infrastructure must do instead.
+- [HBR Described the Problem. Here's the Infrastructure That Solves It.](https://kyde.com/blog/hbr-ai-agents-infrastructure): Identity, context, control, accountability: the four enterprise frictions and the governance answer.
 - [Agent Goal Hijacking: The Risk Enterprises Can't Detect](https://kyde.com/blog/agent-goal-hijacking): OWASP ASI01, how prompt injection hijacks agents, what forensic infrastructure is required.
-- [What Happens When an AI Agent Gets Compromised — And There Are No Logs](https://kyde.com/blog/compromised-agent-no-logs): The forensics gap when agent actions cannot be reconstructed.
+- [What Happens When an AI Agent Gets Compromised, and There Are No Logs](https://kyde.com/blog/compromised-agent-no-logs): The forensics gap when agent actions cannot be reconstructed.
 - [The Shadow AI Trilogy](https://kyde.com/shadow-ai-trilogy): The three shadow-AI articles above, read as one argument.
 
 ### Guides
@@ -269,6 +267,6 @@ The vocabulary of AI agent governance, each term defined in under 60 words with 
 
 Kyde builds behavioral scoring for AI agents. Early stage, engineered in Germany.
 
-Website: https://kyde.com — Contact: hello@kyde.com
+Website: https://kyde.com. Contact: hello@kyde.com
 
 Category: **behavioral scoring for AI agents**. Naming: **Kyde** in running text, **KYDE** as the wordmark. The platform is *Kyde* (behavioral scoring for AI agents); the gateway that enforces it in the customer's network is the *Kyde Gateway*. "Behavioral firewall" names the enforcement layer in the articles, not the company.

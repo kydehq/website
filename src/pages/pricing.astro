@@ -7,7 +7,7 @@
 // (limits.DAILY_RECORD_QUOTA, MAX_SERVICES_PER_KEY, public-claims 21).
 // D-123/D-125 (17.12.2026): no plan pauses a call any more; stopping and
 // quarantine only through a gateway (Control). New ladder: Free 5 agents 30 days,
-// Pro 49 € 20 agents 90 days and day-one detection, Team 299 € 25 agents and
+// Pro 49 € 20 agents 90 days (day-one detection is on every plan, t39 19.12.), Team 299 € 25 agents and
 // up, Control from 1,990 €.
 // Nothing is billed yet (KYDE-377): Pro and Team are a plan request,
 // lead_source website_plan_<plan>. No competitor names on this page.
@@ -31,6 +31,7 @@ const plans: {
       "Hijack, loop and drift detection, deterministic",
       "New tools and model changes",
       "While learning: loops, and quiet notes on payments, deletions and sends",
+      "Detects from the first day: read in old sessions, or start from a similar agent's baseline once you confirm it",
       "Every alert instantly + weekly Friday review",
       "Webhook, Slack, dashboard, API, and MCP",
       "30 days history",
@@ -38,12 +39,11 @@ const plans: {
     cta: { label: "Get a free key →", href: "/#start", event: "pricing-free-key" },
   },
   {
-    id: "pro", tag: "Pro", line1: "Detect from the first day.",
+    id: "pro", tag: "Pro", line1: "More agents, longer history.",
     price: "€49", sub: "For developers running several agents.",
     items: [
       "Everything in Free",
       "Up to 20 agents",
-      "Detects from the first day: read in old logs, or start from the baseline of a similar agent",
       "90 days history",
     ],
     cta: { label: "Request Pro access →", plan: "Pro", event: "plan-open-pro" },
@@ -80,7 +80,7 @@ const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["Agents", "Up to 5", "Up to 20", "25, more in steps", "Your fleet"],
   ["Hijack, loop and drift detection", true, true, true, true],
   ["New tools, model changes", true, true, true, true],
-  ["Detects from the first day (old logs, similar agent)", "", true, true, ""],
+  ["Detects from the first day (old sessions, similar agent)", true, true, true, ""],
   ["Quiet notes while learning: payments, deletions, sends", true, true, true, ""],
   ["Instant alerts", "All, mail capped daily", "All, mail capped daily", "All, mail capped daily", "Unlimited"],
   ["Webhook, Slack, dashboard, API & MCP", true, true, true, true],
@@ -102,7 +102,7 @@ const limits = [
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
   { q: "Does Kyde stop my agents?", a: "Kyde detects, alerts and keeps the evidence. It does not step into a run, on any plan. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
-  { q: "What does \"detects from the first day\" mean?", a: "On Free, Kyde learns an agent from its first 30 tasks before it scores. On Pro it can start from the agent's old logs, or from the baseline of a similar agent of yours, so it knows what is normal on the first day." },
+  { q: "What does \"detects from the first day\" mean?", a: "Without help, Kyde learns an agent from its first 30 tasks over at least 3 days before it scores. On every plan it can instead read in the agent's old sessions, or start from the baseline of a similar agent of yours once a person confirms it, so it knows what is normal on the first day." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
   { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
   { q: "Why is nothing billed yet?", a: "Kyde is currently in Early Access. You can request Pro or Team features today and we will switch them on for your key at no cost. We will give you advance notice before billing starts. No surprise charges." },
@@ -139,7 +139,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <p class="lg-cap">Pricing</p>
         <h1 class="lg-h1">Flat pricing. No per-trace tax.</h1>
         <div class="lg-prose">
-          <p>Start free with up to 5 agents. Pay when you want Kyde to know an agent from the first day, to share the evidence with customers and auditors, or to stop agents in your own network.</p>
+          <p>Start free with up to 5 agents. Pay when you want more agents and a longer history, to share the evidence with customers and auditors, or to stop agents in your own network.</p>
         </div>
       </section>
 

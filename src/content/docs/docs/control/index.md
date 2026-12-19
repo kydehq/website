@@ -4,7 +4,7 @@ description: "Kyde Control, the gateway in your network: a drop-in, OpenAI-compa
 ---
 
 :::note[Kyde Control and the Kyde Gateway]
-Kyde Control runs on the Kyde Gateway. The open-source edition below observes and records. Stopping, quarantine and signing come with the Enterprise edition. [Talk to us](/pricing/) about Kyde Control.
+Kyde Control runs on the Kyde Gateway. The open-source gateway below observes and records. Stopping, quarantine and signing in your network come with Kyde Control, on request. [Talk to us](/pricing/) about Kyde Control.
 :::
 
 
@@ -16,7 +16,7 @@ be read back through their console.
 
 Kyde Gateway is a drop-in, OpenAI-compatible proxy that sits outside
 the agent, in the path itself. Every action routed through it is recorded
-into a hash-chained ledger (Ed25519-signed on the Enterprise edition),
+into a hash-chained ledger (Ed25519-signed with Kyde Control),
 independent of every model provider it fronts and written outside the
 agent's runtime. If an agent can touch the record, it can rewrite it, so
 the ledger is hash-chained: altering one entry breaks every entry after
@@ -44,14 +44,14 @@ Agent ──► your-proxy:4000/v1 ──► OpenAI/Anthropic/Gemini/Copilot/any
         │ entry_id   │ timestamp │ agent_id           │
         │ action     │ model     │ why (context)      │
         │ tool_calls │ prev_hash │ entry_hash         │
-        │ signature (Ed25519, Enterprise)             │
+        │ signature (Ed25519, Kyde Control)           │
         └─────────────────────────────────────────────┘
 ```
 
 Each entry is:
 - **Hash-chained**: tampering with any past entry breaks all subsequent hashes
 - **Causally linked**: captures the reasoning context (*why*) before every tool call
-- **Signed** with Ed25519 on the Enterprise edition (hardware-rootable via PKCS#11 / HSM)
+- **Signed** with Ed25519 when it runs as Kyde Control (hardware-rootable via PKCS#11 / HSM)
 
 One gateway instance proxies **all supported providers simultaneously**: OpenAI, Anthropic, Gemini, Copilot, and any local LLM. The upstream is
 auto-detected from the request path; auth headers pass through untouched.
@@ -61,9 +61,9 @@ Full routing table: [reference](/docs/reference/#multi-provider-routing).
 
 The [quickstart](/docs/quickstart/) runs the **Starter** edition, the public
 images from the [open GitHub repository](https://github.com/kydehq/gateway):
-hash-chained but unsigned ledger, observe-only DLP. The **Enterprise** edition
+hash-chained but unsigned ledger, observe-only DLP. **Kyde Control**
 adds Ed25519/TPM audit signing and inline enforcement, on the same compose
-files: the edition is just an env-file switch. See
+files: the switch is one env-file setting. See
 [deployment guide §3](/docs/deployment/#3-the-two-knobs-edition-and-posture)
 and [enterprise support](/docs/deployment/#12-enterprise-support).
 
