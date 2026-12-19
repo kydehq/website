@@ -25,11 +25,11 @@ const faqs = [
   },
   {
     q: "Does my LLM provider's logging satisfy Article 12?",
-    a: "No. Provider-native logs (OpenAI usage logs, Anthropic audit console) are vendor reports, logs that live on the provider's infrastructure, signed by the provider's keys, and accessible only through the provider's interface. The EU AI Act requires the deployer to maintain an independent audit trail with tamper-evident integrity. Independence from the logged system is a structural requirement."
+    a: "No. Provider-native logs (OpenAI usage logs, Anthropic audit console) are vendor reports, logs that live on the provider's infrastructure, signed by the provider's keys, and accessible only through the provider's interface. The EU AI Act asks deployers to keep the logs a high-risk system generates, as far as they are under their control, for at least six months (Art. 26(6)). It does not prescribe signing or a format. A log that only the provider holds is outside your control, so many teams keep their own record as well."
   },
   {
     q: "What is the fine for non-compliance?",
-    a: "Violations related to High-Risk AI obligations can attract fines up to €15 million or 3% of global annual turnover (whichever is higher). For GPAI model violations, the ceiling is €30 million or 6% of turnover. Prohibited AI system violations reach €35 million or 7% of turnover."
+    a: "Violations related to High-Risk AI obligations can attract fines up to €15 million or 3% of global annual turnover (whichever is higher). For providers of general-purpose AI models, the ceiling is €15 million or 3% of turnover (Art. 101). Prohibited AI system violations reach €35 million or 7% of turnover."
   },
   {
     q: "What is the difference between the EU AI Act and DORA for AI agents?",
@@ -120,7 +120,7 @@ const faqSchema = {
                 {[
                   ["#what-is-eu-ai-act", "What is the EU AI Act?"],
                   ["#deadlines", "Enforcement deadlines"],
-                  ["#annex-iii", "Annex III: the 10 high-risk categories"],
+                  ["#annex-iii", "Annex III: the 8 high-risk areas"],
                   ["#what-it-requires", "What the Act requires: Art. 12, 14, 26, 49"],
                   ["#where-enterprises-fail", "Where enterprises fall short"],
                   ["#compliance-plan", "How to build the audit infrastructure"],
@@ -157,8 +157,9 @@ const faqSchema = {
 
             <div class="not-prose my-5 border border-line-0">
               {[
-                { date: "Feb 2025", label: "GPAI rules apply", desc: "General-Purpose AI model obligations (Art. 51–56) came into force. Providers of foundation models with systemic risk face specific safety and transparency requirements." },
-                { date: "Aug 2026", label: "GPAI codes of practice", desc: "Full applicability of GPAI governance codes. Art. 50 transparency obligations (AI disclosure to users, emotion recognition, biometric categorization) take full effect." },
+                { date: "Feb 2025", label: "Prohibitions apply", desc: "The prohibited practices of Art. 5 and the AI literacy duty of Art. 4 apply." },
+                { date: "Aug 2025", label: "GPAI rules apply", desc: "Obligations for providers of general-purpose AI models (Art. 51–56) apply, and so do the penalty rules." },
+                { date: "Aug 2026", label: "Transparency duties", desc: "Most remaining provisions apply, among them the transparency duties of Art. 50 (telling people they deal with an AI system, labelling emotion recognition and biometric categorization)." },
                 { date: "Dec 2, 2027", label: "Annex III enforcement", desc: "High-Risk AI systems in standalone categories (employment, credit, insurance, education, critical infrastructure, essential services) face full compliance obligations. This is the deadline that matters most for enterprises deploying AI agents." },
                 { date: "Aug 2028", label: "Annex I enforcement", desc: "AI embedded in regulated products (machinery, medical devices, in-vitro diagnostics) faces combined AI Act and sectoral assessment requirements." },
               ].map(({ date, label, desc }) => (
@@ -182,23 +183,21 @@ const faqSchema = {
             </p>
 
             <!-- Section 3 -->
-            <h2 id="annex-iii">Annex III: the 10 high-risk categories</h2>
+            <h2 id="annex-iii">Annex III: the 8 high-risk areas</h2>
             <p>
               Annex III of the EU AI Act lists the categories of AI systems classified as High-Risk. If your organization deploys AI agents in any of these areas, full compliance obligations apply from December 2, 2027. <a href="/guides/classify-ai-systems/">Use our classification guide</a> to determine where your systems land.
             </p>
 
             <div class="not-prose my-5 border border-line-0">
               {[
-                { n: "01", area: "Biometric identification", examples: "Real-time or post-hoc remote biometric identification. Emotion recognition in professional contexts." },
-                { n: "02", area: "Critical infrastructure", examples: "Safety components in energy grids, water systems, transportation networks. AI agents managing operational decisions in these environments." },
+                { n: "01", area: "Biometric identification", examples: "Remote biometric identification, biometric categorization, emotion recognition. Emotion recognition at work and in education is prohibited outright (Art. 5)." },
+                { n: "02", area: "Critical infrastructure", examples: "Safety components in critical digital infrastructure, road traffic, and the supply of water, gas, heating and electricity." },
                 { n: "03", area: "Education & vocational training", examples: "AI determining access to education, evaluating learning outcomes, assessing students during exams." },
                 { n: "04", area: "Employment", examples: "Recruitment and screening. CV filtering. Performance evaluation. Task allocation. Monitoring, promotion, and termination decisions. This is the category most enterprises underestimate." },
                 { n: "05", area: "Essential services", examples: "Creditworthiness assessment for private individuals. Risk scoring for credit and insurance decisions. Life insurance and health insurance risk classification." },
                 { n: "06", area: "Law enforcement", examples: "Predictive policing. Polygraph-equivalent systems. Evidence reliability assessment." },
                 { n: "07", area: "Migration & border control", examples: "Risk assessment for visa and asylum applications. Identity verification at borders." },
                 { n: "08", area: "Justice & democratic processes", examples: "AI assisting courts in fact-finding or applying law. Influencing elections." },
-                { n: "09", area: "AI in regulated products", examples: "Safety components in machinery, medical devices, vehicles, toys. Covered by Annex I timeline (August 2028)." },
-                { n: "10", area: "Critical digital infrastructure", examples: "AI systems operating as safety components in networks and information systems subject to NIS-2 obligations." },
               ].map(({ n, area, examples }) => (
                 <div class="grid grid-cols-[48px_1fr] border-b border-line-0 last:border-b-0">
                   <div class="px-3 py-3 font-mono text-[11px] text-ink-1 border-r border-line-0 flex items-start pt-3.5">
@@ -233,7 +232,7 @@ const faqSchema = {
               <li>For credit, insurance, and employment decisions: the log must capture sufficient context to reconstruct the decision chain</li>
             </ul>
             <p>
-              <a href="/blog/eu-ai-act-audit-trails/">What most enterprises are missing</a>: Article 12 does not prescribe a specific technical implementation, but a log that can be altered after the fact does not satisfy the regulation's intent. Tamper-evidence is a structural requirement from the start.
+              <a href="/blog/eu-ai-act-audit-trails/">What most enterprises are missing</a>: Article 12 does not prescribe a technical implementation, and it does not require signing. A log that can be altered after the fact is weak evidence, which is why many teams make theirs tamper-evident.
             </p>
 
             <h3 class="text-base font-bold text-ink-0 mt-6 mb-3 uppercase tracking-wide">Article 14, Human oversight</h3>
@@ -249,13 +248,15 @@ const faqSchema = {
               This is the article most enterprises have not read carefully enough. Article 26 places obligations on the <em>deployer</em>, the organization putting the AI system into service, as well as on the provider who built it. Deployers must:
             </p>
             <ul>
-              <li>Implement appropriate technical and organizational measures to ensure use is consistent with the instructions for use</li>
-              <li>Designate a point of contact for competent authorities</li>
-              <li>Maintain logs generated by the AI system for the duration of operation, including logs they did not generate themselves</li>
-              <li>Conduct a fundamental rights impact assessment where required</li>
+              <li>Use the system according to its instructions for use, with appropriate technical and organizational measures (Art. 26(1))</li>
+              <li>Assign human oversight to people with the competence, training and authority for it (Art. 26(2))</li>
+              <li>Monitor the operation and tell the provider and the authorities about risks and serious incidents (Art. 26(5))</li>
+              <li>Keep the automatically generated logs under their control for at least six months (Art. 26(6))</li>
+              <li>Inform workers' representatives and affected workers before using the system at the workplace (Art. 26(7))</li>
+              <li>Where Art. 27 applies, for example public bodies and credit or insurance scoring, carry out a fundamental rights impact assessment</li>
             </ul>
             <p>
-              The key implication: you cannot outsource Article 26 compliance to your LLM provider. The obligation sits with the deploying organization. A log that lives on Anthropic's or OpenAI's infrastructure, signed by their keys, and retrievable only through their console is a vendor report. Article 26 points to an independent audit trail.
+              The key implication: you cannot outsource Article 26 compliance to your LLM provider. The obligation sits with the deploying organization. A log that lives on Anthropic's or OpenAI's infrastructure, signed by their keys, and retrievable only through their console is a vendor report. Article 26(6) asks you to keep the logs that are under your control.
             </p>
 
             <h3 class="text-base font-bold text-ink-0 mt-6 mb-3 uppercase tracking-wide">Article 49, Registration</h3>
@@ -270,7 +271,7 @@ const faqSchema = {
             </p>
 
             <p>
-              <strong>Gap 1: Provider-native logs are not an independent audit trail.</strong> OpenAI, Anthropic, Azure AI, and Google Vertex all offer usage logging. These logs are useful for operational debugging. They are not what the EU AI Act requires. A log that lives on the provider's infrastructure, signed by the provider's keys, and accessible only through the provider's console is a vendor report. Regulators and courts treat them differently from an independent, cryptographically integrity-checked audit trail captured at the deployer's governance layer.
+              <strong>Gap 1: Provider-native logs are not an independent audit trail.</strong> OpenAI, Anthropic, Azure AI, and Google Vertex all offer usage logging. These logs are useful for operational debugging. The EU AI Act names no format, but a log that lives on the provider's infrastructure and is accessible only through the provider's console is not under your control, and you cannot show on your own that it is complete.
             </p>
 
             <p>
@@ -316,7 +317,7 @@ const faqSchema = {
             </p>
 
             <p>
-              December 2, 2027 is 18 months away. Steps 1–3 take weeks. Steps 4–6 take months. The enterprises that start now will have the infrastructure in place before enforcement begins. The ones that wait for regulatory certainty will still be retrofitting when competent authorities begin their first market surveillance reviews.
+              December 2, 2027 is the date to plan for. Steps 1 to 3 take weeks. Steps 4 to 6 take months. The enterprises that start now will have the infrastructure in place before enforcement begins. The ones that wait for regulatory certainty will still be retrofitting when competent authorities begin their first market surveillance reviews.
             </p>
 
             <!-- FAQ -->
@@ -409,7 +410,7 @@ const faqSchema = {
               <p class="font-mono text-xs uppercase tracking-widest text-ink-2 mb-3 inline-block">Kyde Gateway</p>
               <p class="text-base font-semibold text-ink-0 mb-2">Built for the agent layer of EU AI Act duties.</p>
               <p class="text-sm text-ink-1 leading-relaxed mb-6">
-                Kyde is behavioral scoring for AI agents. The Kyde Gateway is model-agnostic and sits between your agents and the LLM providers they call. It writes a hash-chained, tamper-evident record of every agent action routed through it, capturing causal context along with inputs and outputs, without touching a single line of agent code. One environment variable. Any provider you route through it. Day one.
+                Kyde learns what each agent normally does, alerts when it deviates and keeps a signed record per agent, hosted. Kyde Control, the gateway in your network, also writes a hash-chained record of every call routed through it, without changes to agent code.
               </p>
               <div class="flex flex-col sm:flex-row gap-4">
                 <button

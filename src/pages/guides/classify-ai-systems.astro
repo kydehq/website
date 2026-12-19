@@ -61,7 +61,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             </p>
 
             <p>
-              The EU AI Act creates four categories of AI systems, each with different compliance obligations. By December 2, 2027, enforcement begins for High-Risk systems in specific verticals (HR, Finance, Insurance, Healthcare).
+              The EU AI Act creates four categories of AI systems, each with different compliance obligations. By December 2, 2027, enforcement begins for High-Risk systems in the areas of Annex III (for example hiring, credit, insurance and education).
             </p>
 
             <h2 id="categories">The Four Categories</h2>
@@ -82,22 +82,22 @@ import LegalNotice from '../../components/LegalNotice.astro';
                 <tr>
                   <td><strong>Prohibited</strong></td>
                   <td>Ban immediately</td>
-                  <td>€30M or 6% revenue</td>
+                  <td>€35M or 7% of turnover</td>
                 </tr>
                 <tr>
                   <td><strong>High-Risk</strong></td>
                   <td>Full governance + audit trail</td>
-                  <td>€30M or 7% revenue</td>
+                  <td>€15M or 3% of turnover</td>
                 </tr>
                 <tr>
                   <td><strong>General-Purpose</strong></td>
                   <td>Limited transparency</td>
-                  <td>€15M or 4% revenue</td>
+                  <td>€15M or 3% of turnover (model providers, Art. 101)</td>
                 </tr>
                 <tr>
                   <td><strong>Low-Risk</strong></td>
                   <td>Standard data protection</td>
-                  <td>GDPR-level</td>
+                  <td>None under the AI Act; GDPR applies</td>
                 </tr>
               </tbody>
             </table>
@@ -118,14 +118,14 @@ import LegalNotice from '../../components/LegalNotice.astro';
               If YES → System is <strong>prohibited</strong>. Stop using it.
             </p>
 
-            <h3>Prohibited Use Case #2: Emotion Recognition for Law Enforcement</h3>
+            <h3>Prohibited Use Case #2: Emotion Recognition at Work and in Education</h3>
 
             <p>
-              <strong>Question:</strong> Does your system recognize emotions or mental states from biometric data (facial expressions, voice, heart rate) for law enforcement, border control, immigration, or workplace monitoring?
+              <strong>Question:</strong> Does your system infer emotions from biometric data (facial expressions, voice, heart rate) of people at the workplace or in an education institution, for anything other than medical or safety reasons?
             </p>
 
             <p>
-              If YES without explicit legal authorization → System is <strong>prohibited</strong>.
+              If YES → System is <strong>prohibited</strong> (Art. 5(1)(f)). Elsewhere, emotion recognition is High-Risk (Annex III).
             </p>
 
             <h3>Prohibited Use Case #3: Social Scoring</h3>
@@ -148,20 +148,21 @@ import LegalNotice from '../../components/LegalNotice.astro';
               High-Risk systems require full governance: conformity assessment, technical documentation, risk management, audit trails, bias testing, and human oversight.
             </p>
 
-            <h3>The 37 High-Risk Categories (Annex III)</h3>
+            <h3>The 8 High-Risk Areas (Annex III)</h3>
 
             <p>
-              The EU AI Act lists 37 specific High-Risk categories across these domains:
+              Annex III lists eight areas. Each area names specific uses:
             </p>
 
             <ul>
-              <li><strong>Biometric & Identification:</strong> Facial recognition for access control, age/gender estimation</li>
-              <li><strong>Critical Infrastructure:</strong> AI controlling power grids, water systems, transportation</li>
-              <li><strong>Public Services:</strong> Determining eligibility for benefits, housing, permits</li>
-              <li><strong>Employment & Education:</strong> Resume screening, hiring decisions, grade assessment, student admissions</li>
-              <li><strong>Finance & Insurance:</strong> Credit decisions, underwriting, pricing, claims assessment</li>
-              <li><strong>Law Enforcement & Justice:</strong> Predictive policing, bail/sentencing recommendations, crime detection</li>
-              <li><strong>Healthcare & Welfare:</strong> Medical diagnosis, treatment recommendations, mental health assessment</li>
+              <li><strong>Biometrics:</strong> remote biometric identification, biometric categorization, emotion recognition</li>
+              <li><strong>Critical infrastructure:</strong> safety components in digital infrastructure, road traffic, water, gas, heating and electricity</li>
+              <li><strong>Education and vocational training:</strong> admission, grading, steering learning, monitoring exams</li>
+              <li><strong>Employment:</strong> recruiting and screening, decisions on promotion, termination and task allocation, monitoring performance</li>
+              <li><strong>Essential private and public services:</strong> eligibility for public benefits, creditworthiness of persons, risk and pricing in life and health insurance, emergency calls</li>
+              <li><strong>Law enforcement</strong></li>
+              <li><strong>Migration, asylum and border control</strong></li>
+              <li><strong>Justice and democratic processes:</strong> assisting courts, influencing elections</li>
             </ul>
 
             <h3>How to Determine if YOUR System is High-Risk</h3>
@@ -171,7 +172,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             </p>
 
             <p>
-              <strong>Step 2: Assess impact</strong>, Even if your system fits a category, it may not be High-Risk if decisions can be easily overridden or if there's strong human authority above it.
+              <strong>Step 2: Assess impact</strong>, A system in an Annex III area is not High-Risk if it does not pose a significant risk to health, safety or fundamental rights, for example when it only performs a narrow procedural task (Art. 6(3)). A system that profiles people is always High-Risk. Document this assessment.
             </p>
 
             <p>
@@ -183,7 +184,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             <pre><code>┌─ Does system do real-time facial recognition in public?
 │  └─ YES → PROHIBITED
 
-├─ Does system recognize emotions/mental states for law enforcement?
+├─ Does system recognize emotions at work or in education?
 │  └─ YES → PROHIBITED
 
 ├─ Does system create social credit scores?
@@ -222,7 +223,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             <h3>Mistake #3: "We'll Reclassify If Enforcement Comes"</h3>
 
             <p>
-              <strong>Too late.</strong> Fines apply retroactively to all deployments made without proper governance. Classification must happen <em>before</em> deployment.
+              <strong>Too late.</strong> Classification takes weeks of evidence gathering, and the obligations apply from the deadline on. Classify <em>before</em> deployment.
             </p>
 
             <h2 id="obligations">Obligations by Classification</h2>
@@ -239,32 +240,32 @@ import LegalNotice from '../../components/LegalNotice.astro';
               </thead>
               <tbody>
                 <tr>
-                  <td>Conformity assessment</td>
-                  <td>Transparency marker</td>
-                  <td>Standard data protection</td>
+                  <td>Use per the instructions for use</td>
+                  <td>Art. 50 duties where they apply (for example labelling deepfakes)</td>
+                  <td>AI literacy of staff (Art. 4)</td>
                 </tr>
                 <tr>
-                  <td>Risk management plan</td>
-                  <td>Copyright compliance</td>
+                  <td>Human oversight by trained staff</td>
+                  <td>AI literacy of staff (Art. 4)</td>
                   <td></td>
                 </tr>
                 <tr>
-                  <td>Audit trail</td>
-                  <td>Abuse prevention</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td>Performance monitoring</td>
+                  <td>Keep the logs at least six months</td>
                   <td></td>
                   <td></td>
                 </tr>
                 <tr>
-                  <td>Bias testing</td>
+                  <td>Monitor operation, report serious incidents</td>
                   <td></td>
                   <td></td>
                 </tr>
                 <tr>
-                  <td>Human oversight</td>
+                  <td>Input data relevant to the purpose</td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td>Inform workers before use at work</td>
                   <td></td>
                   <td></td>
                 </tr>
@@ -282,7 +283,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             </p>
 
             <p>
-              <strong>Examples of non-modification (safe):</strong>
+              <strong>Usually not a modification:</strong>
             </p>
 
             <ul>
@@ -292,7 +293,7 @@ import LegalNotice from '../../components/LegalNotice.astro';
             </ul>
 
             <p class="mt-6">
-              This is why <strong>proxy-based governance is legally safer</strong>, it logs and blocks without modifying system behavior, keeping you as the deployer.
+              Logging and blocking calls leave the model itself unchanged, so on their own they are unlikely to count as a substantial modification. This guide is not legal advice; check your classification with counsel.
             </p>
 
             <!-- KYDE callout -->

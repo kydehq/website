@@ -1,6 +1,6 @@
 ---
 title: "Kyde Control"
-description: "The gateway behind the Kyde Zero Trust layer: a drop-in, OpenAI-compatible proxy that checks every action at the boundary and writes a hash-chained record of it. Quickstart, user manual, deployment, and reference."
+description: "Kyde Control, the gateway in your network: a drop-in, OpenAI-compatible proxy that checks every action at the boundary and writes a hash-chained record of it. Quickstart, user manual, deployment, and reference."
 ---
 
 :::note[Kyde Control and the Kyde Gateway]

@@ -362,7 +362,7 @@ export const GUIDES: Article[] = [
     {
         category: "Regulatory · Compliance",
         title: "How to Classify AI Systems Under EU AI Act",
-        summary: "Framework for determining if your AI systems are High-Risk, General-Purpose, or Low-Risk. Includes all 37 Annex III categories and obligations.",
+        summary: "Framework for determining if your AI systems are High-Risk, General-Purpose, or Low-Risk. Includes the 8 Annex III areas and the obligations of deployers.",
         href: "/guides/classify-ai-systems/",
         readTime: "30 min read",
         tags: ["Annex III", "Risk Assessment", "Obligations"]
@@ -466,7 +466,7 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Platform",
-    title: "kyde score: Hosted Drift Scoring for AI Agents",
+    title: "Kyde: Hosted Drift Scoring for AI Agents",
     summary: "Point an agent's OpenTelemetry at score.kyde.com and get a 0 to 90 behavioral drift score per agent, with a signed webhook when a score changes band. Self-serve key, MCP server, no SDK, free tier.",
     href: "/score/",
   },

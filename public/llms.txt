@@ -118,7 +118,7 @@ Three modes, all requiring zero code changes to agent logic:
 - **Group Policy (GPO)**: enterprise fleet deployment, no developer action required
 - **Hosted proxy**: managed, EU data residency
 
-Gateway: on-premise or in the customer's private cloud, never hosted by Kyde. Target latency overhead: under 100ms. The record leaves the customer's building only when they send it.
+Gateway: on-premise or in the customer's private cloud, never hosted by Kyde. The record leaves the customer's building only when they send it.
 
 ## Provider compatibility
 
@@ -132,8 +132,9 @@ Kyde is **built for** these regimes — a product cannot make an organization co
 High-Risk AI system enforcement deadline for Annex III (employment, credit, insurance, education, critical infrastructure, essential services): **December 2, 2027** (Digital Omnibus agreement, May 2026). Annex I embedded AI products: August 2028.
 
 Key obligations for enterprises deploying AI agents:
-- Article 12: Automatic logging throughout system lifecycle, tamper-evident, minimum 6-month retention
-- Article 14: Human oversight capability — requires causal context capture, not just I/O logs
+- Article 12: high-risk systems must allow automatic logging of events over their lifetime
+- Article 26(6): deployers keep these logs for at least six months
+- Article 14: high-risk systems must allow effective human oversight
 - Article 26: Deployer obligations — the enterprise bears compliance responsibility, not the LLM provider
 - Article 49: Registration in EU database before deployment
 
@@ -183,7 +184,7 @@ Regulation (EU AI Act, DORA, NIS-2) matters where it applies; see Regulatory con
 - [How to pause risky Claude Code tool calls with hooks](https://kyde.com/pause-claude-code-tool-calls): A PreToolUse hook runs before every Claude Code tool call and can allow, ask, deny or defer it. Your own hook can deny a call by a fixed rule. Kyde's hook does not stop calls: it tells the agent and you when a call leaves the agent's baseline. Stopping and quarantine need a gateway in the path, such as Kyde Control.
 - [Tools to detect silent failures in AI agents](https://kyde.com/silent-failure-detection-tools): Braintrust, Datadog LLM Observability, Kyde, Langfuse, LangSmith and Raindrop, checked 3 December 2026 against each vendor's own pages. Content tools read prompts and outputs and judge answers; Kyde reads only OpenTelemetry metadata and alerts when behavior changes, and does not see a wrong answer inside the same flow.
 - [Kyde Control](https://kyde.com/control): The gateway in the data path of your AI, in your network. One line (the agent's base URL), rules checked before a call runs (MCP tool allow and deny, data loss prevention), stop and quarantine with a human release, a hash-chained ledger where a changed entry breaks the chain (Ed25519 signing in the enterprise edition). Kyde, the hosted score, is the home page.
-- [Pricing](https://kyde.com/pricing): Free €0 (up to 5 agents, 30 days, all detectors, every alert instantly; while learning, loops and quiet notes on payments, deletions and sends); Pro €49 a month (up to 20 agents, 90 days, detects from the first day: old logs read in, or the baseline of a similar agent); Team €299 a month (25 agents included, more in steps; share behavior and evidence with customers and auditors; 1 year; several users, PagerDuty and export coming); Kyde Control from €1,990 a month (gateway in your network, stop and quarantine). No hosted plan pauses a call. Nothing billed today. Limits match what score.kyde.com enforces.
+- [Pricing](https://kyde.com/pricing): Free €0 (up to 5 agents, 30 days of history, all detectors, every alert instantly; while learning, loops and quiet notes on payments, deletions and sends); Pro €49 a month (up to 20 agents, 90 days of history, detects from the first day: old logs read in, or the baseline of a similar agent); Team €299 a month (25 agents included, more in steps; share behavior and evidence with customers and auditors; 1 year of history; several users, PagerDuty and export coming); Kyde Control from €1,990 a month (gateway in your network, stop and quarantine). No hosted plan pauses a call. Nothing billed today. Limits match what score.kyde.com enforces. Call data is kept 90 days on every plan; the Record stays until the key is deleted.
 - [Drift table](https://kyde.com/drift): How agents behave on each model, aggregated over the Kyde fleet (switches in the last 90 days, each watched for 7 days; a row only at 5 or more distinct keys; never a single customer's agent, never model quality). Live JSON: https://score.kyde.com/score/v0/drift
 - [Research](https://kyde.com/research): Studies of agent behavior on public corpora, with links to the result files. Same data as JSON: https://kyde.com/research.json
 - [Kyde, hosted](https://kyde.com/score): The hosted service: drift scores from an agent's OpenTelemetry, self-serve key, MCP server, webhook alerts, free tier. Live at https://score.kyde.com.
