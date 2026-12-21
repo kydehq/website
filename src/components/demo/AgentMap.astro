@@ -1,0 +1,137 @@
+---
+// The five-agent map of /demo/ (simulated workspace). Two drawings of the same
+// map: wide (760 x 392) for desktop, narrow (358 x 300) for phones; CSS shows
+// one. The page script fades and selects by data attributes on both at once.
+// The red connection (Documentation to Email, new recipient) is part of the
+// same live drawing and only shows while the cockpit has data-red="on"; then
+// the activity dots stop and the page script dims everything else.
+// On a wide desktop the wide drawing grows with its box: the script at the
+// end widens its viewBox to the box and moves the systems column right, so
+// "All activity" uses the cockpit's full width and the map narrows back to
+// 760 units while the panel slides in. Text keeps its size.
+import { AGENTS, SYSTEMS } from "../../data/demo-workspace";
+
+const layouts = [
+  // ly: baseline of the column labels AGENTS and SYSTEMS above the columns.
+  { v: "wide", W: 760, H: 392, bx: 0, bw: 196, bh: 48, ay: (i: number) => 34 + i * 74, dot: 556, sy: (j: number) => 58 + j * 52, name: 14, src: 11, sys: 13, ly: 12, lf: 9.5 },
+  // Phones: no source line in the boxes (it is in the agent's panel).
+  { v: "narrow", W: 358, H: 300, bx: 0, bw: 132, bh: 44, ay: (i: number) => 24 + i * 55, dot: 238, sy: (j: number) => 36 + j * 42, name: 13, src: 0, sys: 12, ly: 11, lf: 10.5 },
+];
+const sIdx = (s: string) => SYSTEMS.findIndex((x) => x.id === s);
+const curve = (x0: number, y0: number, x1: number, y1: number) => {
+  const m = (x1 - x0) * 0.5;
+  return `M ${x0} ${y0} C ${x0 + m} ${y0}, ${x1 - m} ${y1}, ${x1} ${y1}`;
+};
+const dur = (a: number, b: number) => `${(5.8 + ((a * 7 + b * 3) % 9) * 0.7).toFixed(2)}s`;
+// Negative begin: every dot is already on its way at load, none waits at 0,0.
+const begin = (a: number, b: number) => `-${(((a * 5 + b * 11) % 13) * 0.72 + 0.2).toFixed(2)}s`;
+const docs = AGENTS.findIndex((a) => a.id === "docs");
+---
+
+{layouts.map((L) => (
+  <svg class:list={["am", `am-${L.v}`]} viewBox={`0 0 ${L.W} ${L.H}`} role="img"
+    aria-label="Five agents on the left, the systems they use on the right: Developer uses Files, Terminal, Web and MCP tools; Documentation uses Files, Terminal and Email; Support uses Email, Web and MCP tools; Researcher uses Files and Web and changed its model; Finance uses Files, Email, Payments and MCP tools.">
+    {AGENTS.map((a, i) => a.to.map((s) => {
+      const y0 = L.ay(i) + L.bh / 2, y1 = L.sy(sIdx(s));
+      const pid = `am-${L.v}-${a.id}-${s}`;
+      return (
+        <g class="am-edge" data-edge={`${a.id}-${s}`} data-agent={a.id} data-sys={s}>
+          <path id={pid} d={curve(L.bx + L.bw, y0, L.dot, y1)} data-y0={y0} data-y1={y1} />
+          <circle class="am-pulse" r="2.2">
+            <animateMotion dur={dur(i, sIdx(s))} begin={begin(i, sIdx(s))} repeatCount="indefinite"><mpath href={`#${pid}`} /></animateMotion>
+          </circle>
+        </g>
+      );
+    }))}
+    {(() => {
+      const y0 = L.ay(docs) + L.bh / 2 + 8, y1 = L.sy(sIdx("email")) + 10;
+      return (
+        <g class="am-new" aria-hidden="true">
+          <path d={curve(L.bx + L.bw, y0, L.dot, y1)} data-y0={y0} data-y1={y1} />
+          <circle cx={L.dot} cy={y1} r="4.5" />
+          <text x={L.dot + 12} y={y1 + 15} font-size={L.sys - 1}>new recipient</text>
+        </g>
+      );
+    })()}
+    <g class="am-col" aria-hidden="true">
+      <text x={L.bx} y={L.ly} font-size={L.lf}>AGENTS</text>
+      <text class="am-col-sys" x={L.dot - 3} y={L.ly} font-size={L.lf}>SYSTEMS</text>
+    </g>
+    <g class="am-tag" data-tag="delete" aria-hidden="true">
+      <text x={L.dot + 12} y={L.sy(sIdx("shell")) + 19} font-size={L.sys - 1}>file deletion</text>
+    </g>
+    {SYSTEMS.map((s, j) => (
+      <g class="am-sys" data-sys={s.id}>
+        <circle cx={L.dot} cy={L.sy(j)} r="3.2" />
+        <text x={L.dot + 12} y={L.sy(j) + 4} font-size={L.sys}>{s.name}</text>
+      </g>
+    ))}
+    {AGENTS.map((a, i) => (
+      <g class="am-agent" data-agent={a.id} tabindex="0" role="button" aria-label={`${a.name} agent, ${a.src}: show what is normal for it`}>
+        <rect x={L.bx + 0.5} y={L.ay(i) + 0.5} width={L.bw - 1} height={L.bh - 1} />
+        <text class="am-name" x={L.bx + 12} y={L.ay(i) + L.bh / 2 + (L.src ? -3 : 4.5)} font-size={L.name}>{a.name}</text>
+        {L.src > 0 && <text class="am-src" x={L.bx + 12} y={L.ay(i) + L.bh / 2 + 12} font-size={L.src}>{a.src}</text>}
+      </g>
+    ))}
+  </svg>
+))}
+
+<script is:inline>
+  (function () {
+    // Wide drawing only (W 760, H 392, boxes 196 wide, systems at x 556).
+    var H = 392, W0 = 760, BW = 196, DOT = 556, wide = window.matchMedia("(min-width: 1081px)");
+    var svg = document.querySelector(".am-wide"), last = 0;
+    if (!svg) return;
+    var curve = function (x0, y0, x1, y1) { var m = (x1 - x0) * 0.5; return "M " + x0 + " " + y0 + " C " + (x0 + m) + " " + y0 + ", " + (x1 - m) + " " + y1 + ", " + x1 + " " + y1; };
+    function fit() {
+      var r = svg.getBoundingClientRect();
+      var W = wide.matches && r.width && r.height ? Math.max(W0, Math.round(H * r.width / r.height)) : W0;
+      if (W === last) return;
+      last = W;
+      // Right of the dots: 204 units for labels at 760, at least 124 wider.
+      var dot = W - Math.max(124, (W0 - DOT) - (W - W0));
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.querySelectorAll("path[data-y0]").forEach(function (p) { p.setAttribute("d", curve(BW, +p.dataset.y0, dot, +p.dataset.y1)); });
+      svg.querySelectorAll(".am-sys circle, .am-new circle").forEach(function (c) { c.setAttribute("cx", dot); });
+      svg.querySelectorAll(".am-sys text, .am-new text, .am-tag text").forEach(function (t) { t.setAttribute("x", dot + 12); });
+      svg.querySelector(".am-col-sys").setAttribute("x", dot - 3);
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(svg);
+    if (wide.addEventListener) wide.addEventListener("change", fit);
+    fit();
+  })();
+</script>
+
+<style is:global>
+  .am { display: block; width: 100%; height: auto; overflow: visible; }
+  .am-narrow { display: none; }
+  @media (max-width: 640px) { .am-wide { display: none; } .am-narrow { display: block; } }
+  .am-edge path { fill: none; stroke: var(--ink-3, #6F6A6C); stroke-width: 1; opacity: .5; transition: stroke-width .3s ease, opacity .3s ease; }
+  .am-edge.is-on path { stroke: var(--ink, #1C1A1B); stroke-width: 1.6; opacity: .8; }
+  .am-pulse { fill: var(--ink, #1C1A1B); opacity: .55; }
+  .am-sys circle { fill: var(--ink-3, #6F6A6C); }
+  .am-sys text { font-family: var(--font-mono); fill: var(--ink-2, #5E585A); }
+  .am-col text { font-family: var(--font-mono); letter-spacing: .08em; fill: var(--ink-3, #6F6A6C); }
+  .am-agent { cursor: pointer; }
+  .am-agent:focus { outline: none; }
+  .am-agent rect { fill: var(--paper, #F4F3F1); stroke: var(--ink, #1C1A1B); stroke-width: 1; transition: fill .2s ease, stroke-width .2s ease; }
+  .am-agent:hover rect { fill: #fff; }
+  .am-agent .am-name { font-family: var(--serif); fill: var(--ink, #1C1A1B); }
+  .am-agent .am-src { font-family: var(--font-mono); fill: var(--ink-3, #6F6A6C); }
+  .am-agent:focus-visible rect, .am-agent.is-sel rect { stroke-width: 2.2; }
+  .am-agent.is-sel rect { fill: #fff; }
+  .am g { transition: opacity .35s ease; }
+  .am .is-dim { opacity: .15; }
+  /* The one deviation: shown only while the cockpit says data-red="on". */
+  .am-new { opacity: 0; pointer-events: none; transition: opacity .5s ease .15s; }
+  .am-new path { fill: none; stroke: var(--hot, #B42318); stroke-width: 2; }
+  .am-new circle { fill: var(--hot, #B42318); }
+  .am-new text { font-family: var(--font-mono); fill: var(--hot, #B42318); }
+  [data-red="on"] .am-new { opacity: 1; }
+  /* Deletes: say what happens at Terminal, so nobody looks for Files. */
+  .am-tag { opacity: 0; transition: opacity .4s ease .1s; }
+  .am-tag text { font-family: var(--font-mono); fill: var(--ink-2, #5E585A); }
+  [data-scene="delete"] .am-tag[data-tag="delete"] { opacity: 1; }
+  [data-red="on"] .am-pulse { display: none; }
+  @media (prefers-reduced-motion: reduce) { .am-pulse { display: none; } .am g, .am-new, .am-edge path { transition: none; } }
+</style>

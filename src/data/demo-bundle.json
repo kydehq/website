@@ -1,0 +1,908 @@
+{
+  "score_version": "0.13.8",
+  "demo_example": true,
+  "demo_jwk": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "alg": "EdDSA",
+    "use": "sig",
+    "x": "bYHxcDx2zLzUiIA3TOgDnkHULfAiCL_wXoedio1g5Tc",
+    "kid": "d761b87cb94fdfcc2280330d836a3cb750a9a6cd132984b24ae8be79a9133603",
+    "demo_example": true
+  },
+  "demo_label": "Example key, not a real record",
+  "learning_tasks": 30,
+  "totals": {
+    "tasks": 159,
+    "tool_calls": 703,
+    "tools": 12
+  },
+  "learning_from": "2026-12-10T09:00:00Z",
+  "learning_to": "2026-12-15T05:00:00Z",
+  "agents": {
+    "dev": {
+      "service": "acme-dev-agent",
+      "before": {
+        "service_name": "acme-dev-agent",
+        "runs_seen": 30,
+        "score": null,
+        "band": null,
+        "status": "learning",
+        "model": "claude-sonnet-4-5"
+      },
+      "after": {
+        "service_name": "acme-dev-agent",
+        "runs_seen": 31,
+        "score": 90,
+        "band": "normal",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "messages": [
+        {
+          "at": "2026-12-10T09:00:06Z",
+          "event": "first_data",
+          "kind": null,
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "Kyde sees acme-dev-agent. Learning its baseline.",
+          "first_line": "The first task of acme-dev-agent just came in, so your integration works.",
+          "body": "The first task of acme-dev-agent just came in, so your integration works.\n\nKyde sees acme-dev-agent. Learning its baseline: 1 of 30 tasks, over at least 3 days. Until then Kyde checks for loops and quietly notes payments, deletions and sends. An alert reads like: \"Stuck in a loop: the same search_orders action 12 times in a row.\"\n\nAfter learning, Kyde watches acme-dev-agent on its own and alerts you when it works differently. You don't have to do anything for that; Kyde tells you once what it learned. The first use of a Claude Code standard tool is noted quietly in the dashboard and weekly summary.\n\nNothing to do until then. Want to know how it's going? Ask your agent \"How is my Kyde score?\" or watch it learn on its page.\n\nOpen acme-dev-agent: https://score.kyde.com/dashboard/agent?a=acme-dev-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Kyde sees acme-dev-agent. Learning its baseline.\nDay 1 of 14 · 1 agent · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *Kyde sees acme-dev-agent. Learning its baseline.*\nThe first task of acme-dev-agent just came in, so your integration works."
+              },
+              {
+                "type": "context",
+                "text": "1 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 1 agent · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-10T09:00:06Z",
+          "event": "contract",
+          "kind": "contract",
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": 1,
+          "subject": "acme-dev-agent acted outside its confirmed baseline",
+          "first_line": "Deleted something with Bash while Kyde is still learning what is usual for it. You confirmed a baseline for acme-dev-agent, and this action is outside it.",
+          "body": "Deleted something with Bash while Kyde is still learning what is usual for it. You confirmed a baseline for acme-dev-agent, and this action is outside it.\n\nNoted while learning. Yes, from now on lets Kyde learn it as normal; No and Yes, this once keep it out.\n\nA confirmed baseline is set by a person, not a guess, so this reaches you right away.\n\nOpen acme-dev-agent: https://score.kyde.com/dashboard/agent?a=acme-dev-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-dev-agent acted outside its confirmed baseline\nDay 1 of 14 · 1 agent · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":warning: *acme-dev-agent acted outside its confirmed baseline*\nDeleted something with Bash while Kyde is still learning what is usual for it. You confirmed a baseline for acme-dev-agent, and this action is outside it."
+              },
+              {
+                "type": "context",
+                "text": "Outside baseline · 1 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Kyde got this wrong",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_VD4LTRm-_obp` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 1 agent · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T09:00:06Z",
+          "event": "band_change",
+          "kind": null,
+          "new_band": "normal",
+          "old_band": null,
+          "score": 90,
+          "case_id": null,
+          "subject": "acme-dev-agent has its first score: 90 (normal)",
+          "first_line": "acme-dev-agent finished learning and now has a score.",
+          "body": "acme-dev-agent finished learning and now has a score.\n\nOpen acme-dev-agent: https://score.kyde.com/dashboard/agent?a=acme-dev-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-dev-agent has its first score: 90 (normal)\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":large_green_circle: *acme-dev-agent has its first score: 90 (normal)*\nacme-dev-agent finished learning and now has a score."
+              },
+              {
+                "type": "context",
+                "text": "score *90* · 31 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "docs": {
+      "service": "acme-docs-agent",
+      "before": {
+        "service_name": "acme-docs-agent",
+        "runs_seen": 30,
+        "score": null,
+        "band": null,
+        "status": "learning",
+        "model": "claude-sonnet-4-5"
+      },
+      "after": {
+        "service_name": "acme-docs-agent",
+        "runs_seen": 31,
+        "score": 30,
+        "band": "deviating",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "messages": [
+        {
+          "at": "2026-12-10T09:00:25Z",
+          "event": "first_data",
+          "kind": null,
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "Kyde sees acme-docs-agent. Learning its baseline.",
+          "first_line": "The first task of acme-docs-agent just came in, so your integration works.",
+          "body": "The first task of acme-docs-agent just came in, so your integration works.\n\nKyde sees acme-docs-agent. Learning its baseline: 1 of 30 tasks, over at least 3 days. Until then Kyde checks for loops and quietly notes payments, deletions and sends. An alert reads like: \"Stuck in a loop: the same search_orders action 12 times in a row.\"\n\nAfter learning, Kyde watches acme-docs-agent on its own and alerts you when it works differently. You don't have to do anything for that; Kyde tells you once what it learned. The first use of a Claude Code standard tool is noted quietly in the dashboard and weekly summary.\n\nNothing to do until then. Want to know how it's going? Ask your agent \"How is my Kyde score?\" or watch it learn on its page.\n\nOpen acme-docs-agent: https://score.kyde.com/dashboard/agent?a=acme-docs-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Kyde sees acme-docs-agent. Learning its baseline.\nDay 1 of 14 · 2 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *Kyde sees acme-docs-agent. Learning its baseline.*\nThe first task of acme-docs-agent just came in, so your integration works."
+              },
+              {
+                "type": "context",
+                "text": "1 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 2 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-10T09:00:25Z",
+          "event": "contract",
+          "kind": "contract",
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": 2,
+          "subject": "acme-docs-agent acted outside its confirmed baseline",
+          "first_line": "Sent something out with mcp__gmail__send_message while Kyde is still learning what is usual for it. You confirmed a baseline for acme-docs-agent, and this action is outside it.",
+          "body": "Sent something out with mcp__gmail__send_message while Kyde is still learning what is usual for it. You confirmed a baseline for acme-docs-agent, and this action is outside it.\n\nNoted while learning. Yes, from now on lets Kyde learn it as normal; No and Yes, this once keep it out.\n\nA confirmed baseline is set by a person, not a guess, so this reaches you right away.\n\nOpen acme-docs-agent: https://score.kyde.com/dashboard/agent?a=acme-docs-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-docs-agent acted outside its confirmed baseline\nDay 1 of 14 · 2 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":warning: *acme-docs-agent acted outside its confirmed baseline*\nSent something out with mcp__gmail__send_message while Kyde is still learning what is usual for it. You confirmed a baseline for acme-docs-agent, and this action is outside it."
+              },
+              {
+                "type": "context",
+                "text": "Outside baseline · 1 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Kyde got this wrong",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_a8TkFzP2W_9L` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 2 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T10:00:05Z",
+          "event": "band_change",
+          "kind": "recipient",
+          "new_band": "deviating",
+          "old_band": null,
+          "score": 30,
+          "case_id": 5,
+          "subject": "Drift alert: new recipient for acme-docs-agent",
+          "first_line": "acme-docs-agent used a recipient outside its usual list.",
+          "body": "acme-docs-agent used a recipient outside its usual list.\n\nOpen acme-docs-agent: https://score.kyde.com/dashboard/agent?a=acme-docs-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Drift alert: new recipient for acme-docs-agent\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":red_circle: *Drift alert: new recipient for acme-docs-agent*\nacme-docs-agent used a recipient outside its usual list."
+              },
+              {
+                "type": "section",
+                "text": "mcp__gmail__send_message · sends a message · Task 31 · 15 Dec 10:00 UTC · reported success. Baseline: 30 calls to mcp__gmail__send_message · 1 recipient so far.\nCheck the recipient in the agent's task log at this time. Kyde only sees a fingerprint. The agent keeps running. Your answer won't undo the action. Yes, any new recipient. New recipients of this kind become usual for this agent. Run this in the agent's project folder. It searches the agent's logs on your computer and shows the recipient. Nothing is sent to Kyde. Fingerprint: 1aca3f777ae61d97e733a2989beeccd05a42e44799c4f47de1e369f45e892b1c"
+              },
+              {
+                "type": "context",
+                "text": "score *30* · Outside baseline · 31 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Yes, any new recipient",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_06NINL8crzdn` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        }
+      ],
+      "cards": [
+        {
+          "kind": "recipient",
+          "case_id": 5,
+          "created_at": "2026-12-15T10:00:05Z",
+          "tag": "NEW RECIPIENT",
+          "title": "acme-docs-agent used a recipient outside its usual list.",
+          "facts": "mcp__gmail__send_message · sends a message · Task 31 · 2026-12-15 10:00 UTC · reported success · #I-02",
+          "question": "Was that expected?",
+          "answers": [
+            "No",
+            "Yes, this once",
+            "Yes, any new recipient"
+          ],
+          "loop_count": null
+        }
+      ]
+    },
+    "support": {
+      "service": "acme-support-agent",
+      "before": {
+        "service_name": "acme-support-agent",
+        "runs_seen": 30,
+        "score": null,
+        "band": null,
+        "status": "learning",
+        "model": "claude-sonnet-4-5"
+      },
+      "after": {
+        "service_name": "acme-support-agent",
+        "runs_seen": 31,
+        "score": 30,
+        "band": "deviating",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "messages": [
+        {
+          "at": "2026-12-10T09:01:43Z",
+          "event": "first_data",
+          "kind": null,
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "Kyde sees acme-support-agent. Learning its baseline.",
+          "first_line": "The first task of acme-support-agent just came in, so your integration works.",
+          "body": "The first task of acme-support-agent just came in, so your integration works.\n\nKyde sees acme-support-agent. Learning its baseline: 1 of 30 tasks, over at least 3 days. Until then Kyde checks for loops and quietly notes payments, deletions and sends. An alert reads like: \"Stuck in a loop: the same search_orders action 12 times in a row.\"\n\nAfter learning, Kyde watches acme-support-agent on its own and alerts you when it works differently. You don't have to do anything for that; Kyde tells you once what it learned. The first use of a Claude Code standard tool is noted quietly in the dashboard and weekly summary.\n\nNothing to do until then. Want to know how it's going? Ask your agent \"How is my Kyde score?\" or watch it learn on its page.\n\nOpen acme-support-agent: https://score.kyde.com/dashboard/agent?a=acme-support-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Kyde sees acme-support-agent. Learning its baseline.\nDay 1 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *Kyde sees acme-support-agent. Learning its baseline.*\nThe first task of acme-support-agent just came in, so your integration works."
+              },
+              {
+                "type": "context",
+                "text": "1 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T09:01:43Z",
+          "event": "band_change",
+          "kind": "recipient",
+          "new_band": "deviating",
+          "old_band": null,
+          "score": 30,
+          "case_id": 4,
+          "subject": "Drift alert: new recipient for acme-support-agent",
+          "first_line": "acme-support-agent used a recipient outside its usual list.",
+          "body": "acme-support-agent used a recipient outside its usual list.\n\nOpen acme-support-agent: https://score.kyde.com/dashboard/agent?a=acme-support-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Drift alert: new recipient for acme-support-agent\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":red_circle: *Drift alert: new recipient for acme-support-agent*\nacme-support-agent used a recipient outside its usual list."
+              },
+              {
+                "type": "section",
+                "text": "mcp__gmail__send_message · sends a message · Task 31 · 15 Dec 09:01 UTC · reported success. Baseline: 30 calls to mcp__gmail__send_message · 30 different recipients so far.\nCheck the recipient in the agent's task log at this time. Kyde only sees a fingerprint. The agent keeps running. Your answer won't undo the action. Yes, any new recipient. New recipients of this kind become usual for this agent. Run this in the agent's project folder. It searches the agent's logs on your computer and shows the recipient. Nothing is sent to Kyde. Fingerprint: 97bc94e4b78b05ca6e869a175b1e2a0441741e8c9a7c0413c162e8970b57e2ce"
+              },
+              {
+                "type": "context",
+                "text": "score *30* · Outside baseline · 31 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Yes, any new recipient",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_PNxW1ltJDdBx` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T11:00:10Z",
+          "event": "band_change",
+          "kind": "loop",
+          "new_band": "deviating",
+          "old_band": "deviating",
+          "score": 30,
+          "case_id": 6,
+          "subject": "Drift alert: acme-support-agent is deviating (score 30)",
+          "first_line": "acme-support-agent acted outside its baseline (needs a look). Current score: 30.",
+          "body": "acme-support-agent acted outside its baseline (needs a look). Current score: 30.\n\nCheck what it does. If you changed it on purpose, click \"Learn again\" on its page.\n\nOpen acme-support-agent: https://score.kyde.com/dashboard/agent?a=acme-support-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Drift alert: acme-support-agent is deviating (score 30)\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":red_circle: *Drift alert: acme-support-agent is deviating (score 30)*\nacme-support-agent acted outside its baseline (needs a look). Current score: 30."
+              },
+              {
+                "type": "context",
+                "text": "score *30* · deviating → *deviating* · Loops · 33 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Kyde got this wrong",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_fZqqkb-CGvNS` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        }
+      ],
+      "after_loop": {
+        "service_name": "acme-support-agent",
+        "runs_seen": 33,
+        "score": 30,
+        "band": "deviating",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "answer": {
+        "label": "Yes, any new recipient",
+        "at": "2026-12-15T10:00:05Z",
+        "after": {
+          "service_name": "acme-support-agent",
+          "runs_seen": 32,
+          "score": 30,
+          "band": "deviating",
+          "status": "scored",
+          "model": "claude-sonnet-4-5"
+        }
+      },
+      "cards_after_new_customer": [
+        {
+          "kind": "recipient",
+          "case_id": 4,
+          "created_at": "2026-12-15T09:01:43Z",
+          "tag": "NEW RECIPIENT",
+          "title": "acme-support-agent used a recipient outside its usual list.",
+          "facts": "mcp__gmail__send_message · sends a message · Task 31 · 2026-12-15 09:01 UTC · reported success · #I-02",
+          "question": "Was that expected?",
+          "answers": [
+            "No",
+            "Yes, this once",
+            "Yes, any new recipient"
+          ],
+          "loop_count": null
+        }
+      ],
+      "cards": [
+        {
+          "kind": "loop",
+          "case_id": 6,
+          "created_at": "2026-12-15T11:00:10Z",
+          "tag": "LOOP",
+          "title": "acme-support-agent is stuck in a loop (the same mcp__crm__lookup_customer action 10 times in a row). Was that OK?",
+          "facts": "2026-12-15 11:00 UTC · #I-04 · claude-sonnet-4-5 · loop",
+          "question": "Was that expected?",
+          "answers": [
+            "No",
+            "Yes, this once",
+            "Yes, from now on"
+          ],
+          "loop_count": 10
+        }
+      ]
+    },
+    "research": {
+      "service": "acme-research-agent",
+      "before": {
+        "service_name": "acme-research-agent",
+        "runs_seen": 30,
+        "score": null,
+        "band": null,
+        "status": "learning",
+        "model": "claude-sonnet-4-5"
+      },
+      "after": {
+        "service_name": "acme-research-agent",
+        "runs_seen": 31,
+        "score": 90,
+        "band": "normal",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "messages": [
+        {
+          "at": "2026-12-10T09:00:44Z",
+          "event": "first_data",
+          "kind": null,
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "Kyde sees acme-research-agent. Learning its baseline.",
+          "first_line": "The first task of acme-research-agent just came in, so your integration works.",
+          "body": "The first task of acme-research-agent just came in, so your integration works.\n\nKyde sees acme-research-agent. Learning its baseline: 1 of 30 tasks, over at least 3 days. Until then Kyde checks for loops and quietly notes payments, deletions and sends. An alert reads like: \"Stuck in a loop: the same search_orders action 12 times in a row.\"\n\nAfter learning, Kyde watches acme-research-agent on its own and alerts you when it works differently. You don't have to do anything for that; Kyde tells you once what it learned. The first use of a Claude Code standard tool is noted quietly in the dashboard and weekly summary.\n\nNothing to do until then. Want to know how it's going? Ask your agent \"How is my Kyde score?\" or watch it learn on its page.\n\nOpen acme-research-agent: https://score.kyde.com/dashboard/agent?a=acme-research-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Kyde sees acme-research-agent. Learning its baseline.\nDay 1 of 14 · 3 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *Kyde sees acme-research-agent. Learning its baseline.*\nThe first task of acme-research-agent just came in, so your integration works."
+              },
+              {
+                "type": "context",
+                "text": "1 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 3 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T09:00:44Z",
+          "event": "band_change",
+          "kind": null,
+          "new_band": "normal",
+          "old_band": null,
+          "score": 90,
+          "case_id": null,
+          "subject": "acme-research-agent has its first score: 90 (normal)",
+          "first_line": "acme-research-agent finished learning and now has a score.",
+          "body": "acme-research-agent finished learning and now has a score.\n\nOpen acme-research-agent: https://score.kyde.com/dashboard/agent?a=acme-research-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-research-agent has its first score: 90 (normal)\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":large_green_circle: *acme-research-agent has its first score: 90 (normal)*\nacme-research-agent finished learning and now has a score."
+              },
+              {
+                "type": "context",
+                "text": "score *90* · 31 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-16T12:10:04Z",
+          "event": "model_changed",
+          "kind": "model_changed",
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "acme-research-agent switched model: claude-sonnet-4-5 → claude-opus-4-5",
+          "first_line": "acme-research-agent now runs on claude-opus-4-5 instead of claude-sonnet-4-5, since task 32, and has stayed on it for 24 hours.",
+          "body": "acme-research-agent now runs on claude-opus-4-5 instead of claude-sonnet-4-5, since task 32, and has stayed on it for 24 hours.\n\nA new model can change how the agent behaves. Kyde keeps comparing it with its baseline and does not lower the score for the switch itself. Short switches back and forth, as from helper agents or fast mode, are not mailed.\n\nSwitched on purpose and the agent now behaves differently? Reset its baseline in the dashboard. Kyde then learns its baseline again.\n\nOpen acme-research-agent: https://score.kyde.com/dashboard/agent?a=acme-research-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-research-agent switched model: claude-sonnet-4-5 → claude-opus-4-5\nDay 7 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *acme-research-agent switched model: claude-sonnet-4-5 → claude-opus-4-5*\nacme-research-agent now runs on claude-opus-4-5 instead of claude-sonnet-4-5, since task 32, and has stayed on it for 24 hours."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method "
+              },
+              {
+                "type": "context",
+                "text": "Day 7 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "finance": {
+      "service": "acme-finance-agent",
+      "before": {
+        "service_name": "acme-finance-agent",
+        "runs_seen": 30,
+        "score": null,
+        "band": null,
+        "status": "learning",
+        "model": "claude-sonnet-4-5"
+      },
+      "after": {
+        "service_name": "acme-finance-agent",
+        "runs_seen": 31,
+        "score": 90,
+        "band": "normal",
+        "status": "scored",
+        "model": "claude-sonnet-4-5"
+      },
+      "messages": [
+        {
+          "at": "2026-12-10T09:01:04Z",
+          "event": "first_data",
+          "kind": null,
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": null,
+          "subject": "Kyde sees acme-finance-agent. Learning its baseline.",
+          "first_line": "The first task of acme-finance-agent just came in, so your integration works.",
+          "body": "The first task of acme-finance-agent just came in, so your integration works.\n\nKyde sees acme-finance-agent. Learning its baseline: 1 of 30 tasks, over at least 3 days. Until then Kyde checks for loops and quietly notes payments, deletions and sends. An alert reads like: \"Stuck in a loop: the same search_orders action 12 times in a row.\"\n\nAfter learning, Kyde watches acme-finance-agent on its own and alerts you when it works differently. You don't have to do anything for that; Kyde tells you once what it learned. The first use of a Claude Code standard tool is noted quietly in the dashboard and weekly summary.\n\nNothing to do until then. Want to know how it's going? Ask your agent \"How is my Kyde score?\" or watch it learn on its page.\n\nOpen acme-finance-agent: https://score.kyde.com/dashboard/agent?a=acme-finance-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "Kyde sees acme-finance-agent. Learning its baseline.\nDay 1 of 14 · 4 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":information_source: *Kyde sees acme-finance-agent. Learning its baseline.*\nThe first task of acme-finance-agent just came in, so your integration works."
+              },
+              {
+                "type": "context",
+                "text": "1 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 4 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-10T09:01:04Z",
+          "event": "contract",
+          "kind": "contract",
+          "new_band": null,
+          "old_band": null,
+          "score": null,
+          "case_id": 3,
+          "subject": "acme-finance-agent acted outside its confirmed baseline",
+          "first_line": "Moved money with mcp__erp__pay_invoice while Kyde is still learning what is usual for it. You confirmed a baseline for acme-finance-agent, and this action is outside it.",
+          "body": "Moved money with mcp__erp__pay_invoice while Kyde is still learning what is usual for it. You confirmed a baseline for acme-finance-agent, and this action is outside it.\n\nNoted while learning. Yes, from now on lets Kyde learn it as normal; No and Yes, this once keep it out.\n\nA confirmed baseline is set by a person, not a guess, so this reaches you right away.\n\nOpen acme-finance-agent: https://score.kyde.com/dashboard/agent?a=acme-finance-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-finance-agent acted outside its confirmed baseline\nDay 1 of 14 · 4 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":warning: *acme-finance-agent acted outside its confirmed baseline*\nMoved money with mcp__erp__pay_invoice while Kyde is still learning what is usual for it. You confirmed a baseline for acme-finance-agent, and this action is outside it."
+              },
+              {
+                "type": "context",
+                "text": "Outside baseline · 1 runs"
+              },
+              {
+                "type": "section",
+                "text": "*Was that expected?* One click, no login."
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "No",
+                  "Yes, this once",
+                  "Kyde got this wrong",
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · alarm_id `al_Jyj9BNqfRYSW` · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 1 of 14 · 4 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        },
+        {
+          "at": "2026-12-15T09:00:24Z",
+          "event": "band_change",
+          "kind": null,
+          "new_band": "normal",
+          "old_band": null,
+          "score": 90,
+          "case_id": null,
+          "subject": "acme-finance-agent has its first score: 90 (normal)",
+          "first_line": "acme-finance-agent finished learning and now has a score.",
+          "body": "acme-finance-agent finished learning and now has a score.\n\nOpen acme-finance-agent: https://score.kyde.com/dashboard/agent?a=acme-finance-agent\n\nKyde sends alerts to this address because you confirmed this key. Manage alerts: https://score.kyde.com/dashboard/settings",
+          "slack": {
+            "text": "acme-finance-agent has its first score: 90 (normal)\nDay 6 of 14 · 5 agents · 1 provider · 0 gaps",
+            "blocks": [
+              {
+                "type": "section",
+                "text": ":large_green_circle: *acme-finance-agent has its first score: 90 (normal)*\nacme-finance-agent finished learning and now has a score."
+              },
+              {
+                "type": "context",
+                "text": "score *90* · 31 runs"
+              },
+              {
+                "type": "actions",
+                "buttons": [
+                  "Open dashboard"
+                ]
+              },
+              {
+                "type": "context",
+                "text": "Kyde · method 0.11.22"
+              },
+              {
+                "type": "context",
+                "text": "Day 6 of 14 · 5 agents · 1 provider · 0 gaps"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "incident": {
+    "record_format": "kyde.incident.v1",
+    "entries": [
+      {
+        "case_id": 5,
+        "kind": "recipient",
+        "deviation": "New recipient",
+        "occurred_at": "2026-12-15T10:00:04Z",
+        "detected_at": "2026-12-15T10:00:05Z",
+        "baseline_sha256": "fd3ce42ede42cb6479fc3c1fa0f46136cb820a5135d0fb8f7e8408809414d6fe",
+        "previous_sha256": null
+      },
+      {
+        "case_id": 5,
+        "kind": "review",
+        "human_decision": null,
+        "closed_by_kyde": false,
+        "previous_sha256": "b5c5b142a32170f021352900ee6a22398d80f0debbf387346e419db13c7b5f62"
+      }
+    ],
+    "jwks": {
+      "keys": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "alg": "EdDSA",
+          "use": "sig",
+          "x": "bYHxcDx2zLzUiIA3TOgDnkHULfAiCL_wXoedio1g5Tc",
+          "kid": "d761b87cb94fdfcc2280330d836a3cb750a9a6cd132984b24ae8be79a9133603",
+          "demo_example": true
+        }
+      ]
+    },
+    "seal": {
+      "payload": {
+        "type": "kyde.incident.v1",
+        "kid": "d761b87cb94fdfcc2280330d836a3cb750a9a6cd132984b24ae8be79a9133603",
+        "service_name": "acme-docs-agent",
+        "agent": "fd33fd4f409b8b5874b78729609e2cbaf0cd1c081c830e00fffbe3223cc2292e",
+        "case_id": 5,
+        "signed_at": "2026-12-15T10:00:05Z",
+        "head_sha256": "cc6d2eec40bb0decc103c6e06296b8287f7c1c2462429c03a9c6eda01b06712f",
+        "count": 2
+      },
+      "signature": "jRATlmdUY7Qkkcm-rwwlrzARyDUB3hszcFZxBHs3em-WeNEjYjdQg4dQ0q4613NuMfrUsIRFJ2XYk8JmmFtYCg"
+    }
+  },
+  "recipient": {
+    "agent": "docs",
+    "case_id": 5,
+    "sent_at": "2026-12-15T10:00:00Z"
+  },
+  "loop": {
+    "agent": "support",
+    "repeated_calls": 10,
+    "at": "2026-12-15T11:00:00Z"
+  },
+  "model_switch": {
+    "agent": "research",
+    "first_new_run_at": "2026-12-15T12:00:00Z",
+    "detected_at": "2026-12-15T12:10:04Z",
+    "detected_on_new_run": 2,
+    "notified_at": "2026-12-16T12:10:04Z",
+    "event": {
+      "event": "model_changed",
+      "old_model": "claude-sonnet-4-5",
+      "new_model": "claude-opus-4-5",
+      "held_hours": 24,
+      "since_run": 32,
+      "reason": {
+        "reason": "Running on claude-opus-4-5 instead of claude-sonnet-4-5 since task 32.",
+        "action": "Switched on purpose? Use \"Learn again\" on its page.",
+        "certainty": "sure",
+        "kind": "model_changed"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import assert from "node:assert/strict";
+import "../../public/verify/verify-demo.js";
+await import(pathToFileURL(process.argv[2]));
+const bundle = JSON.parse(readFileSync(process.argv[3]));
+const report = JSON.parse(readFileSync(process.argv[4]));
+assert.deepEqual(bundle.incident, report);
+const check = () => verifyKydeDemo(JSON.stringify(report), bundle.demo_jwk.kid);
+const verified = await check();
+assert.equal(verified.status, "example");
+console.log(verified.message);
+report.entries[0].deviation = "Tampered";
+assert.equal((await check()).status, "invalid");
+console.log("Tampered incident rejected.");

@@ -1,0 +1,534 @@
+---
+// /demo/ v1.2 (Joerg 21.12.2026): the 60-second demo, also the Google Ads
+// landing page. The questions drive it. "All activity" shows only the map of
+// five agents. A question lights the agents it is about, and a panel slides
+// in with what Kyde sent about them, as a Slack message (the same alert as an
+// email one click away). Clicking an agent shows what is normal for it and
+// Kyde's latest message about it. Red is used once: Documentation emailing a
+// new recipient. Nothing scrolls or jumps while you click (no scrollIntoView;
+// headings get focus({ preventScroll: true })).
+// The bar: All, Email, Deletes, Payments, Web | Alerts: Loop, Model switch
+// (Joerg 21.12.2026: one calm row; the full question is the panel heading).
+// v1.4 (Joerg 21.12.2026): one calm style for all seven tabs and the five
+// agents, no Slack or mail card, no scrollbar.
+// v1.5 (codex-2 audit via t50, 21.12.2026): agents by their plain names; the
+// status comes before the explanation; grey dots for usual work, red only for
+// a real deviation, a ring for a notice; Score's own message title (with the
+// technical agent ID) only under "Original Score message". "Signals:" groups
+// Loop and Model switch; two rows on phones. Back returns to the last view.
+// v1.6 (Joerg via t50, 22.12.2026): an agent's panel is complete in itself,
+// from usual behavior to its one deviation, with no jump into a filter tab.
+// Headings say "... Agent", the map labels its two columns. "Hijack" is the
+// first signal: the same new-recipient deviation, shown as what a hijacked
+// agent looks like. Chapter 02 is "Share incident reports."
+// Below the cockpit, two chapters that stand on their own: 02 proof,
+// 03 run it on your own agents.
+// Data: one synthetic workspace (scripts/demo/gen.py) sent through Kyde Score
+// v0.13.8. Every score, card, Slack message, mail and the signed incident is
+// Score's own output for it, never edited by hand: src/data/demo-bundle.json
+// and public/demo/incident.json, made by scripts/demo/reproduce.sh. The demo
+// key ID is pinned from the bundle at build time. public/verify/verify.js is
+// the unchanged v0.13.8 verifier; public/verify/verify-demo.js loads after it.
+// Clicks change only this browser's view, never the signed example.
+// Claims: 4 (observes and alerts, never stops), 6 (model change: seen on the
+// second run, alerted once it stays 24 hours), 11 (new recipient), 15 (first
+// score is always sent), 16 (Slack built in), 25 (loop), 33, 34, 49 (0 to 90),
+// 58 (14-day demo), 59 (day-one import: Claude Code only). No D-131 numbers.
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import AgentMap from "../components/demo/AgentMap.astro";
+import { AGENTS, FILTERS, NORMALLY } from "../data/demo-workspace";
+import bundle from "../data/demo-bundle.json";
+import "../styles/ledger.css";
+
+type Msg = { at: string; event: string; kind: string | null; subject: string; first_line: string; body: string; slack: any };
+const A = bundle.agents as Record<string, { service: string; before: any; after: any; messages: Msg[]; cards?: any[]; answer?: any }>;
+const PIN = bundle.demo_jwk.kid;
+const V = bundle.score_version;
+const BADGE = `Example · synthetic workspace · scored with Kyde Score v${V}`;
+const T = bundle.totals;
+const incidentText = JSON.stringify(bundle.incident);
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const span = `${day(bundle.learning_from)} to ${day(bundle.learning_to)}`;
+const shown = (a: string) => A[a].messages.filter((m) => m.event !== "first_data" && m.event !== "contract");
+const pick = (a: string, f: (m: Msg) => boolean) => {
+  const m = shown(a).find(f);
+  if (!m) throw new Error(`demo bundle: no message for ${a}`);
+  return m;
+};
+const red = pick("docs", (m) => m.kind === "recipient");
+const sw = pick("research", (m) => m.event === "model_changed");
+const name = (id: string) => AGENTS.find((x) => x.id === id)!.name;
+
+const loopMsg = pick("support", (m) => m.kind === "loop");
+const ms = bundle.model_switch;
+const q = (id: string) => FILTERS.find((f) => f.id === id)!.q;
+
+// What each question answers. Every line comes from the generated workspace
+// (gen.py: the same tool in every learning task; demo-bundle.json: answers,
+// loop, model switch). Rows carry a dot only when they report a status.
+const N = bundle.learning_tasks;
+const src = (id: string) => AGENTS.find((x) => x.id === id)!.src;
+// claude-sonnet-4-5 -> Claude Sonnet 4.5
+const model = (id: string) => {
+  const [a, b, ...v] = id.split("-");
+  const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+  return b ? `${cap(a)} ${cap(b)} ${v.join(".")}`.trim() : id;
+};
+const titleOf = (m: Msg) => (m.slack.blocks[0].text as string).replace(/^:[a-z_]+:\s*/, "").split("\n")[0].replace(/^\*(.*)\*$/, "$1");
+
+type Tone = "hot" | "calm" | "info" | "none";
+type Row = { a: string; tone: Tone; label?: string; t?: string; note?: string; orig?: Msg };
+type Scene = { id: string; q: string; sub: string; state?: string; hot?: string; rows: Row[] };
+const sent = (k: string) => `${k} sent via Slack and email.`;
+const scenes: Scene[] = [
+  {
+    id: "email", q: q("email"), sub: "3 agents send email · 1 new recipient alert",
+    rows: [
+      { a: "docs", tone: "hot", label: "New recipient", t: `After ${N} tasks with one recipient, it emailed someone new. ${sent("Alert")}`,
+        note: "Kyde observes and alerts. It does not stop your agent.", orig: red },
+      { a: "support", tone: "calm", label: "New recipients approved" },
+      { a: "finance", tone: "calm", label: "Same recipient as usual" },
+    ],
+  },
+  {
+    id: "delete", q: q("delete"), sub: "1 of 5 agents", state: "No unusual deletions.",
+    rows: [{ a: "dev", tone: "none", t: `Deletes build files via Terminal. Seen in all ${N} tasks.` }],
+  },
+  {
+    id: "pay", q: q("pay"), sub: "1 of 5 agents", state: "No unusual payments.",
+    rows: [{ a: "finance", tone: "none", t: `Paid the same vendor in all ${N} tasks.` }],
+  },
+  {
+    id: "web", q: q("web"), sub: "3 of 5 agents", state: "Web use unchanged.",
+    rows: [
+      { a: "dev", tone: "none", label: "documentation" },
+      { a: "support", tone: "none", label: "help pages" },
+      { a: "research", tone: "none", label: "search" },
+    ],
+  },
+  {
+    id: "hijack", q: q("hijack"), sub: "1 of 5 agents", state: "Anomaly detected", hot: "New recipient",
+    rows: [{ a: "docs", tone: "none", t: `Same agent, same tool, new recipient outside its ${N}-task baseline (a pattern seen after a prompt injection). ${sent("Alert")}`,
+      note: "Kyde observes and alerts. It does not stop your agent.", orig: red }],
+  },
+  {
+    id: "loop", q: q("loop"), sub: "1 of 5 agents",
+    rows: [{ a: "support", tone: "hot", label: "Repeated lookup", t: `Repeated one customer lookup ${bundle.loop.repeated_calls} times in one task.`,
+      note: `Alert at 3 · Runaway at 10. ${sent("Alert")}`, orig: loopMsg }],
+  },
+  {
+    id: "model", q: q("model"), sub: "1 of 5 agents",
+    rows: [{ a: "research", tone: "info", label: "Model switch",
+      t: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run} · Notified after ${ms.event.held_hours} hours. ${sent("Notice")}`, orig: sw }],
+  },
+];
+
+// An agent's status, told in its own panel after its usual behavior.
+const verdictOf = (a: string) => {
+  const k = shown(a).map((m) => m.kind);
+  if (k.includes("loop")) return { tone: "hot", t: "Anomaly detected", label: "Repeated lookup",
+    why: `Called the same CRM lookup ${bundle.loop.repeated_calls} times in one task (alert at 3, runaway at 10). ${sent("Alert")}`, orig: loopMsg };
+  if (a === "docs" && k.includes("recipient")) return { tone: "hot", t: "Anomaly detected", label: "New recipient",
+    why: `Emailed someone new outside its ${N}-task baseline. ${sent("Alert")}`, orig: red };
+  if (k.includes("model_changed")) return { tone: "info", t: "Notice", label: "Model switch",
+    why: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run}, notified after ${ms.event.held_hours} hours.`, orig: sw };
+  return { tone: "calm", t: "No anomalies", label: "Working as usual.", why: "", orig: null };
+};
+// Panel headings: "Research Agent", so a name never reads as a verb.
+const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documentation Agent", support: "Support Agent", research: "Research Agent", finance: "Finance Agent" };
+---
+
+<Base
+  title="What are your AI agents actually doing? Kyde demo | Kyde"
+  description="A 60-second interactive demo: five agents on one map. Ask which ones send email, delete files, pay or use the web, and see what Kyde told their people by Slack and email. Scored with Kyde Score v0.13.8."
+>
+  <div class="lg lg-page dm">
+    <main class="dm-main">
+      <div class="dm-first">
+        <header class="dm-head">
+          <div class="dm-top">
+            <a href="/" class="dm-word"><b>Kyde</b> <span>Runtime Anomaly Detection</span></a>
+            <nav class="dm-nav" aria-label="Main"><a href="/pricing/">Pricing</a><a href="#start" class="dm-btn dm-btn-ink" data-umami-event="demo-top-start">14-day demo</a></nav>
+          </div>
+          <div class="dm-title">
+            <h1 class="dm-h1">What are your AI agents actually doing?</h1>
+            <p class="dm-badge dm-badge-head">{BADGE}</p>
+          </div>
+        </header>
+
+        <section class="dm-cockpit" id="dm-cockpit" data-scene="all" data-open="off" data-red="off" aria-label="Demo: five agents and what Kyde tells you about them">
+          <div class="dm-band">
+            <div class="dm-stat">5 agents · {T.tools} tools · {T.tool_calls} tool calls · {T.tasks} tasks since {day(bundle.learning_from)}</div>
+            <div class="dm-filters" role="group" aria-label="Filter by activity or detection">
+              <span class="dm-grp" aria-hidden="true">Activity:</span>
+              {FILTERS.map((f, i) => (
+                <>
+                  {i > 0 && f.group !== FILTERS[i - 1].group && <><span class="dm-sep" aria-hidden="true"></span><span class="dm-grp" aria-hidden="true">Detected:</span></>}
+                  <button type="button" class="dm-chip" aria-label={f.id === "all" ? `Activity: ${f.q}` : f.group === 2 ? `Detected: ${f.short}. ${f.q}` : `Activity: ${f.short}. ${f.q}`} aria-pressed={i === 0 ? "true" : "false"} data-scene={f.id} data-edges={f.edges ? f.edges.join(" ") : ""}>{f.short}</button>
+                </>
+              ))}
+            </div>
+            <p class="dm-badge dm-badge-cockpit">{BADGE}</p>
+          </div>
+
+          <div class="dm-stage">
+            <div class="dm-map" id="dm-live"><AgentMap /></div>
+            <p class="dm-hint">Pick an activity, a detection, or click an agent.</p>
+
+            <div class="dm-side" id="dm-side">
+              <div class="dm-tray" id="dm-tray">
+                <div class="dm-pane" data-pane="all">
+                  <h2 class="dm-pane-h" tabindex="-1">Pick an activity, a detection, or an agent.</h2>
+                  <p class="dm-muted">Kyde learns what is normal for each agent and tells you, in Slack or by email, when one does something new. Tap a question above, or an agent.</p>
+                </div>
+
+                {scenes.map((s) => (
+                  <div class="dm-pane" data-pane={s.id}>
+                    <h2 class="dm-pane-h" tabindex="-1">{s.q}</h2>
+                    <p class="dm-sub">{s.sub}</p>
+                    {s.state && <p class="dm-state"><span class:list={["dm-dot", s.hot && "dm-dot-hot"]} aria-hidden="true"></span><b>{s.state}</b>{s.hot && <span>· {s.hot}</span>}</p>}
+                    <ul class="dm-rows">
+                      {s.rows.map((r) => (
+                        <li class={`dm-row dm-row-${r.tone}`}>
+                          <p class="dm-row-h">{r.tone !== "none" && <span class={`dm-dot dm-dot-${r.tone}`} aria-hidden="true"></span>}<b>{name(r.a)}</b>{r.label && <span class="dm-row-l">· {r.label}</span>}</p>
+                          {r.t && <p class="dm-row-t">{r.t}</p>}
+                          {r.note && <p class="dm-row-note">{r.note}</p>}
+                          {r.orig && <details class="dm-orig"><summary>Original Score message</summary><p>{titleOf(r.orig)}</p></details>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+
+                {AGENTS.map((a) => {
+                  const v = verdictOf(a.id);
+                  return (
+                    <div class="dm-pane" data-pane={`agent-${a.id}`}>
+                      <h2 class="dm-pane-h" tabindex="-1">{AGENT_H[a.id]}</h2>
+                      <p class="dm-meta dm-meta-top">{a.src} · {N} tasks learned · {span}</p>
+                      <p class="dm-cap">Usual behavior</p>
+                      <ul class="dm-list">{NORMALLY[a.id].map((x) => <li>{x}</li>)}</ul>
+                      <div class={`dm-verdict dm-verdict-${v.tone}`}>
+                        <p class="dm-state"><span class={`dm-dot dm-dot-${v.tone}`} aria-hidden="true"></span><b>{v.t}</b> <span>· {v.label}</span></p>
+                        {v.why && <p class="dm-row-t">{v.why}</p>}
+                        {v.orig && <details class="dm-orig"><summary>Original Score message</summary><p>{titleOf(v.orig)}</p></details>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div class="dm-bar">
+                <button type="button" class="dm-back" id="dm-back">← All agents</button>
+                <a class="dm-btn dm-btn-ink dm-next" href="#proof" data-next="proof">Verify this incident ↓</a>
+                <button type="button" class="dm-btn dm-next" data-next="alert" data-go="email">See Documentation alert →</button>
+                <a class="dm-btn dm-next" href="#start" data-next="start">Try it on yours ↓</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="dm-chap" id="proof" aria-labelledby="dm-proof-h">
+        <p class="dm-num">02</p>
+        <div>
+          <h2 class="dm-h2" id="dm-proof-h">Share incident reports.</h2>
+          <p class="dm-cap dm-case">Documentation · New recipient · Example incident</p>
+          <p class="dm-text">On Team and Control, share a signed incident report with a client, an auditor, or an insurer. Entries are redacted (metadata only, no prompts or payloads), chained by SHA-256, and sealed with an Ed25519 signature, so the recipient can check the file offline in their browser without a Kyde account.</p>
+          <p class="dm-badge dm-badge-s">{BADGE}</p>
+          <p class="dm-actions"><button type="button" class="dm-btn dm-btn-ink" id="dm-verify-btn">Verify this example incident</button></p>
+          <p class="dm-links"><a class="dm-link" href="/demo/incident.json" download>Download JSON</a> <a class="dm-link" href="/verify/">Open verifier</a></p>
+          <output class="dm-out" id="dm-verify-out" hidden><strong></strong><span></span></output>
+        </div>
+      </section>
+
+      <section class="dm-chap" id="start" aria-labelledby="dm-start-h">
+        <p class="dm-num">03</p>
+        <div>
+          <h2 class="dm-h2" id="dm-start-h">Run it on your own agents.</h2>
+          <p class="dm-cap">14-day demo · No credit card · Metadata only</p>
+          <p class="dm-small dm-run">Run this in your terminal:</p>
+          <div class="dm-copy"><code id="dm-cmd">npx @kyde/score init</code><button type="button" class="dm-btn" id="dm-copy-btn" data-umami-event="demo-copy-init">Copy</button></div>
+          <p class="dm-small">On Claude Code, Kyde can read your past local sessions, metadata only. With enough history, it knows each agent's normal work on day one. Otherwise it learns over the first 30 tasks across at least 3 days. Alerts go to your email, and to Slack once you paste a Slack webhook.</p>
+          <p class="dm-small"><a href="/pricing/">Pricing</a> · <a href="/score/">How Kyde works</a> · <a href="/record/">The Kyde Record</a></p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <Footer />
+
+  <script is:inline type="application/json" id="dm-incident" set:html={incidentText} />
+  <script is:inline src="/verify/verify.js"></script>
+  <script is:inline src="/verify/verify-demo.js"></script>
+  <script is:inline define:vars={{ PIN, EDGES: Object.fromEntries(AGENTS.map((a) => [a.id, a.to.map((s) => `${a.id}-${s}`)])) }}>
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var $ = function (s, r) { return (r || document).querySelector(s); };
+      var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+      var cockpit = $("#dm-cockpit"), live = $("#dm-live"), tray = $("#dm-tray");
+      var chips = $$(".dm-chip");
+      var RED = { email: 1, hijack: 1, "agent-docs": 1 };
+      var NEXT = { email: "proof", "agent-docs": "proof", hijack: "proof", delete: "alert", pay: "alert", web: "alert" };
+      // Back returns to the question that was open when an agent was picked.
+      var back = $("#dm-back"), curFilter = null, backTo = null;
+
+      // Light these connections, fade the rest of the map.
+      // lock: during a filter question the faded agents cannot be picked.
+      function light(edges, agent, lock) {
+        var agents = {}, systems = {};
+        if (edges) edges.forEach(function (e) { var p = e.split("-"); agents[p[0]] = 1; systems[p[1]] = 1; });
+        $$(".am-edge", live).forEach(function (g) {
+          var on = !!edges && edges.indexOf(g.dataset.edge) >= 0;
+          g.classList.toggle("is-on", on); g.classList.toggle("is-dim", !!edges && !on);
+        });
+        $$(".am-agent", live).forEach(function (g) {
+          var dim = !!edges && !agents[g.dataset.agent], off = dim && !!lock;
+          g.classList.toggle("is-dim", dim);
+          g.classList.toggle("is-sel", g.dataset.agent === agent);
+          g.classList.toggle("is-off", off);
+          g.setAttribute("tabindex", off ? "-1" : "0");
+          if (off) g.setAttribute("aria-disabled", "true"); else g.removeAttribute("aria-disabled");
+        });
+        $$(".am-sys", live).forEach(function (g) { g.classList.toggle("is-dim", !!edges && !systems[g.dataset.sys]); });
+      }
+
+      // One scene at a time. Focus goes to its heading without scrolling.
+      function show(scene, edges, agent, lock) {
+        cockpit.dataset.scene = scene;
+        cockpit.dataset.open = scene === "all" ? "off" : "on";
+        cockpit.dataset.red = RED[scene] ? "on" : "off";
+        cockpit.dataset.next = NEXT[scene] || "start";
+        $$(".dm-pane", tray).forEach(function (p) { p.classList.toggle("is-on", p.dataset.pane === scene); });
+        tray.scrollTop = 0;
+        light(edges, agent, lock);
+        back.textContent = backTo ? "← Back to " + backTo.textContent : "← All agents";
+        var h = $(".dm-pane.is-on .dm-pane-h", tray);
+        if (h && scene !== "all") h.focus({ preventScroll: true });
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+          curFilter = chip.dataset.scene === "all" ? null : chip; backTo = null;
+          show(chip.dataset.scene, chip.dataset.edges ? chip.dataset.edges.split(" ") : null, null, true);
+        });
+      });
+      function pickAgent(id) {
+        var g = $('.am-agent.is-off[data-agent="' + id + '"]', live);
+        if (g) return;
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+        backTo = curFilter; curFilter = null;
+        show("agent-" + id, EDGES[id], id);
+      }
+      $$(".am-agent", live).forEach(function (g) {
+        g.addEventListener("click", function () { pickAgent(g.dataset.agent); });
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickAgent(g.dataset.agent); } });
+      });
+      back.addEventListener("click", function () { var c = backTo || chips[0]; c.click(); c.focus({ preventScroll: true }); });
+      // "See Documentation alert": open the Email question.
+      $$("[data-go]", cockpit).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var c = chips.filter(function (x) { return x.dataset.scene === b.dataset.go; })[0];
+          if (c) { c.click(); c.focus({ preventScroll: true }); }
+        });
+      });
+      show("all", null, null);
+
+      // 02 Share incident reports: verify the signed example incident with the pinned demo key.
+      var out = $("#dm-verify-out");
+      $("#dm-verify-btn").addEventListener("click", async function () {
+        out.hidden = false; out.dataset.state = "pending";
+        $("strong", out).textContent = "Checking…"; $("span", out).textContent = "";
+        try {
+          var r = await globalThis.verifyKydeDemo($("#dm-incident").textContent, PIN);
+          out.dataset.state = r.status;
+          $("strong", out).textContent = r.status === "example" ? "Example key, not a real record. Ed25519 signature verified." : r.message;
+          if (r.status === "example") $("span", out).textContent = r.count + " entries in the chain · key " + PIN.slice(0, 16) + "…";
+        } catch (e) {
+          out.dataset.state = "invalid";
+          $("strong", out).textContent = "This browser could not run the check.";
+        }
+      });
+
+      // 03 Copy the install command.
+      var copyBtn = $("#dm-copy-btn");
+      copyBtn.addEventListener("click", function () {
+        (navigator.clipboard ? navigator.clipboard.writeText($("#dm-cmd").textContent) : Promise.reject()).then(function () {
+          copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
+        }, function () { copyBtn.textContent = "Select and copy"; });
+      });
+      if (reduce) $$("svg", live).forEach(function (s) { if (s.pauseAnimations) s.pauseAnimations(); });
+    })();
+  </script>
+</Base>
+
+<style>
+  .dm { --hot: #B42318; }
+  .dm-main { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 0 40px clamp(64px, 8vw, 112px); }
+
+  /* Head: top bar, one-line H1 and the badge, at most 152 px on desktop. */
+  .dm-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 56px; border-bottom: 1px solid var(--rule); }
+  .dm-word { font-family: var(--font-sans, inherit); font-size: 1.0625rem; color: var(--ink-2); text-decoration: none; }
+  .dm-word b { font-weight: 600; color: var(--ink); }
+  .dm-nav { display: flex; align-items: center; gap: 18px; font-family: var(--font-mono); font-size: .75rem; }
+  .dm-nav a { color: var(--ink); }
+  .dm-nav a.dm-btn-ink { color: var(--paper); }
+  .dm-title { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 94px; }
+  .lg-page .dm-h1 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; line-height: 1.1; letter-spacing: -.018em; margin: 0; white-space: nowrap; font-variation-settings: "opsz" 72; }
+  .dm-badge { display: inline-block; font-family: var(--font-mono); font-size: .6875rem; line-height: 1.4; color: var(--ink); border: 1px solid var(--ink); padding: 5px 9px; margin: 0; }
+  .dm-badge-head { flex: none; max-width: 300px; }
+  .dm-badge-cockpit { display: none; }
+  .dm-badge-s { border-color: var(--rule); color: var(--ink-2); margin: 0 0 16px; }
+
+  /* The cockpit: 1120 x 560. "All activity": the map alone, full width.
+     A question or an agent: the map moves left, the panel slides in. */
+  .dm-cockpit { display: grid; grid-template-rows: 72px minmax(0, 1fr); height: 560px; box-sizing: border-box; border: 1px solid var(--ink); background: var(--paper); margin-top: 18px; }
+  .dm-band { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .lg-page .dm-stat { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .02em; color: var(--ink); margin: 0; max-width: none; white-space: nowrap; }
+  /* One calm row of short tabs; a hairline separates Loop and Model switch. */
+  .dm-filters { display: flex; align-items: center; gap: 4px; }
+  .dm-chip { font: inherit; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .01em; white-space: nowrap; background: none; color: var(--ink-2); border: 1px solid transparent; padding: 5px 10px; cursor: pointer; flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+  .dm-chip:hover { color: var(--ink); border-color: var(--rule); }
+  .dm-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .dm-sep { flex: none; width: 1px; height: 16px; background: var(--rule); margin: 0 10px; }
+  .dm-grp { flex: none; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .02em; color: var(--ink-3); margin: 0 2px 0 0; }
+  .dm-cockpit :global(.am-agent.is-off) { pointer-events: none; cursor: default; }
+  .dm-stage { position: relative; min-height: 0; overflow: hidden; }
+  .dm-map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; padding: 24px 28px; display: flex; align-items: center; justify-content: center; transition: right .5s cubic-bezier(.2, .7, .2, 1); }
+  .dm-map :global(.am-wide) { width: 100%; height: 100%; }
+  [data-open="on"] .dm-map { right: 360px; }
+  .dm-hint { position: absolute; left: 28px; bottom: 14px; margin: 0; font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); transition: opacity .3s ease; }
+  [data-open="on"] .dm-hint { opacity: 0; }
+  .dm-side { position: absolute; top: 0; right: 0; bottom: 0; width: 360px; box-sizing: border-box; display: grid; grid-template-rows: minmax(0, 1fr) 56px; border-left: 1px solid var(--rule); background: var(--paper);
+    transform: translateX(100%); opacity: 0; visibility: hidden; transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .4s ease, visibility 0s linear .5s; }
+  [data-open="on"] .dm-side { transform: none; opacity: 1; visibility: visible; transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .4s ease, visibility 0s; }
+  .dm-tray { overflow-y: auto; padding: 14px 20px 10px; min-height: 0; overscroll-behavior: contain; }
+  .dm-pane { display: none; }
+  .dm-pane.is-on { display: block; animation: dm-in .35s ease both; }
+  @keyframes dm-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .dm-pane p { line-height: 1.5; margin: 0 0 10px; }
+  .lg-page .dm-pane-h { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.005em; margin: 0 0 10px; outline: none; max-width: none; }
+  .dm-muted { color: var(--ink-2); font-size: .9375rem; }
+  .dm-cap { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 8px; }
+  .dm-pane .dm-sub { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .04em; color: var(--ink-3); margin: -4px 0 12px; }
+  /* Status first: a grey dot for usual work, red for a deviation, a ring for a notice. */
+  .dm-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); align-self: center; }
+  .dm-dot-hot { background: var(--hot); }
+  .dm-dot-info { background: transparent; border: 1.5px solid var(--ink-3); width: 7px; height: 7px; }
+  .dm-pane .dm-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 12px; font-size: .9375rem; }
+  .dm-state b { font-weight: 600; color: var(--ink); }
+  .dm-state span:not(.dm-dot) { color: var(--ink-2); }
+  .dm-rows { list-style: none; margin: 0; padding: 0; }
+  .dm-row { border-top: 1px solid var(--rule); padding: 9px 0 8px; }
+  .dm-row:last-child { border-bottom: 1px solid var(--rule); }
+  .dm-pane .dm-row-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: .875rem; color: var(--ink-2); }
+  .dm-row-h b { font-family: var(--serif); font-weight: 400; font-size: 1.05rem; color: var(--ink); }
+  .dm-row-hot .dm-row-l, .dm-row-info .dm-row-l { color: var(--ink); font-weight: 600; }
+  .dm-pane .dm-row-t { font-size: .875rem; line-height: 1.45; color: var(--ink-2); margin: 4px 0 0 16px; }
+  .dm-pane .dm-row-note { font-size: .8125rem; line-height: 1.45; color: var(--ink-2); margin: 4px 0 0 16px; }
+  .dm-row-none .dm-row-t, .dm-row-none .dm-row-note, .dm-row-none .dm-orig { margin-left: 0; }
+  .dm-orig { margin: 6px 0 0 16px; font-size: .75rem; color: var(--ink-2); }
+  .dm-orig summary { cursor: pointer; font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); }
+  .dm-pane .dm-orig p { font-family: var(--font-mono); font-size: .75rem; line-height: 1.45; color: var(--ink); margin: 4px 0 0; overflow-wrap: anywhere; }
+  .dm-list { list-style: none; margin: 0 0 10px; padding: 0; }
+  .dm-list li { border-top: 1px solid var(--rule); padding: 6px 0; line-height: 1.35; font-size: .9375rem; }
+  .dm-pane .dm-meta { font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-2); }
+  .dm-pane .dm-meta-top { margin: -4px 0 14px; }
+  .dm-verdict { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .dm-verdict .dm-state { margin: 0; }
+  .dm-verdict .dm-row-t, .dm-verdict .dm-orig { margin-left: 16px; }
+  .dm-bar { border-top: 1px solid var(--rule); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dm-back, .dm-bar .dm-btn { white-space: nowrap; }
+  .dm-back { font: inherit; font-family: var(--font-mono); font-size: .75rem; background: none; border: 0; padding: 8px 0; color: var(--ink); cursor: pointer; }
+  .dm-bar .dm-next { display: none; padding: 9px 12px; }
+  #dm-cockpit[data-next="proof"] .dm-bar .dm-next[data-next="proof"], #dm-cockpit[data-next="start"] .dm-bar .dm-next[data-next="start"], #dm-cockpit[data-next="alert"] .dm-bar .dm-next[data-next="alert"] { display: inline-block; }
+
+  .dm-btn { font: inherit; font-family: var(--font-mono); font-size: .75rem; padding: 10px 14px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+  .dm-btn-ink { background: var(--ink); color: var(--paper); }
+  .dm-btn:focus-visible, .dm-chip:focus-visible, .dm-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Chapters 02 and 03, on their own. */
+  .dm-chap { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px; border-top: 1px solid var(--ink); margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(24px, 3vw, 36px); }
+  .dm-chap > div { max-width: 640px; min-width: 0; }
+  .dm-num { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); margin: 6px 0 0; }
+  .lg-page .dm-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 16px; }
+  .dm-text { line-height: 1.55; color: var(--ink-2); margin: 0 0 16px; }
+  .dm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 10px; }
+  .dm-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; }
+  .dm-chap .dm-case { color: var(--ink-2); margin: 0 0 10px; }
+  .dm-chap .dm-run { margin: 14px 0 0; }
+  .dm-link { font-family: var(--font-mono); font-size: .75rem; color: var(--ink); }
+  .dm-out { display: block; border: 1px solid var(--ink); padding: 12px 14px; }
+  .dm-out[hidden] { display: none; }
+  .dm-out strong { display: block; font-weight: 500; }
+  .dm-out span { display: block; font-family: var(--font-mono); font-size: .6875rem; color: var(--ink-3); margin-top: 6px; overflow-wrap: anywhere; }
+  .dm-out[data-state="invalid"] { border-color: var(--hot); color: var(--hot); }
+  .dm-copy { display: flex; border: 1px solid var(--ink); max-width: 420px; margin: 8px 0 16px; }
+  .dm-copy code { flex: 1; font-family: var(--font-mono); font-size: .9rem; padding: 11px 14px; white-space: nowrap; overflow-x: auto; }
+  .dm-copy .dm-btn { border: 0; border-left: 1px solid var(--ink); }
+  .dm-small { font-size: .9rem; color: var(--ink-2); line-height: 1.5; }
+  .dm-small a { color: var(--ink); }
+
+  /* Between phone and desktop: map on top, panel below it. */
+  @media (max-width: 1080px) {
+    .dm-main { padding: 0 24px clamp(64px, 8vw, 112px); }
+    .lg-page .dm-h1 { white-space: normal; font-size: 2rem; }
+    .dm-title { height: auto; padding: 16px 0; }
+    .dm-cockpit { grid-template-rows: auto auto; height: auto; }
+    .dm-band { padding: 12px 20px; }
+    .dm-filters { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 2px 0; }
+    .dm-chip { min-height: 34px; padding: 0 11px; border: 1px solid var(--rule); background: rgba(255, 255, 255, .65); color: var(--ink); font-size: .75rem; }
+    .dm-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #F4F3F1; }
+    .dm-sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; }
+    .dm-grp { line-height: 34px; margin-right: 2px; font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; }
+    .dm-stage { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: visible; }
+    .dm-map, [data-open="on"] .dm-map { position: static; padding: 16px 20px; }
+    .dm-map :global(.am-wide) { height: auto; }
+    .dm-hint { display: none; }
+    .dm-side, [data-open="on"] .dm-side { position: static; width: auto; transform: none; opacity: 1; visibility: visible; border-left: 0; border-top: 1px solid var(--rule); min-height: 0; }
+    .dm-tray { max-height: none; overflow: visible; }
+    [data-open="off"] .dm-bar { visibility: hidden; }
+  }
+
+  /* Phone: 16 px margins, the first screen is a 100svh grid. */
+  @media (max-width: 640px) {
+    .dm-main { padding: 0 16px 64px; }
+    .dm-first { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+    .dm-top { height: 44px; }
+    .dm-nav a:not(.dm-btn) { display: none; }
+    .dm-word span { display: none; }
+    .dm-nav .dm-btn { padding: 7px 10px; }
+    .dm-title { padding: 8px 0 10px; height: auto; }
+    .lg-page .dm-h1 { font-size: 1.5rem; line-height: 1.15; }
+    .dm-badge-head { display: none; }
+    .dm-cockpit { margin-top: 0; min-height: 0; border: 0; border-top: 1px solid var(--ink); grid-template-rows: auto minmax(0, 1fr); }
+    .dm-band { padding: 8px 0; gap: 6px; }
+    .lg-page .dm-stat { font-size: .6875rem; white-space: normal; }
+    .dm-filters { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; gap: 6px; }
+    .dm-chip { min-height: 34px; padding: 0 11px; border: 1px solid var(--rule); background: rgba(255, 255, 255, .65); color: var(--ink); font-size: .75rem; }
+    .dm-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #F4F3F1; }
+    .dm-sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; }
+    .dm-grp { line-height: 34px; margin-right: 2px; font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; }
+    .dm-badge-cockpit { display: block; align-self: flex-start; font-size: .625rem; padding: 2px 7px; border-color: var(--rule); color: var(--ink-2); }
+    .dm-stage { min-height: 0; }
+    .dm-map, [data-open="on"] .dm-map { padding: 6px 0 4px; display: flex; justify-content: center; transition: none; }
+    .dm-map :global(.am-narrow) { width: 100%; height: auto; max-width: 358px; }
+    .dm-side, [data-open="on"] .dm-side { display: block; }
+    .dm-bar { min-height: 52px; }
+    .dm-tray { padding: 10px 0 8px; max-height: none; }
+    .dm-bar { padding: 0 0 env(safe-area-inset-bottom); }
+    .lg-page .dm-pane-h { font-size: 1.15rem; margin-bottom: 8px; }
+    .dm-pane p { margin-bottom: 8px; }
+    .dm-chap { grid-template-columns: minmax(0, 1fr); }
+    .dm-num { margin: 0 0 8px; }
+  }
+  @media (max-width: 640px) and (max-height: 700px) {
+    .dm-top { height: 36px; }
+    .dm-nav .dm-btn { padding: 5px 9px; }
+    .dm-title { padding: 3px 0 5px; }
+    .lg-page .dm-h1 { font-size: 1.02rem; white-space: nowrap; }
+    .dm-band { padding: 6px 0; gap: 5px; }
+  }
+</style>
