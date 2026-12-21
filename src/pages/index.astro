@@ -72,8 +72,8 @@ const nav = [
 ---
 
 <Base
-  title="Kyde: Runtime Anomaly Detection & Compliance for AI Agents"
-  description="Deterministic anomaly detection for autonomous systems. Kyde learns each agent's normal behavior, flags drift, loops and signs of a hijack without calling another LLM, and keeps reproducible records. Free via OpenTelemetry."
+  title="Kyde: Runtime Anomaly Detection for AI Agents"
+  description="Deterministic anomaly detection for autonomous systems. Kyde learns how each agent normally operates, detects deviations without calling another LLM, and creates a signed record anyone can verify offline. Metadata only. Built in Europe."
 >
   <!-- Machine-readable alternates: the setup skill and llms.txt. -->
   <link slot="head" rel="alternate" type="text/markdown" title="Kyde setup skill" href={SKILL_URL} />
@@ -91,34 +91,21 @@ const nav = [
       <!-- ══════════ PREAMBLE ══════════ -->
       <section class="lg-pre" id="preamble">
         <a href={`/research/#${lead.id}`} class="lg-pill">New study: {lead.name} <span aria-hidden="true">→</span></a>
-        <h1 class="lg-h1">Deterministic anomaly detection for autonomous systems.</h1>
+        <h1 class="lg-h1">Runtime anomaly detection for autonomous systems.</h1>
         <div class="lg-prose">
-          <p>Autonomous agents are scaling into the millions. Kyde builds the nervous system that lets them run at full speed. Standard logs only catch crashes, and monitors built on another LLM are slow, expensive and unpredictable at scale.</p>
-          <p>Kyde learns what each agent normally does and alerts you when it deviates. People and machines can recompute every alert, which makes the record usable in DORA, NIS2 and EU AI Act reviews.</p>
+          <p>Autonomous agents are scaling into the millions. Kyde builds the nervous system that lets them run at full speed. Pure statistics, zero LLM calls and flat pricing keep monitoring fast, predictable and affordable at scale.</p>
+          <p>Kyde learns how each agent normally operates, alerts you when its behavior shifts, and seals every alert and every human decision into a signed record anyone can verify offline. Metadata only, built in Europe.</p>
         </div>
       </section>
 
       <!-- ══════════ ONBOARDING ══════════ -->
       <section class="lg-row lg-onboard" id="start">
-        <p class="lg-cap">Agent self-onboarding</p>
-        <p class="lg-onboard-t">Point your agent here. It connects to Kyde, and Kyde starts learning its normal behavior.</p>
+        <p class="lg-cap">14-day demo · Agent-first</p>
+        <p class="lg-onboard-t">Hand this line to your agent. Run Kyde for 14 days beside your existing agents, across providers and models. No credit card, no changes to your stack.</p>
         <div>
           <pre class="lg-code" data-copy><code>Set up score.kyde.com/skill.md</code></pre>
-          <p class="lg-cap lg-cap-s">Free · No sign-up · Metadata only · No LLM · <a href="/score/">How Kyde works →</a> · <a href={SKILL_URL}>Inspect skill.md →</a> · <a href="/docs/score/quickstart/">Set it up by hand →</a></p>
+          <p class="lg-cap lg-cap-s">14-day free demo (up to 5 agents) · No credit card · Metadata only · Zero LLM calls · <a href="/score/">How Kyde works →</a> · <a href={SKILL_URL}>Inspect skill.md →</a> · <a href="/docs/score/quickstart/">Set it up by hand →</a></p>
         </div>
-      </section>
-
-      <!-- ══════════ WORKS WITH ══════════ -->
-      <section class="lg-with">
-        <div class="lg-with-head">
-          <p class="lg-cap">Works with</p>
-          <p class="lg-with-t">Kyde reads OpenTelemetry from the agents your teams already run.</p>
-          <p class="lg-with-key"><span><i class="lg-mk lg-mk-on"></i>Tested</span><span><i class="lg-mk lg-mk-test"></i>In test</span><span><i class="lg-mk lg-mk-soon"></i>Coming soon</span></p>
-        </div>
-        <ul>
-          {harnesses.map((h) => <li><i class:list={["lg-mk", h.c === "Tested" && "lg-mk-on", h.c === "In test" && "lg-mk-test", h.c === "Coming soon" && "lg-mk-soon"]} aria-hidden="true"></i><span class="lg-with-n">{h.n}</span><span class="lg-cap">{h.c}</span></li>)}
-        </ul>
-        <p class="lg-with-more"><a href="/integrations/">All integrations →</a></p>
       </section>
 
       <!-- ══════════ § 1 ARCHITECTURE ══════════ -->
@@ -197,6 +184,9 @@ const nav = [
         </div>
       </section>
 
+      <!-- ══════════ WORKS WITH ══════════ -->
+      <p class="lg-row lg-works"><span class="lg-cap">Works with</span><span>{harnesses.filter((h) => h.c === "Tested").map((h) => h.n).join(" and ")} tested; {harnesses.filter((h) => h.c === "In test").map((h) => h.n).join(", ")} in test; more coming.</span><a href="/integrations/">All integrations →</a></p>
+
       <!-- ══════════ § 5 RESEARCH ══════════ -->
       <section class="lg-sec" id="research">
         <h2 class="lg-h2"><span class="lg-par">§ 5 · Kyde Research</span>Empirical studies on agent behavior.</h2>
@@ -271,7 +261,7 @@ const nav = [
   .lg-cap a { color: var(--ink); }
   .lg-cap-s { margin-top: 10px; text-transform: none; letter-spacing: .02em; }
   .lg-onboard > .lg-cap { hyphens: none; }
-  .lg-onboard { display: grid; grid-template-columns: minmax(max-content, 1fr) 1.4fr 1.6fr; gap: 32px; align-items: start; }
+  .lg-onboard { display: grid; grid-template-columns: minmax(max-content, 1fr) 1.4fr 1.6fr; gap: 32px; align-items: start; background: #FFFFFF; border: 1px solid var(--ink); padding: 32px 32px 30px; scroll-margin-top: 32px; }
   .lg-onboard-t { font-family: var(--serif); font-size: 1.125rem; line-height: 1.35; margin: 0; }
   .lg-code { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: .875rem; padding: 12px 14px; }
 
@@ -291,6 +281,8 @@ const nav = [
   .lg-with li .lg-mk { position: absolute; top: 18px; right: 16px; }
   .lg .lg-with-more { display: flex; justify-content: flex-end; margin: 12px 0 0; max-width: none !important; width: 100%; font-family: var(--font-mono); font-size: .75rem; }
   .lg-with-more a { color: var(--ink); }
+  .lg-works { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin: clamp(72px, 8vw, 110px) 0 0; font-family: var(--serif); font-size: 1rem; }
+  .lg-works a { margin-left: auto; font-family: var(--font-mono); font-size: .75rem; color: var(--ink); }
   .lg-studies { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
   .lg-studies a { display: grid; grid-template-columns: 110px minmax(0, 1.1fr) minmax(0, 1.4fr) 24px; gap: 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
   .lg-studies a:hover .lg-st-t { text-decoration: underline; text-underline-offset: 3px; }

@@ -66,7 +66,7 @@ export const LOCALE_PAIRS: LocalePair[] = [
   {
     en: "ai-agent-insurance",
     de: "de/wissen/ki-agenten-versicherung",
-    sourceHash: "a88daaa1937c54bc",
+    sourceHash: "dd64350ad7f7b549",
     note: "Gekürzte Übertragung als Fließtext, ohne die interaktiven Teile. Trägt Rechtsaussagen zu Produkthaftungsrichtlinie und DORA, die in beiden Sprachen gleich bleiben müssen, deshalb der Hash.",
   },
   {

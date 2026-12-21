@@ -1,9 +1,7 @@
 // Deliberately usable from file:// without an ES module loader or server.
 globalThis.KydeVerify = (() => {
   "use strict";
-  const pins = Object.freeze([
-    "631fbf0152761f03b6e7ed0fd20a761f1e712d85e0d771912412e25f170344a1"
-  ]); // Release v0.13.0 live JWKS kid (score.kyde.com/.well-known/jwks.json).
+  const pins = Object.freeze([]); // Release: independently supplied SHA-256 key IDs.
   const limit = 32 * 1024 * 1024;
   const bytes = s => new TextEncoder().encode(s);
   // Keep the entire signed tree, including future extension fields.
@@ -50,9 +48,6 @@ globalThis.KydeVerify = (() => {
   }
 
   // Two pinned RFC 3161 profiles. Never import trust anchors from the upload.
-  const exampleKid = "49e96db83b755162673a5225bc925bbc509c4d48d3831e77caaf8d03725fe595";
-  const exampleAuthority = {"57607c684a19c3c79fd5385a5e1c2acfea96f8af40903ebfa03a2b19a5e5abf5":
-    ["20260101000000", "20270101000000"]};
   const authorities = {
     freetsa: {
       "32e841a95cc1164101ffde41298ef2fc75c1c4372ef095e88a6bbd47dfb191fc": ["20260215194422", "20400202194422"]
@@ -117,10 +112,9 @@ globalThis.KydeVerify = (() => {
     need(hex(value(fields[0], 2)) === "01" && imprint.length === 2 &&
       oid(children(imprint[0])[0]) === sha+"01" && hex(value(imprint[1], 4)) === root);
     const when = new TextDecoder().decode(value(fields[4], 24));
-    const trusted = provider === "example" ? exampleAuthority : authorities[provider];
     const matches = [];
     for (const c of children(cms[3], 160)) {
-      const validity = trusted[await hash(c.raw)];
+      const validity = authorities[provider][await hash(c.raw)];
       if (validity) matches.push({c, validity});
     }
     const {c, validity: [from, until]} = one(matches);
@@ -132,7 +126,7 @@ globalThis.KydeVerify = (() => {
       when.slice(0,14) >= from && when.slice(0,14) <= until);
     const cert = children(children(c)[0]);
     const signer = children(one(children(cms[4], 49)));
-    const sid = children(signer[1]), ec = provider === "freetsa" || provider === "example";
+    const sid = children(signer[1]), ec = provider === "freetsa";
     need(signer.length === 6 && sid.length === 2 && hex(sid[0].raw) === hex(cert[3].raw)
       && hex(sid[1].raw) === hex(cert[1].raw));
     need(hex(one(children(cms[1],49)).raw) === hex(signer[2].raw)
@@ -181,12 +175,6 @@ globalThis.KydeVerify = (() => {
         node = await hash(new Uint8Array([1, ...pair.match(/../g).map(s => parseInt(s,16))]));
       }
       need(node === a.root && Object.keys(stamps).sort().join() === "freetsa,sectigo");
-      if (r.example === true) {
-        need(stamps.freetsa === null && stamps.sectigo === null);
-        await timestamp("example", a.example_tsr, node, day);
-        return "Example timestamp verified for " + day + ". No independent time evidence.";
-      }
-      need(!("example_tsr" in a));
       const labels = [];
       for (const name of Object.keys(authorities)) {
         if (stamps[name] !== null) await timestamp(name, stamps[name], node, day);
@@ -201,9 +189,11 @@ globalThis.KydeVerify = (() => {
     let where = "File";
     try {
       const r = parse(text);
-      if (typeof r?.record_format === "string" && r.record_format !== "kyde.record.v1")
+      const incident = r?.record_format === "kyde.incident.v1";
+      if (!incident && typeof r?.record_format === "string" && r.record_format !== "kyde.record.v1")
         return {status:"unsupported", message:"This Record version needs a different verifier."};
-      require(r?.record_format === "kyde.record.v1" && typeof r.service_name === "string"
+      require(!r?.proof_withheld, "Private historical entries withheld.");
+      require(incident || r?.record_format === "kyde.record.v1" && typeof r.service_name === "string"
         && typeof r.baseline_account === "string" && r.baseline_account, "Choose a Kyde Record v1 JSON file.");
       require(globalThis.crypto?.subtle, "WebCrypto is unavailable. Use a current browser.");
       const keys = new Map(), used = new Set(), records = new Map(), stamps = new Map();
@@ -216,14 +206,36 @@ globalThis.KydeVerify = (() => {
         require(!keys.has(k.kid) && await hash(raw) === k.kid, "Duplicate or mismatched key fingerprint.");
         keys.set(k.kid, await crypto.subtle.importKey("raw", raw, "Ed25519", false, ["verify"]));
       }
-      const demo = keys.has(exampleKid);
-      if (demo || r.example === true) {
-        require(demo && keys.size === 1 && r.example === true && r.key_label === "example key"
-          && r.jwks.keys[0].label === "example key" && r.daily_anchors?.length === 1,
-          "The example key is for demo Records only.");
+      if (incident) {
+        where = "Incident seal";
+        const p = r.seal?.payload;
+        require(Object.keys(r).sort().join() === "entries,jwks,record_format,seal"
+          && Object.keys(r.seal).sort().join() === "payload,signature"
+          && p.type === r.record_format && keys.size === 1 && keys.has(p.kid)
+          && Array.isArray(r.entries) && r.entries.length === p.count && p.count >= 2,
+          "Incomplete Incident Report.");
+        require(await crypto.subtle.verify("Ed25519", keys.get(p.kid), decode(r.seal.signature, 64),
+          bytes(canonical(p))), "Signature does not match the incident.");
+        let head = null;
+        for (const [i, entry] of r.entries.entries()) {
+          where = "Incident entry " + (i + 1);
+          require(entry.case_id === p.case_id && entry.previous_sha256 === head
+            && (entry.kind === "review") === (i === p.count - 1), "Incident chain does not match.");
+          head = await digest(canonical(entry));
+        }
+        require(head === p.head_sha256, "Incident seal does not match.");
+        const known = trusted.includes(p.kid);
+        return {status: known ? "valid" : "untrusted", count:p.count, ids:[p.kid], latest:p.signed_at,
+          message: (known ? "Valid. " : "Signature matches, but the signing key is not independently trusted. ")
+            + "Incident Report sealed " + p.signed_at.slice(0, 10) + " UTC."};
       }
       const agent = await digest(r.baseline_account + "\0" + r.service_name);
       const versions = new Map(), signatures = new Set(), retired = new Set();
+      const predecessor = r.unsigned_predecessor_sha256;
+      if (Object.hasOwn(r, "unsigned_predecessor_sha256")) {
+        require(r.baseline_chain?.length && typeof predecessor === "string"
+          && /^[a-f0-9]{64}$/.test(predecessor), "Invalid unsigned predecessor.");
+      }
       let count = 0, latest = "", head = null;
       for (const baseline of [true, false]) {
         where = baseline ? "Baseline" : "Events";
@@ -236,7 +248,6 @@ globalThis.KydeVerify = (() => {
           require(entry && Object.keys(entry).sort().join() === "payload,signature", "Missing signed entry.");
           const p = entry.payload;
           require(p && typeof p === "object" && !Array.isArray(p), "Invalid signed fields.");
-          if (demo) require(p.key_label === "example key", "Missing signed example label.");
           require(keys.has(p.kid), "Missing matching public key.");
           require(await crypto.subtle.verify("Ed25519", keys.get(p.kid), decode(entry.signature, 64),
             bytes(canonical(p))), "Signature does not match the entry.");
@@ -252,7 +263,7 @@ globalThis.KydeVerify = (() => {
           const at = baseline ? p.confirmed_at : p.at;
           if (!latest || Date.parse(at) > Date.parse(latest)) latest = at;
           if (baseline) {
-            require(p.previous_hash === (head?.hash ?? null)
+            require(p.previous_hash === (head ? head.hash : predecessor ?? null)
               && p.scope === (r.service_name ? "agent" : "organization"), "Baseline history does not match.");
             head = p;
             signatures.add(entry.signature);
@@ -322,7 +333,18 @@ globalThis.KydeVerify = (() => {
         }
       }
       where = "Record";
-      require(count, "No signed entries.");
+      if (Object.hasOwn(r, "empty_record_proof")) {
+        const {empty_record_proof: proof, ...rest} = r;
+        const p = proof.payload;
+        require(!count && r.service_name && r.baseline_account && !r.cases.length
+          && !r.decisions.length && !r.daily_anchors.length && p.type === "kyde.empty-record.v1"
+          && p.sha256 === await digest(canonical(rest)) && keys.has(p.kid)
+          && await crypto.subtle.verify("Ed25519", keys.get(p.kid), decode(proof.signature, 64),
+            bytes(canonical(p))), "Invalid empty snapshot.");
+        used.add(p.kid);
+        latest = r.generated_at;
+      }
+      require(count || r.empty_record_proof, "No signed entries.");
       if (retired.has(r.baseline_chain.at(-1)?.signature)) head = null;
       require(head ? r.contract?.hash === head.hash && r.contract.confirmed_at === head.confirmed_at
         && r.contract.schema_version === head.schema_version : r.contract === null, "Current baseline does not match.");
@@ -330,6 +352,7 @@ globalThis.KydeVerify = (() => {
         const c = r.contract_in_force;
         const actor = (by, id, p) => (id ?? null) === p.confirmed_by
           && (p.confirmed_by === null ? by === null
+            : r.disclosure === "shared" ? canonical(by) === canonical({person_id:id, role:p.role})
             : typeof by?.email === "string" && by.email.trim() && by.role === p.role);
         require(head ? c?.hash === head.hash && c.confirmed_at === second(head.confirmed_at)
           && c.confirmed_via === head.confirmed_via && actor(c.confirmed_by, c.person_id, head) : c === null,
@@ -346,12 +369,11 @@ globalThis.KydeVerify = (() => {
       where = "Daily anchor";
       const days = await verifyDays(r);
       const ids = [...used], known = ids.every(id => trusted.includes(id));
-      if (demo) return {status:"example", count, ids, latest,
-        message:"Demo only. " + count + " signatures match the public example key. " + days};
       return {status: known ? "valid" : "untrusted", count, ids, latest,
         message: (known ? "Valid. " : "Signatures match, but the signing key is not independently trusted. ")
-          + count + " signed " + (count === 1 ? "entry" : "entries") + ". Latest signed date: "
-          + latest.slice(0, 10) + " UTC. " + days};
+          + (count ? count + " signed " + (count === 1 ? "entry" : "entries") + ". Latest signed date: "
+          + latest.slice(0, 10) + " UTC. " + days : "Signed snapshot. No signed history.")
+          + (predecessor ? " The earlier baseline is unsigned." : "")};
     } catch (e) {
       const reason = e.name === "NotSupportedError" ? "This browser does not support Ed25519."
         : e.name === "Error" ? e.message : "Invalid JSON or missing fields.";
@@ -365,7 +387,8 @@ globalThis.KydeVerify = (() => {
       approved:"yes_once", approved_extended:"yes_from_now_on", learn:"yes_from_now_on",
       false_alarm:"wrong_detection"}));
     const clocks = (x, p) => p && x.occurred_at === p.occurred_at && x.detected_at === p.detected_at;
-    const person = (x, p) => x.by && x.by.role === p.role && x.person_id === p.person_id;
+    const person = (x, p) => x.by && x.by.role === p.role && x.person_id === p.person_id
+      && (r.disclosure !== "shared" || canonical(x.by) === canonical({person_id:p.person_id, role:p.role}));
     for (const [i, c] of r.cases.entries()) {
       locate("Case " + (i + 1));
       const ref = String(c.id), rec = records.get(ref), p = rec?.action;
@@ -402,7 +425,10 @@ globalThis.KydeVerify = (() => {
         && d.reason_at === (notes.at(-1)?.at ?? null), "Reason does not match.");
       for (const [j, n] of notes.entries()) {
         const x = d.reasons[j];
-        require(n.reason_sha256 === await digest(x.reason) && n.person_id === x.person_id
+        const matches = r.disclosure === "shared"
+          ? x.reason === null && n.reason_sha256 === x.sha256
+          : n.reason_sha256 === await digest(x.reason);
+        require(matches && n.person_id === x.person_id
           && n.at === x.at, "Reason " + (j + 1) + " does not match.");
       }
     }

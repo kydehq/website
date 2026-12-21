@@ -1,5 +1,5 @@
 
-**Version 1.3 · Effective 19 December 2026**
+**Version 1.4 · Effective 21 December 2026**
 
 These terms govern your use of the Kyde service: the hosted service at score.kyde.com, its API and MCP endpoint, the dashboard, the Kyde Record, the installer, the hook, the plugins and the agent skill (together, the **Service**). The Service is provided by Jürgen Eckel and Jörg Radehaus, Klenzestraße 57, 80469 Munich, Germany, hello@kyde.com (**Kyde**, **we**).
 
@@ -15,27 +15,29 @@ These terms govern your use of the Kyde service: the hosted service at score.kyd
 
 2.2 Before a key is claimed, it can be created and used by software acting for you, such as an AI agent, an installer or a script. The installer and the API show a link to these terms. By creating or using a key you accept these terms for that use. Anything an agent or script does on your instruction counts as your act.
 
-2.3 Some features work only on a claimed key. These include rebaselining from the dashboard, email alerts, answering alerts, sharing Records and downloading the audit bundle.
+2.3 Some features work only on a claimed key. These include rebaselining from the dashboard, email alerts, answering alerts, sharing Records, downloading the signed Kyde Record and downloading the audit bundle.
 
 ## 3. What the Service does, and what it does not do
 
-3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later tasks against it with deterministic detectors. It can warn your agent through the hook and notify you. It keeps a signed record of what each agent did and how people on your side answered (the **Kyde Record**). The Service does not intervene in your agents: it does not pause, block or stop a tool call on any plan. Stopping and quarantining agents is only available through a gateway, such as Kyde Control, under a separate contract.
+3.1 The Service learns a baseline of each agent's behaviour from the telemetry you send and scores later tasks against it with deterministic detectors. It can warn your agent through the hook and notify you. It keeps a signed record of each agent's baseline, its alerts and how people on your side answered (the **Kyde Record**). The Service does not intervene in your agents: it does not pause, block or stop a tool call on any plan. Stopping and quarantining agents is only available through a gateway, such as Kyde Control, under a separate contract.
 
 3.2 **The Service gives a signal, not a guarantee.** A score describes how far an agent's observed behaviour departs from its own baseline. It does not certify that an agent is safe, correct, compliant or authorised. We do not promise that the Service detects every deviation, misuse or attack, or that it never flags legitimate work.
 
-3.3 **You decide what happens on a deviation.** The hook only adds a warning to your agent's context; the agent keeps running. A person on your side can answer an alert in the dashboard or by email. An answer is recorded in the Kyde Record and changes what Kyde treats as normal for that agent; it does not undo anything the agent already did. Whether and how you act on a warning is your decision and your responsibility.
+3.3 **You decide what happens on a deviation.** The hook only adds a warning to your agent's context and does not stop the agent. A person on your side can answer an alert in the dashboard or by email. An answer is recorded in the Kyde Record and changes what Kyde treats as normal for that agent; it does not undo anything the agent already did. Whether and how you act on a warning is your decision and your responsibility.
 
 3.4 **The hook fails open.** If the Service is unreachable, slow or returns an error, the hook does not stop your agent, and the agent continues unchecked. Do not use the Service as your only safety control for actions that can cause irreversible harm.
 
 3.5 The Service is not a high-risk AI system and is not designed for decisions about natural persons.
 
-## 4. Free tier, limits and changes
+## 4. Demo, limits and changes
 
-4.1 The Service is currently free of charge, including the paid-plan features we switch on for your key at your request (https://kyde.com/pricing/). Usage limits, retention and other free-tier terms are published at https://score.kyde.com/llms.txt. Over a limit, the Service drops excess data rather than failing.
+4.1 New keys get a free 14-day demo, without a credit card. The demo starts when the key first receives data. Demo limits and other demo terms are published at https://score.kyde.com/llms.txt. Over a limit, the Service stops scoring or drops excess data rather than failing. We never charge you automatically.
 
-4.2 We may change, limit or end the free tier or individual features. For material changes that reduce the Service we give at least 30 days' notice by email to claimed keys, unless security or the law requires faster action.
+4.1a After day 14, the Service stops accepting and scoring new telemetry under the key. The hook then adds no warnings and your agents keep running (3.4). To keep monitoring, write to hello@kyde.com; we switch your key over by hand on terms agreed with you. Nothing is deleted when the demo ends: call records are deleted 90 days after they were received, and your signed record stays free to download and verify offline until you revoke the key. Downloading it requires a claimed key (2.3).
 
-4.3 There is no availability commitment for the free tier. Paid plans with service levels are agreed separately.
+4.2 We may change, limit or end the demo or individual features. For material changes that reduce the Service we give at least 30 days' notice by email to claimed keys, unless security or the law requires faster action.
+
+4.3 There is no availability commitment for the demo. Paid plans with service levels are agreed separately.
 
 ## 5. Your obligations
 
@@ -73,7 +75,7 @@ These terms govern your use of the Kyde service: the hosted service at score.kyd
 
 8.3 Otherwise our liability is excluded. In particular, as far as legally permitted, we are not liable for decisions you or your agents make based on a score, or for harm caused by an agent the Service did not flag.
 
-8.4 For the free tier, our liability under 8.2 is limited to EUR 1,000 per year in total.
+8.4 For the demo and any other free use, our liability under 8.2 is limited to EUR 1,000 per year in total.
 
 8.5 These limits also protect our partners, employees and agents.
 
@@ -81,7 +83,7 @@ These terms govern your use of the Kyde service: the hosted service at score.kyd
 
 9.1 You can stop using the Service and revoke your keys at any time.
 
-9.2 We can end these terms for the free tier with 30 days' notice by email, or without notice for good cause.
+9.2 We can end these terms for the demo with 30 days' notice by email, or without notice for good cause.
 
 9.3 Sections 3, 6.3, 7, 8 and 11 survive termination.
 

@@ -18,7 +18,7 @@ export const EVENT_NAMES = { start: 'start_free_click', copy: 'skill_md_copy', c
 
 /** send_to values per conversion, "AW-…/label". Empty = not sent. */
 export const CONVERSIONS = {
-  /** a click on "Start free" */
+  /** a click on "Demo" or "Start the 14-day demo" */
   start: 'AW-18612686241/4UlwCKrthM0dEKGbnKtF',
   /** copying the skill.md line */
   copy: 'AW-18612686241/NGAVCK3thM0dEKGbnKtF',

@@ -467,7 +467,7 @@ export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
     title: "Kyde: Hosted Drift Scoring for AI Agents",
-    summary: "Point an agent's OpenTelemetry at score.kyde.com and get a 0 to 90 behavioral drift score per agent, with a signed webhook when a score changes band. Self-serve key, MCP server, no SDK, free tier.",
+    summary: "Point an agent's OpenTelemetry at score.kyde.com and get a 0 to 90 behavioral drift score per agent, with a signed webhook when a score changes band. Self-serve key, MCP server, no SDK, free 14-day demo.",
     href: "/score/",
   },
   {

@@ -1,6 +1,6 @@
 ---
 title: "Limits and privacy"
-description: "Kyde free tier limits as the service enforces them, what happens over quota, what is stored, retention and deletion."
+description: "Kyde demo limits as the service enforces them, what happens over quota, what is stored, retention and deletion."
 ---
 
 ## Limits
@@ -11,14 +11,15 @@ These are the limits the service enforces, per key. You need no sign-up. A perso
 | --- | --- | --- |
 | Records | 100,000 a day | Records are dropped, the score is marked `degraded` |
 | Ingest requests | 60 a minute | Retryable `429`; OTLP exporters retry on their own |
-| Agents | 5 on Free, 20 on Pro, 25 and more on Team | One `service.name` each |
+| Agents | 5 in the demo, 20 on Pro, 25 and more on Team | One `service.name` each |
 | Request size | 4 MB | Batch below that |
 | New keys | 5 an hour per IP | Use one key per team for all its agents |
-| Call data | Kept 90 days on every plan | The Record stays until you delete the key |
-| Visible history | 30 days on Free, 90 days on Pro, 1 year on Team | The dashboard shows older days no longer |
+| Call data | Kept 90 days on every plan | The signed record stays free to download and verify offline until you delete the key |
+| Visible history | The 14 days of the demo, 90 days on Pro, 1 year on Team | The dashboard shows older days no longer |
 | Idle keys | 30 days | A key that never received data expires |
+| Demo | 14 days, from the first data the key receives | Kyde stops scoring new data; your agents keep running. To keep monitoring, write to hello@kyde.com |
 
-Every limit degrades instead of breaking. Kyde never turns your agent's export into an error.
+New keys get a free 14-day demo, without a credit card. We never charge you automatically. Every limit degrades instead of breaking. Kyde never turns your agent's export into an error.
 
 Need higher limits, your own retention or everything inside your network? That is [Kyde Control](/pricing/).
 
