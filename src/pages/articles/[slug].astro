@@ -1,0 +1,117 @@
+---
+// Question-and-answer articles (AEO batch 1, t50 21.12.2026). One page per
+// question: the question as headline, a short answer that can be quoted on
+// its own, then the detail. Article and FAQPage schema on every page.
+// Content and gate rules: src/data/aeo.ts.
+import Base from "../../layouts/Base.astro";
+import SiteRail from "../../components/SiteRail.astro";
+import Footer from "../../components/Footer.astro";
+import { AEO, type AeoArticle } from "../../data/aeo";
+import "../../styles/ledger.css";
+
+export function getStaticPaths() {
+  return AEO.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props as { a: AeoArticle };
+const url = new URL(`/articles/${a.slug}/`, Astro.site).href;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: a.title,
+  description: a.description,
+  datePublished: a.date,
+  inLanguage: "en",
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  author: { "@type": "Organization", name: "Kyde", url: "https://kyde.com" },
+  publisher: {
+    "@type": "Organization",
+    name: "Kyde",
+    url: "https://kyde.com",
+    logo: { "@type": "ImageObject", url: "https://kyde.com/kyde-logo.svg" },
+  },
+};
+const faqs = [{ q: a.question, a: a.answer }, ...a.faqs];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+
+const ids = a.sections.map((_, i) => `s${i + 1}`);
+const nav = [
+  { label: "Short answer", href: "#answer" },
+  ...a.sections.map((s, i) => ({ label: s.h, href: `#${ids[i]}` })),
+  { label: "Questions", href: "#faq" },
+];
+const shown = new Date(a.date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+---
+
+<Base title={`${a.title} | Kyde`} description={a.description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <article>
+        <section class="lg-pre" id="answer">
+          <p class="lg-cap">Question · <time datetime={a.date}>{shown}</time></p>
+          <h1 class="lg-h1 aq-h1">{a.question}</h1>
+          <div class="aq-answer">
+            <p class="lg-cap">Short answer</p>
+            <p>{a.answer}</p>
+          </div>
+        </section>
+
+        {a.sections.map((s, i) => (
+          <section class="lg-sec" id={ids[i]}>
+            <h2 class="lg-h2"><span class="lg-par">§ {i + 1}</span>{s.h}</h2>
+            <div class="lg-body aq-body">
+              {s.p.map((p) => <p>{p}</p>)}
+              {s.list && <ul>{s.list.map((li) => <li>{li}</li>)}</ul>}
+            </div>
+          </section>
+        ))}
+
+        <section class="lg-sec" id="faq">
+          <h2 class="lg-h2"><span class="lg-par">§ {a.sections.length + 1}</span>Questions.</h2>
+          <dl class="aq-faq">
+            {a.faqs.map((f) => (<div><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
+          </dl>
+        </section>
+
+        <section class="lg-sec">
+          <p class="lg-cap">Read next</p>
+          <ul class="aq-links">
+            {a.links.map((l) => <li><a href={l.href}>{l.label} →</a></li>)}
+          </ul>
+          <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink" data-umami-event="aeo-start-demo">Start the 14-day demo →</a> <a href="/pricing/" class="lg-btn">Pricing</a></p>
+        </section>
+      </article>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .aq-h1 { max-width: 22ch; text-wrap: balance; }
+  .aq-answer { margin-top: 28px; padding: 22px 0 4px; border-top: 1px solid var(--color-ink, #1C1A1B); max-width: 68ch; }
+  .aq-answer p:last-child { font-size: clamp(1.1rem, 1.5vw, 1.28rem); line-height: 1.5; margin: 10px 0 0; }
+  .aq-body { max-width: 66ch; }
+  .aq-body ul { margin: 0 0 1rem; padding-left: 1.2rem; list-style: disc; }
+  .aq-body li { margin: 0 0 .5rem; line-height: 1.5; }
+  .aq-faq { margin: 0; max-width: 68ch; }
+  .aq-faq div { border-top: 1px solid var(--rule, rgba(28,26,27,.14)); padding: 18px 0; }
+  .aq-faq dt { font-weight: 500; margin: 0 0 .4rem; }
+  .aq-faq dd { margin: 0; line-height: 1.5; color: var(--ink-2, #5E585A); }
+  .aq-links { list-style: none; margin: 12px 0 28px; padding: 0; display: grid; gap: 10px; }
+  .aq-links a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+</style>

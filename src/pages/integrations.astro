@@ -14,7 +14,8 @@
 // desktop and Cowork), Codex, GitHub Copilot, Claude Agent SDK,
 // LangChain/LangGraph. Tested today: Claude Code only; the rest is Coming
 // soon until t4r proves it. OpenCode dropped. Antigravity back as Coming soon (Joerg 15.12.).
-// No sub-pages until an entry is Tested (no scaled template pages). Moving an
+// No sub-pages until an entry is Tested (no scaled template pages). Exception:
+// agentgateway, run end to end against Kyde v0.13.8 (KYDE-347, t50 21.12.2026). Moving an
 // entry up needs a proof and a public-claims entry.
 import Base from "../layouts/Base.astro";
 import { CODEX_TESTED, CODEX_SETUP } from "../data/codex";
@@ -23,7 +24,6 @@ import LabNav from "../components/lab/LabNav.astro";
 import "../styles/lab.css";
 
 const CHECKED = "15 December 2026";
-const AGW_CHECKED = "3 December 2026";
 const QS = "/docs/score/quickstart/";
 
 type Link = { label: string; href: string };
@@ -48,7 +48,7 @@ const tested: Entry[] = [
 const otel: Entry[] = [
   { name: "Any OpenTelemetry SDK", what: "Your own agent code. Kyde reads OTLP over HTTP, protobuf or JSON.", how: "Four environment variables: endpoint, protocol, key header, service name.", link: { label: "Quickstart, Any OTel SDK", href: QS } },
   { name: "OpenTelemetry Collector", what: "When telemetry has to be filtered before it leaves your network. You can drop or hash attributes first; Kyde still scores.", how: "One more exporter in the Collector.", link: { label: "Quickstart, OTel Collector", href: QS } },
-  { name: "agentgateway", what: "The open source gateway for LLM and MCP traffic. Its trace export carries the tool name (gen_ai.tool.name) and the MCP session (mcp.session.id), the fields Kyde scores on. We have not run it against Kyde ourselves.", how: "Its OTLP trace export, pointed at Kyde with the key header.", link: { label: `agentgateway: trace attributes (as of ${AGW_CHECKED})`, href: "https://agentgateway.dev/docs/standalone/latest/documentation/observability/traces/attribute-reference/" } },
+  { name: "agentgateway", what: "The open source gateway for LLM and MCP traffic. Its traces go through an OpenTelemetry Collector in your network, which hands Kyde tool name, MCP session, agent and outcome. We ran it end to end with agentgateway v1.8.1 and a scripted test agent on 21 December 2026. Kyde observes; it does not block.", how: "A tracing block in the gateway and the Kyde configuration for the Collector.", link: { label: "Set up agentgateway with Kyde", href: "/integrations/agentgateway/" } },
 ];
 
 const soon: Entry[] = [
@@ -66,7 +66,7 @@ const levels = [
   { id: "tested", title: "Tested", note: "We have seen real tasks, and the setup is in our docs and the setup skill.", items: tested },
   { id: "in-test", title: "Supported, in test", note: "In the product: the Kyde installer sets it up. We move it to Tested once we have seen real tasks reach Kyde.", items: inTest },
   { id: "soon", title: "Coming soon", note: "Not connected today. We are testing each one and move it up once real tasks reach Kyde.", items: soon },
-  { id: "otel", title: "Works via OpenTelemetry", note: "For your own agent code. Documented, sends OpenTelemetry Kyde can read, but without a dated test of ours. Tell us if something breaks.", items: otel },
+  { id: "otel", title: "Works via OpenTelemetry", note: "For your own agent code. Documented, sends OpenTelemetry Kyde can read. Only agentgateway has a dated test of ours. Tell us if something breaks.", items: otel },
   { id: "unsupported", title: "Not supported", note: "Said plainly, so you do not have to find out.", items: unsupported },
 ];
 ---

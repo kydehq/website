@@ -1,0 +1,206 @@
+---
+// /integrations/agentgateway/ (t50 21.12.2026, Joerg's go): agentgateway in
+// front of MCP servers, its traces through a private OpenTelemetry Collector
+// to Kyde. OpenTelemetry only: Kyde observes, alerts and keeps the signed
+// record. Nothing here stops, blocks or sits in the call path (no ExtMCP).
+// Source: Score v0.13.8, KYDE-347 (b1811c8, bb9b64b): collector/agentgateway.yaml
+// (copied unchanged to src/data/integrations/agentgateway-collector.yaml),
+// integrations/agentgateway/gateway.yaml and NOTES.md, end to end test
+// integrations/agentgateway/reproduce.sh --score against agentgateway v1.8.1.
+// The collector keeps only tool name, MCP session, agent ID, status and a
+// salted recipient hash: no args digest (so no loop count) and no model name
+// (so no model change) on this path. Claims 4, 5, 11, 25, 33, 34.
+import Base from "../../layouts/Base.astro";
+import SiteRail from "../../components/SiteRail.astro";
+import Footer from "../../components/Footer.astro";
+import collectorYaml from "../../data/integrations/agentgateway-collector.yaml?raw";
+import "../../styles/ledger.css";
+
+const TESTED = "21 December 2026";
+
+const gatewayYaml = `# gateway.yaml: the tracing part. Point host at your private Collector.
+frontendPolicies:
+  tracing:
+    host: otel-collector:4318
+    protocol: http
+    randomSampling: true
+    # CEL runs when the trace completes. Only your Collector sees "to".
+    attributes:
+      kyde.to: mcp.tool.arguments.to
+      kyde.error: >-
+        has(mcp.tool.error) && mcp.tool.error != null ? "true" :
+        has(mcp.tool.result) && mcp.tool.result != null ?
+        (has(mcp.tool.result.isError) && mcp.tool.result.isError ? "true" : "false") : "unknown"`;
+
+const envLines = `export KYDE_INGEST=https://score.kyde.com
+export KYDE_KEY=<your-key>
+export KYDE_SALT=$(openssl rand -hex 32)   # create once, keep it, never change it
+export KYDE_LISTEN=127.0.0.1:4318         # reachable only inside your private network`;
+
+const fields = [
+  ["Tool", "gen_ai.tool.name", "Which MCP tool was called"],
+  ["Run", "mcp.session.id", "Calls of one MCP session belong to one run"],
+  ["Agent", "jwt.sub, else agentgateway.user", "Becomes the agent's name in Kyde"],
+  ["Outcome", "kyde.error from the MCP result", "Tool errors count even when HTTP says 200"],
+  ["Recipient", "SHA-256 of salt and the \"to\" argument", "A new recipient is visible, the address stays with you"],
+];
+
+const sees = [
+  { h: "A new tool", p: "An agent calls a tool it never used before." },
+  { h: "A new recipient", p: "An agent writes to an address it never used, seen as a salted hash only." },
+  { h: "A shift in the mix", p: "Which tools an agent calls and how often changes against its baseline, after the learning phase of 30 tasks over at least 3 days." },
+  { h: "Errors", p: "MCP tool errors, also when the gateway answered with HTTP 200." },
+];
+
+const faqs = [
+  { q: "Does Kyde block or stop calls through agentgateway?", a: "No. On this path Kyde reads the gateway's traces after the calls. It alerts a person and keeps a signed record. Any blocking stays with agentgateway's own policies." },
+  { q: "Does Kyde see prompts, tool arguments or results?", a: "No. The Collector keeps tool name, MCP session, agent ID, outcome and a salted recipient hash, and drops everything else before it leaves your network." },
+  { q: "Does Kyde count loops on this path?", a: "No. Kyde counts loops from a hash of the call arguments, which this Collector does not send. New tools, new recipients, shifts in the tool mix and errors are covered." },
+  { q: "Which agentgateway version did you test?", a: `agentgateway v1.8.1, with Kyde v0.13.8, on ${TESTED}: a scripted test agent and a test MCP server, 7 calls in 2 MCP sessions, two tool errors behind HTTP 200, and salted recipient hashes.` },
+];
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "agentgateway with Kyde: anomaly detection from OpenTelemetry traces",
+  description: "Send agentgateway's MCP traces through a private OpenTelemetry Collector to Kyde: alerts on new tools, new recipients and shifts per agent, with a signed record. Observes only.",
+  datePublished: "2026-12-21",
+  inLanguage: "en",
+  mainEntityOfPage: { "@type": "WebPage", "@id": "https://kyde.com/integrations/agentgateway/" },
+  author: { "@type": "Organization", name: "Kyde", url: "https://kyde.com" },
+  publisher: { "@type": "Organization", name: "Kyde", url: "https://kyde.com", logo: { "@type": "ImageObject", url: "https://kyde.com/kyde-logo.svg" } },
+};
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+
+const nav = [
+  { label: "Overview", href: "#overview" },
+  { label: "What Kyde sees", href: "#sees" },
+  { label: "What reaches Kyde", href: "#fields" },
+  { label: "Set it up", href: "#setup" },
+  { label: "Limits", href: "#limits" },
+  { label: "Questions", href: "#faq" },
+];
+---
+
+<Base
+  title="agentgateway with Kyde: anomaly detection from OpenTelemetry | Kyde"
+  description="Send agentgateway's MCP traces through a private OpenTelemetry Collector to Kyde: alerts on new tools, new recipients and shifts per agent, with a signed record. Kyde observes; it does not block."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <section class="lg-pre" id="overview">
+        <p class="lg-cap"><a href="/integrations/">Integrations</a> · Tested {TESTED} with agentgateway v1.8.1</p>
+        <h1 class="lg-h1">agentgateway with Kyde.</h1>
+        <div class="lg-prose">
+          <p><a href="https://agentgateway.dev/">agentgateway</a> routes your agents' MCP traffic. Its traces go to an OpenTelemetry Collector in your network, and the Collector hands Kyde only what Kyde needs: which tool, which session, which agent, and whether it worked. Kyde learns each agent's normal work, alerts a person when an agent leaves it, and writes every alert and every answer into a signed record you can check offline.</p>
+          <p>Kyde only observes on this path. It does not block, stop or pause a call, and it does not sit between the gateway and your MCP servers.</p>
+        </div>
+      </section>
+
+      <section class="lg-sec" id="sees">
+        <h2 class="lg-h2"><span class="lg-par">§ 1</span>What Kyde sees.</h2>
+        <dl class="ag-grid">
+          {sees.map((s) => (<div><dt>{s.h}</dt><dd>{s.p}</dd></div>))}
+        </dl>
+        <p class="lg-small">An alert goes to a person by mail, webhook or Slack, with the reason in plain words. It becomes an entry in the agent's <a href="/record/">signed record</a>, and so does every answer to it.</p>
+      </section>
+
+      <section class="lg-sec" id="fields">
+        <h2 class="lg-h2"><span class="lg-par">§ 2</span>What reaches Kyde.</h2>
+        <p class="lg-small">Five fields per MCP tool call. Prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
+        <table class="ag-table">
+          <thead><tr><th scope="col">Field</th><th scope="col">Taken from</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            {fields.map(([f, src, why]) => (<tr><th scope="row">{f}</th><td><code>{src}</code></td><td>{why}</td></tr>))}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="lg-sec" id="setup">
+        <h2 class="lg-h2"><span class="lg-par">§ 3</span>Set it up.</h2>
+        <ol class="ag-steps">
+          <li>
+            <p><b>Name each agent.</b> Give every agent its own JWT subject at the gateway, as a technical ID such as <code>billing-agent</code>. It becomes the agent's name in Kyde. Never use an email address. The name grants no rights.</p>
+          </li>
+          <li>
+            <p><b>Turn on tracing in agentgateway.</b> Two attributes read the recipient and the tool's outcome from the MCP call. Only your Collector sees the recipient in clear text.</p>
+            <pre class="lg-code"><code>{gatewayYaml}</code></pre>
+          </li>
+          <li>
+            <p><b>Run the Collector with the Kyde configuration.</b> It drops the gateway's duplicate client spans, names each call after its agent, keeps the five fields, and sends these five fields to Kyde. Use the OpenTelemetry Collector Contrib distribution.</p>
+            <pre class="lg-code"><code>{envLines}</code></pre>
+            <details class="ag-yaml">
+              <summary>collector.yaml, as tested with Kyde v0.13.8</summary>
+              <pre class="lg-code"><code>{collectorYaml}</code></pre>
+            </details>
+          </li>
+          <li>
+            <p><b>Check that calls arrive.</b> Run a few tool calls through the gateway and look at the agent in the dashboard at <a href="https://score.kyde.com">score.kyde.com</a>, or ask with the MCP tool <code>kyde_status</code>.</p>
+          </li>
+        </ol>
+        <p class="lg-small">No key yet? Start the <a href="/#start">14-day demo</a>, no credit card. Keep the salt: a new salt makes every recipient look new.</p>
+      </section>
+
+      <section class="lg-sec" id="limits">
+        <h2 class="lg-h2"><span class="lg-par">§ 4</span>Limits.</h2>
+        <div class="lg-body">
+          <ul class="ag-list">
+            <li>No loops on this path. Kyde counts loops from a hash of the call arguments, which this Collector does not send.</li>
+            <li>No model changes on this path. The gateway's MCP spans carry no model name.</li>
+            <li>One recipient per call, from a single <code>to</code> argument as a string.</li>
+            <li>Run the Collector in a private network, and do not add a second exporter for raw traces next to it: the gateway sends the recipient in clear text to the Collector.</li>
+            <li>Kyde sees what changes in an agent's calls. Wrong content inside a normal call looks normal.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lg-sec" id="faq">
+        <h2 class="lg-h2"><span class="lg-par">§ 5</span>Questions.</h2>
+        <dl class="ag-faq">
+          {faqs.map((f) => (<div><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
+        </dl>
+        <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink" data-umami-event="agw-start-demo">Start the 14-day demo →</a> <a href="/articles/monitor-mcp-tool-calls-without-prompts/" class="lg-btn">MCP calls without prompts</a> <a href="/integrations/" class="lg-btn">All integrations</a></p>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .lg-cap a, .lg-prose a, .lg-small a, .ag-steps a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .ag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 28px; margin: 0 0 20px; }
+  .ag-grid div { border-top: 1px solid var(--color-ink, #1C1A1B); padding: 16px 0 20px; }
+  .ag-grid dt { font-weight: 500; margin-bottom: .4rem; }
+  .ag-grid dd { margin: 0; line-height: 1.5; color: var(--ink-2, #5E585A); }
+  .ag-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: .95rem; }
+  .ag-table th, .ag-table td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-top: 1px solid var(--rule, rgba(28,26,27,.14)); }
+  .ag-table thead th { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 400; }
+  .ag-table code, .ag-steps code, .ag-list code { font-family: var(--font-mono); font-size: .85em; overflow-wrap: anywhere; }
+  .ag-steps { margin: 0; padding-left: 1.2rem; max-width: 72ch; list-style: decimal; }
+  .ag-steps pre { white-space: pre; }
+  .ag-steps li { margin: 0 0 1.6rem; }
+  .ag-steps p { line-height: 1.55; margin: 0 0 .8rem; }
+  .ag-steps pre { overflow-x: auto; max-width: 100%; }
+  .ag-yaml summary { cursor: pointer; font-family: var(--font-mono); font-size: .8rem; margin: .4rem 0 .8rem; }
+  .ag-list { padding-left: 1.2rem; max-width: 68ch; list-style: disc; }
+  .ag-list li { margin: 0 0 .6rem; line-height: 1.5; }
+  .ag-faq { margin: 0 0 24px; max-width: 68ch; }
+  .ag-faq div { border-top: 1px solid var(--rule, rgba(28,26,27,.14)); padding: 18px 0; }
+  .ag-faq dt { font-weight: 500; margin: 0 0 .4rem; }
+  .ag-faq dd { margin: 0; line-height: 1.5; color: var(--ink-2, #5E585A); }
+  @media (max-width: 640px) { .ag-table thead { display: none; } .ag-table tr { display: grid; padding: 10px 0; border-top: 1px solid var(--rule, rgba(28,26,27,.14)); } .ag-table th, .ag-table td { border: 0; padding: 2px 0; } }
+</style>

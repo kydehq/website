@@ -13,6 +13,8 @@
 // others; nothing filters on them. They are typed optional for that reason,
 // rather than because anything reads them as a flag.
 
+import { AEO } from "./aeo";
+
 export type Article = {
   category: string;
   title: string;
@@ -33,6 +35,16 @@ export type GlossaryTerm = {
 };
 
 export const ARTICLES: Article[] = [
+    // Question-and-answer articles, AEO batch 1 (src/data/aeo.ts).
+    ...AEO.map((q) => ({
+        category: "Question",
+        title: q.question,
+        summary: q.description,
+        href: `/articles/${q.slug}/`,
+        date: q.date,
+        readTime: "3 min read",
+        live: true,
+    })),
     {
         category: "Incident",
         title: "AI Agent Infinite Loop Cost: How a Claude Code Hook Deadlock Ran for Six Days",
@@ -451,6 +463,12 @@ export const KEY_PAGES: Article[] = [
     title: "Integrations",
     summary: "Where Kyde works, and where it doesn't. Tested with Claude Code and Cowork; supported and in test: Codex, Gemini CLI and Antigravity; coming soon: GitHub Copilot, Claude Agent SDK, LangChain and LangGraph; works via OpenTelemetry with your own SDK, the Collector and agentgateway; not supported: the normal Claude chat and voice platform webhooks.",
     href: "/integrations/",
+  },
+  {
+    category: "Platform",
+    title: "agentgateway with Kyde",
+    summary: "agentgateway's MCP traces through a private OpenTelemetry Collector to Kyde: alerts on new tools, new recipients and shifts per agent, with a signed record. Kyde observes; it does not block. Tested with agentgateway v1.8.1 on 21 December 2026.",
+    href: "/integrations/agentgateway/",
   },
   {
     category: "Platform",
