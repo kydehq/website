@@ -260,8 +260,14 @@ const nav = [
   .lg-cap { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
   .lg-cap a { color: var(--ink); }
   .lg-cap-s { margin-top: 10px; text-transform: none; letter-spacing: .02em; }
-  .lg-onboard > .lg-cap { hyphens: none; }
-  .lg-onboard { display: grid; grid-template-columns: minmax(max-content, 1fr) 1.4fr 1.6fr; gap: 32px; align-items: start; background: #FFFFFF; border: 1px solid var(--ink); padding: 32px 32px 30px; scroll-margin-top: 32px; }
+  /* The cap sits above the text and the code box: it never takes a column of its own. */
+  .lg-onboard > .lg-cap { hyphens: none; grid-column: 1 / -1; }
+  /* The page's calm row style: a top rule, no box. Text left, code box right. */
+  .lg-onboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 48px; align-items: start; scroll-margin-top: 32px; }
+  .lg-onboard > * { min-width: 0; }
+  .lg-onboard-t { max-width: 34em; }
+  /* Narrow boxes: the line wraps at its space instead of running under the copy button. */
+  .lg-onboard .lg-code { white-space: pre-wrap; overflow-wrap: break-word; }
   .lg-onboard-t { font-family: var(--serif); font-size: 1.125rem; line-height: 1.35; margin: 0; }
   .lg-code { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: .875rem; padding: 12px 14px; }
 
