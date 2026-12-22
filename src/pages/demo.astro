@@ -121,7 +121,7 @@ const scenes: Scene[] = [
   {
     id: "model", q: q("model"), sub: "1 of 5 agents",
     rows: [{ a: "research", tone: "info", label: "Model switch",
-      t: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run} · Notified after ${ms.event.held_hours} hours. ${sent("Notice")}`, orig: sw }],
+      t: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run} · Shown on the dashboard at once · Held ${ms.event.held_hours} hours on the new model to confirm it is lasting. ${sent("Notice")}`, orig: sw }],
   },
 ];
 
@@ -133,7 +133,7 @@ const verdictOf = (a: string) => {
   if (a === "docs" && k.includes("recipient")) return { tone: "hot", t: "Anomaly detected", label: "New recipient",
     why: `Emailed someone new outside its ${N}-task baseline. ${sent("Alert")}`, orig: red };
   if (k.includes("model_changed")) return { tone: "info", t: "Notice", label: "Model switch",
-    why: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run}, notified after ${ms.event.held_hours} hours.`, orig: sw };
+    why: `Moved from ${model(ms.event.old_model)} to ${model(ms.event.new_model)}. Detected on run ${ms.detected_on_new_run}, shown at once, notice sent after ${ms.event.held_hours} hours on the new model.`, orig: sw };
   return { tone: "calm", t: "No anomalies", label: "Working as usual.", why: "", orig: null };
 };
 // Panel headings: "Research Agent", so a name never reads as a verb.
