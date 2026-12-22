@@ -150,14 +150,14 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
         <header class="dm-head">
           <div class="dm-top">
             <a href="/" class="dm-word"><b>Kyde</b> <span>Runtime Anomaly Detection &amp; Compliance</span></a>
-            <nav class="dm-nav" aria-label="Main"><a href="/pricing/">Pricing</a><a href="#start" class="dm-btn dm-btn-ink" data-umami-event="demo-top-start">14-day demo</a></nav>
+            <nav class="dm-nav" aria-label="Main"><a href="/pricing/">Pricing</a><a href="https://github.com/kydehq/kyde-score-skill" class="dm-btn dm-gh dm-gh-nav" target="_blank" rel="noopener" aria-label="Inspect local skill and hook on GitHub" data-umami-event="demo-github">GitHub →</a><a href="#start" class="dm-btn dm-btn-ink" data-umami-event="demo-top-start">14-day demo</a></nav>
           </div>
           <div class="dm-title">
             <div class="dm-title-copy">
               <h1 class="dm-h1">What are your AI agents actually doing?</h1>
-              <p class="dm-lead">Kyde learns what each agent normally does and flags unusual behavior. Pure statistics. No LLM calls. Same input, same verdict. <a href="https://github.com/kydehq/kyde-score-skill" target="_blank" rel="noopener">Inspect local skill &amp; hook on GitHub →</a></p>
+              <p class="dm-lead">Kyde learns what each agent normally does and flags unusual behavior. Pure statistics. No LLM calls. Same input, same verdict.</p>
             </div>
-            <p class="dm-badge dm-badge-head">{BADGE}</p>
+            <a href="https://github.com/kydehq/kyde-score-skill" class="dm-btn dm-gh dm-gh-head" target="_blank" rel="noopener" data-umami-event="demo-github">Inspect local skill &amp; hook on GitHub →</a>
           </div>
         </header>
 
@@ -173,7 +173,7 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
                 </>
               ))}
             </div>
-            <p class="dm-badge dm-badge-cockpit">{BADGE}</p>
+            <p class="dm-note">{BADGE}</p>
           </div>
 
           <div class="dm-stage">
@@ -379,27 +379,35 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
   .dm { --hot: #B42318; }
   .dm-main { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 0 40px clamp(64px, 8vw, 112px); }
 
-  /* Head: top bar, one-line H1 and the badge, at most 152 px on desktop. */
+  /* Head: top bar, then H1 with a one-line lead and the GitHub button beside
+     them, at most 140 px on desktop. */
   .dm-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 56px; border-bottom: 1px solid var(--rule); }
   .dm-word { font-family: var(--font-sans, inherit); font-size: 1.0625rem; color: var(--ink-2); text-decoration: none; }
   .dm-word b { font-weight: 600; color: var(--ink); }
   .dm-nav { display: flex; align-items: center; gap: 18px; font-family: var(--font-mono); font-size: .75rem; }
   .dm-nav a { color: var(--ink); }
   .dm-nav a.dm-btn-ink { color: var(--paper); }
-  .dm-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 94px; padding: 14px 0 0; }
+  .dm-title { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 16px 0 0; }
   .dm-title-copy { min-width: 0; }
+  .dm-gh { white-space: nowrap; }
+  .dm-gh:hover { background: var(--ink); color: var(--paper); }
+  .dm-gh-head { flex: none; }
+  .dm-nav .dm-gh-nav { display: none; }
   .lg-page .dm-h1 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; line-height: 1.1; letter-spacing: -.018em; margin: 0; white-space: nowrap; font-variation-settings: "opsz" 72; }
-  .lg-page .dm-lead { font-size: .875rem; line-height: 1.45; color: var(--ink-2); margin: 8px 0 0; max-width: 780px; }
-  .lg-page .dm-lead a { color: var(--ink); font-family: var(--font-mono); font-size: .75rem; white-space: nowrap; margin-left: 4px; }
+  .lg-page .dm-main .dm-lead { font-size: .8125rem; line-height: 1.45; color: var(--ink-2); margin: 6px 0 0; max-width: none; text-wrap: pretty; }
   .dm-badge { display: inline-block; font-family: var(--font-mono); font-size: .6875rem; line-height: 1.4; color: var(--ink); border: 1px solid var(--ink); padding: 5px 9px; margin: 0; }
-  .dm-badge-head { flex: none; max-width: 300px; }
-  .dm-badge-cockpit { display: none; }
   .dm-badge-s { border-color: var(--rule); color: var(--ink-2); margin: 0 0 16px; }
 
   /* The cockpit: 1120 x 560. "All activity": the map alone, full width.
      A question or an agent: the map moves left, the panel slides in. */
   .dm-cockpit { display: grid; grid-template-rows: 72px minmax(0, 1fr); height: 560px; box-sizing: border-box; border: 1px solid var(--ink); background: var(--paper); margin-top: 18px; }
-  .dm-band { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; }
+  /* A global rule zeroes top and bottom borders of main > div > section with
+     !important; the cockpit keeps its full frame. */
+  .lg-page .dm-main .dm-cockpit { border-top-width: 1px !important; border-bottom-width: 1px !important; }
+  /* Band: stat line with the example notice to its right, tabs below. */
+  .dm-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: baseline; gap: 8px 24px; padding: 0 20px; border-bottom: 1px solid var(--rule); min-width: 0; }
+  .dm-band .dm-filters { grid-column: 1 / -1; }
+  .lg-page .dm-main .dm-note { grid-row: 1; grid-column: 2; margin: 0; max-width: none; font-family: var(--font-mono); font-size: .6875rem; line-height: 1.4; color: var(--ink-3); text-align: right; }
   .lg-page .dm-stat { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .02em; color: var(--ink); margin: 0; max-width: none; white-space: nowrap; }
   /* One calm row of short tabs; a hairline separates Loop and Model switch. */
   .dm-filters { display: flex; align-items: center; gap: 4px; }
@@ -489,7 +497,8 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
   @media (max-width: 1080px) {
     .dm-main { padding: 0 24px clamp(64px, 8vw, 112px); }
     .lg-page .dm-h1 { white-space: normal; font-size: 2rem; }
-    .dm-title { height: auto; padding: 16px 0; }
+    .dm-title { height: auto; padding: 16px 0; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .lg-page .dm-main .dm-note { grid-row: auto; grid-column: 1 / -1; text-align: left; }
     .dm-cockpit { grid-template-rows: auto auto; height: auto; }
     .dm-band { padding: 12px 20px; }
     .dm-filters { flex-wrap: wrap; overflow: visible; gap: 6px; padding: 2px 0; }
@@ -514,10 +523,13 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
     .dm-nav a:not(.dm-btn) { display: none; }
     .dm-word span { display: none; }
     .dm-nav .dm-btn { padding: 7px 10px; }
-    .dm-title { padding: 8px 0 10px; height: auto; }
+    .dm-nav { gap: 8px; }
+    .dm-nav .dm-gh-nav { display: inline-block; }
+    .dm-gh-head { display: none; }
+    .dm-title { padding: 8px 0 10px; height: auto; gap: 0; }
     .lg-page .dm-h1 { font-size: 1.5rem; line-height: 1.15; }
-    .dm-badge-head { display: none; }
     .dm-cockpit { margin-top: 0; min-height: 0; border: 0; border-top: 1px solid var(--ink); grid-template-rows: auto minmax(0, 1fr); }
+    .lg-page .dm-main .dm-cockpit { border-bottom-width: 0 !important; }
     .dm-band { padding: 8px 0; gap: 6px; }
     .lg-page .dm-stat { font-size: .6875rem; white-space: normal; }
     .dm-filters { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; gap: 6px; }
@@ -525,7 +537,7 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
     .dm-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #F4F3F1; }
     .dm-sep { flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; }
     .dm-grp { line-height: 34px; margin-right: 2px; font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; }
-    .dm-badge-cockpit { display: block; align-self: flex-start; font-size: .625rem; padding: 2px 7px; border-color: var(--rule); color: var(--ink-2); }
+    .lg-page .dm-main .dm-note { font-size: .625rem; }
     .dm-stage { min-height: 0; }
     .dm-map, [data-open="on"] .dm-map { padding: 6px 0 4px; display: flex; justify-content: center; transition: none; }
     .dm-map :global(.am-narrow) { width: 100%; height: auto; max-width: 358px; }
