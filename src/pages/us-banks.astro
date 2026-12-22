@@ -1,0 +1,246 @@
+---
+// US banks and OCC Bulletin 2026-54 (Joerg via t50, 22.12.2026; brief:
+// 01-kyde-company/01_product/dev/2026-12-22-validated-baseline-occ-brief.md).
+// The framework is a resource for examiners, not a duty for banks, and its
+// tiers are illustrative; the page says so before it maps anything. Each OCC
+// section sits next to what Kyde does and what stays open.
+// NOT LIVE before task A (approved baseline in Score) is live, the t39 gate and
+// Joerg's go. The rows marked A below describe task A's "done when"; check
+// their wording against the released Score before publishing.
+// No "compliant", "audit-ready", "meets OCC requirements"; no superlatives;
+// no OCC logo or agency look; no benchmark numbers; category unchanged.
+import Base from "../layouts/Base.astro";
+import SiteRail from "../components/SiteRail.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/ledger.css";
+
+const BULLETIN = "https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-54.html";
+const FRAMEWORK = "https://www.occ.gov/news-issuances/news-releases/2026/nr-occ-2026-97a.pdf";
+
+const nav = [
+  { label: "The framework", href: "#framework" },
+  { label: "Section by section", href: "#sections" },
+  { label: "Where to start", href: "#start-here" },
+  { label: "FAQ", href: "#faq" },
+];
+
+// How to read the framework (bulletin, read 22.12.2026).
+const read = [
+  { k: "For", v: "Examiners. The bulletin says the framework “does not establish supervisory expectations for banks.”" },
+  { k: "Not", v: "A new rule. Banks “are not expected to use this document to assess their use of SI.”" },
+  { k: "Tiers", v: "Examples. The framework calls its tiering illustrative." },
+  { k: "SI", v: "Super Intelligence: the OCC’s term for what 15 USC 9401(3) calls artificial intelligence, and its advancing capabilities." },
+];
+
+// Section by section. quote: from the framework (t39 read the PDF, brief
+// table); text outside quotation marks is our summary. A = depends on task A.
+const rows = [
+  {
+    s: "2.1", h: "Defined Purpose and Permitted Use",
+    q: "Data, systems, tools and actions “stated in terms that can be tested.” “Activity outside the approved purpose may be treated as a control failure.”",
+    k: "Each agent has a name and a one-sentence purpose; the agent suggests them, a person can change them. Kyde learns its baseline: which tools, which systems, which recipients, how often. A person confirms it. When the agent uses a new tool, or writes or pays to a new recipient, Kyde alerts with the reason in plain words.",
+    o: "Kyde compares behavior, not content. It sees that a tool or a recipient is new, not whether a message or a payment is right. Baselines and rules raise alerts; they do not prevent an action.",
+  },
+  {
+    s: "2.5", h: "Model Risk Management Extensions",
+    q: "“prompt changes, or vendor updates could alter behavior between periodic reviews and may justify more frequent monitoring or re-validation.”",
+    k: "Kyde scores every task with fixed statistics, no language model, so the same input gives the same score. It detects a model switch on the second run on the new model and tells a person once the new model has stayed for 24 hours. A change of model or tools comes with a recommendation to re-validate; the recommendation, its result and the new approval go into the record.",
+    o: "Kyde does not read prompts. A prompt change shows when it changes behavior, such as new tools or a different flow; small changes are not reliably detected. A vendor update under the same model name is not seen as a switch.",
+    a: true,
+  },
+  {
+    s: "2.9", h: "Third-Party & Vendor Risk",
+    q: "The bank “may also monitor and potentially limit what provider agents do.”",
+    k: "Kyde watches agents from different providers side by side, for example Claude Code, Cowork or agents that send OpenTelemetry, each against its own baseline. Limiting what an agent does is the job of Kyde Control, a gateway in your own network that can stop a call and hold it until a person releases it. Available on request.",
+    o: "Kyde Score observes and reports; it limits nothing. Agents whose telemetry does not reach Kyde stay invisible to it, the normal chat in Claude Desktop among them.",
+  },
+  {
+    s: "2.10", h: "Operational Resilience",
+    q: "Kill switches as a means to contain an agent “operating but acting incorrectly.”",
+    k: "Kyde notices when an agent acts differently from its baseline: a loop, a new tool, a new recipient. When no data arrives for a while, that period becomes an entry of its own. The kill switch sits in Kyde Control: the gateway stops a call before it reaches a model, a tool or your systems.",
+    o: "Kyde Score has no kill switch, in any plan. An agent that gives wrong answers along its usual flow looks normal to Kyde.",
+  },
+  {
+    s: "2.12", h: "Performance Monitoring",
+    q: "Monitoring should catch version changes, prompt and configuration changes, new tools and permissions. Thresholds can trigger “review, re-validation, reduced autonomy, or suspension.” The overview names the risk of “drifting from the validated baseline.”",
+    k: "Every task is scored against the approved baseline, and Kyde shows whether a deviation is from the approved version or from what it learned since. Alerts reach a person by email, Slack or webhook, each with its reason. The answer goes into the record with the person, their role and the reason.",
+    o: "Kyde prompts review and re-validation. Reduced autonomy or suspension needs Kyde Control. Prompt, configuration and permission changes reach Kyde when they change behavior.",
+    a: true,
+  },
+  {
+    s: "2.13", h: "Testing",
+    q: "Testing across the lifecycle; in production, “change testing, and re-validation.”",
+    k: "Kyde builds a baseline from runs before go-live, in a sandbox or in test scenarios, and attaches the test evidence. A person approves that baseline as a version: who, when, with which evidence. In production, Kyde compares against the approved version.",
+    o: "Kyde does not design or run your tests, and it does not judge whether outputs are right. It keeps the test runs as a baseline and holds the approval.",
+    a: true,
+  },
+  {
+    s: "2.14", h: "Documentation & Auditability",
+    q: "Tool calls, approvals and overrides as evidence to reconstruct what happened.",
+    k: "The Kyde Record keeps one record per agent: what it normally does, what it did and who decided what. Every decision carries the person, their role, the reason and your control ID. Every deviation carries when it happened and when Kyde saw it. Entries are signed into a chain, so a changed or deleted entry breaks it. Export as PDF, JSON and OSCAL.",
+    o: "Kyde keeps metadata: which tool, when, how often, with what outcome. It does not keep prompts, arguments or results, so the content of a step stays in your own logs. The person in a decision is the one declared in Kyde, not a checked identity.",
+  },
+  {
+    s: "2.15", h: "Internal Audit & Independent Challenge",
+    q: "Independence between those who operate a system and those who validate it.",
+    k: "Kyde runs apart from the agent and its provider. Anyone holding a record file can check its chain offline, without a Kyde account. On Team, you share a redacted record with a customer or an auditor.",
+    o: "Independent challenge is work for people in your bank. Kyde gives them material; it does not replace internal audit, and it is a vendor to your bank like any other.",
+  },
+  {
+    s: "Glossary", h: "Validation",
+    q: "“Confirmation, through objective evidence, that an SI system or model meets requirements for a specific intended use … in its intended operational environment.”",
+    k: "The approved baseline ties the evidence (the test runs) to the use (the agent’s purpose) and to the environment (its tools and systems), together with the person who approved it.",
+    o: "Whether a system fits its intended use is for your validators to decide. Kyde keeps what they relied on and what they decided.",
+    a: true,
+  },
+  {
+    s: "3.1", h: "Tiering",
+    q: "“a fully autonomous, customer-facing payment agent sits at Tier 1, regardless of how well it performs in testing.”",
+    k: "For payment agents, Kyde alerts when an agent pays a recipient it never used in its baseline. Recipients reach Kyde as salted hashes. The agent’s purpose and the person accountable for it are part of its record.",
+    o: "Kyde assigns no tiers; the framework’s tiers are examples, and the decision is yours. Kyde Score does not stop a payment; Kyde Control can.",
+  },
+];
+
+const faqs = [
+  { q: "Does Kyde mean we satisfy the OCC framework?", a: "No. The framework sets no expectations for banks, and no tool settles an examination. Kyde gives you a record of what your agents did, what changed and who decided, which you can show an examiner." },
+  { q: "Is this legal advice?", a: "No. It is our reading of a public OCC document. Read the bulletin and the framework yourself, and ask your counsel." },
+  { q: "Does Kyde see customer data?", a: "Kyde reads metadata: which tool, when, how often, with what outcome. Recipients arrive as salted hashes. Prompts, arguments and results stay with you." },
+  { q: "Where does stopping an agent happen?", a: "In Kyde Control, a gateway in your own network, on request. Kyde Score watches and reports in every plan; it never steps in." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+
+<Base
+  title="AI agents at US banks and OCC Bulletin 2026-54 | Kyde"
+  description="What the OCC's Super Intelligence supervisory framework asks examiners to look at in AI agents, section by section, next to what Kyde does and what stays open. A resource for examiners, not a new rule for banks."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} here={{ label: "US banks", href: "/us-banks/" }} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <!-- ══════════ HERO ══════════ -->
+      <section class="lg-pre ub-hero" id="framework">
+        <p class="lg-cap">US banks · OCC Bulletin 2026-54</p>
+        <h1 class="lg-h1">What OCC examiners look at in AI agents.</h1>
+        <p class="ub-lead">And what Kyde covers, section by section.</p>
+        <div class="ub-hero-grid">
+          <div class="ub-intro">
+            <p>On 4 November 2026 the OCC published “Super Intelligence: Supervisory Framework” with Bulletin 2026-54. It is a resource for examiners. Among its risks it names “production behavior drifting from the validated baseline without timely detection or escalation.”</p>
+            <p>This page puts each relevant section next to what Kyde does and what it does not do. Your validation, tiering and governance stay with your bank.</p>
+          </div>
+          <figure class="ub-read" aria-label="How to read the framework">
+            <figcaption><span>How to read the framework</span><span>Our reading</span></figcaption>
+            <dl>
+              {read.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
+            </dl>
+            <p class="ub-src"><a href={BULLETIN} rel="noopener">Bulletin 2026-54</a> · <a href={FRAMEWORK} rel="noopener">Framework (PDF)</a></p>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 1 SECTION BY SECTION ══════════ -->
+      <section class="lg-sec" id="sections">
+        <h2 class="lg-h2"><span class="lg-par">§ 1 · Section by section</span>The framework next to Kyde.</h2>
+        <p class="lg-small">Text in quotation marks is from the framework; the rest is our summary. “Kyde” says what the product does. “Open” says what it does not do.</p>
+        <ol class="ub-rows">
+          {rows.map((r) => (
+            <li class="ub-row">
+              <div class="ub-sec">
+                <p class="lg-cap">{r.s === "Glossary" ? "Glossary" : `§ ${r.s}`}</p>
+                <h3>{r.h}</h3>
+              </div>
+              <div class="ub-main">
+                <p class="ub-q">{r.q}</p>
+                <div class="ub-pair">
+                  <div><p class="ub-k">Kyde</p><p>{r.k}</p></div>
+                  <div class="ub-open"><p class="ub-k">Open</p><p>{r.o}</p></div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ══════════ § 2 WHERE TO START ══════════ -->
+      <section class="lg-sec" id="start-here">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 2 · Where to start</span>One agent, one baseline.</h2>
+          <div class="lg-body">
+            <p>Pick one agent with a clear purpose, for example one that prepares payments or answers customers. Let Kyde build its baseline from your test runs, approve it, and watch production against it. Every alert, every answer and every new approval lands in its record.</p>
+            <p>If you need to stop calls as well, Kyde Control runs as a gateway in your own network.</p>
+            <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start the 14-day demo &rarr;</a> <a href="/control/" class="lg-btn">Kyde Control</a> <a href="/record/" class="lg-btn">The Kyde Record</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ FAQ ══════════ -->
+      <section class="lg-sec" id="faq">
+        <h2 class="lg-h2"><span class="lg-par">Questions</span>Asked by banks.</h2>
+        <div class="ub-faq">
+          {faqs.map(({ q, a }) => (
+            <details><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+        <p class="ub-aside">Sources: <a href={BULLETIN} rel="noopener">OCC Bulletin 2026-54</a> and the linked <a href={FRAMEWORK} rel="noopener">supervisory framework</a>, 4 November 2026, read December 2026. Section names and quotes as published; summaries are ours.</p>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .ub-lead { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.2; color: var(--ink-2); margin: 18px 0 0; max-width: 28ch; }
+  .ub-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+  .lg-page .ub-intro p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 14px; max-width: 44ch; }
+  .ub-read { margin: 0; border: 1px solid var(--ink); background: var(--paper); }
+  .ub-read figcaption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .75rem; padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+  .ub-read figcaption span:last-child { color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; font-size: .6875rem; }
+  .ub-read dl { margin: 0; }
+  .ub-read dl div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+  .ub-read dl div:first-child { border-top: 0; }
+  .ub-read dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .ub-read dd { margin: 0; font-size: .9375rem; line-height: 1.45; }
+  .lg-page .ub-src { margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); max-width: none; }
+  .ub-src a, .ub-aside a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  .ub-rows { list-style: none; margin: 0; padding: 0; }
+  .ub-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: clamp(20px, 3vw, 48px); border-top: 1px solid var(--rule); padding: 24px 0 28px; }
+  .ub-row:first-child { border-top-color: var(--ink); }
+  .ub-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.2; margin: 8px 0 0; }
+  .lg-page .ub-q { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.4; margin: 0 0 18px; max-width: 60ch; }
+  .ub-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
+  .lg-page .ub-pair p { font-size: 1rem; line-height: 1.5; color: var(--ink-2); margin: 0; max-width: none; }
+  .lg-page .ub-pair .ub-k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 0 0 6px; }
+  .lg-page .ub-open .ub-k { color: var(--ink-3); }
+  .ub-pair > div { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .ub-pair > .ub-open { border-top-color: var(--rule); }
+
+  .ub-faq details { border-top: 1px solid var(--rule); }
+  .ub-faq details:last-child { border-bottom: 1px solid var(--rule); }
+  .ub-faq summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; padding: 16px 0; list-style: none; }
+  .ub-faq summary::-webkit-details-marker { display: none; }
+  .ub-faq summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--ink-3); }
+  .ub-faq details[open] summary::after { content: "–"; }
+  .lg-page .ub-faq p { margin: 0 0 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 62ch; }
+  .lg-page .ub-aside { margin: 18px 0 0; font-size: .9375rem; color: var(--ink-3); max-width: 62ch; }
+
+  @media (max-width: 1000px) {
+    .ub-hero-grid, .ub-row { grid-template-columns: minmax(0, 1fr); }
+    .ub-row { gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    .ub-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .ub-read dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>
