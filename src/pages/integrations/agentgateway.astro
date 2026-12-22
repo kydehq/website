@@ -35,7 +35,7 @@ frontendPolicies:
 const envLines = `export KYDE_INGEST=https://score.kyde.com
 export KYDE_KEY=<your-key>
 export KYDE_SALT=$(openssl rand -hex 32)   # create once, keep it, never change it
-export KYDE_LISTEN=127.0.0.1:4318         # reachable only inside your private network`;
+export KYDE_LISTEN=0.0.0.0:4318           # inside your private container network; do not publish this port (use 127.0.0.1:4318 on shared localhost)`;
 
 const fields = [
   ["Tool", "gen_ai.tool.name", "Which MCP tool was called"],
@@ -121,7 +121,7 @@ const nav = [
 
       <section class="lg-sec" id="fields">
         <h2 class="lg-h2"><span class="lg-par">§ 2</span>What reaches Kyde.</h2>
-        <p class="lg-small">Five fields per MCP tool call. Prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
+        <p class="lg-small">Five application-level fields per MCP tool call (alongside standard OpenTelemetry trace IDs and timing). Prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
         <table class="ag-table">
           <thead><tr><th scope="col">Field</th><th scope="col">Taken from</th><th scope="col">Why</th></tr></thead>
           <tbody>
