@@ -230,6 +230,7 @@ globalThis.KydeVerify = (() => {
             + "Incident Report sealed " + p.signed_at.slice(0, 10) + " UTC."};
       }
       const agent = await digest(r.baseline_account + "\0" + r.service_name);
+      let approved = null, version = 0, review = null, revision = 0, changes = null, passed = null;
       const versions = new Map(), signatures = new Set(), retired = new Set();
       const predecessor = r.unsigned_predecessor_sha256;
       if (Object.hasOwn(r, "unsigned_predecessor_sha256")) {
@@ -269,6 +270,36 @@ globalThis.KydeVerify = (() => {
             signatures.add(entry.signature);
             stamps.set(p.hash + "|" + p.confirmed_at, p);
           } else {
+            if (p.kind === "validation") {
+              const v = p.validation, approval = v.action === "approved";
+              const pair = v.snapshot_sha256 + ":" + v.evidence_sha256;
+              const human = ["tests", "deployment"].includes(v.source);
+              require(/^[a-f0-9]{64}:[a-f0-9]{64}$/.test(pair) && p.event === null
+                && p.baseline_sha256 === v.snapshot_sha256 && !!p.person_id === human
+                && !!p.role === human && p.via === (human ? "dashboard" : "automatic")
+                && v.version === version + Number(approval)
+                && v.reference_sha256 === (approved ? approved.slice(0, 64) : null),
+                "Invalid validation reference.");
+              if (v.action === "recommended") {
+                require(["live", "deployment", "model_watch"].includes(v.source) && v.result === null
+                  && v.categories.length && v.review_id && v.changes_sha256 && pair === approved
+                  && (!review || v.review_id === review) && v.revision === revision + 1,
+                  "Invalid re-validation recommendation.");
+                review = v.review_id; changes = v.changes_sha256; revision++; passed = null;
+              } else {
+                require(v.source === "tests" && v.review_id === review && v.revision === revision
+                  && v.changes_sha256 === changes, "Stale validation review.");
+                if (v.action === "result") {
+                  require(review && ["pass", "fail"].includes(v.result), "Invalid test result.");
+                  passed = v.result === "pass" ? pair : null;
+                } else {
+                  require(approval && v.result === "pass" && (!version || passed === pair),
+                    "Missing matching test result.");
+                  approved = pair; version++; review = changes = passed = null; revision = 0;
+                }
+              }
+              continue;
+            }
             if (["role_assigned", "role_revoked"].includes(p.kind)) {
               require(p.person_id && p.from && ["accountable","monitor"].includes(p.role), "Incomplete role.");
               continue;
