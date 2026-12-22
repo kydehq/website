@@ -5,47 +5,26 @@ import sharp from "sharp";
 import { CARD_PAGES, ogSlug } from "../../data/content-index";
 
 // One card image per page, drawn at build time and written as a static PNG.
-//
-// Every page used to share a single black rectangle with the wordmark on it,
-// which told a reader nothing about what they were about to open. These carry
-// the page's own title, which is the whole reason a link preview exists.
-//
-// satori rather than an SVG with a <text> element, for one reason: it converts
-// text to paths using a font buffer we pass in, so the output does not depend
-// on what fonts the machine happens to have. The deploy runs on ubuntu-latest,
-// which has essentially none. It also does the line wrapping, which is the part
-// that is genuinely annoying to do by hand for titles of unpredictable length.
-//
-// The fonts are the .woff builds from @fontsource: satori reads ttf, otf and
-// woff, and specifically not woff2, which is all @fontsource-variable ships.
-// That is why the static font packages are dev dependencies.
+// Uses the warm paper & ink ledger style of kyde.com (#F6F4EF / #141413).
 export const prerender = true;
 
 const FONTS = "node_modules/@fontsource";
 const grotesk = readFileSync(`${FONTS}/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff`);
+const groteskBold = readFileSync(`${FONTS}/schibsted-grotesk/files/schibsted-grotesk-latin-600-normal.woff`);
 const mono = readFileSync(`${FONTS}/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff`);
 
-// The mark itself, not a re-creation of it in a similar typeface. The asset is
-// white on transparent; the card is blush, so it is recoloured to ink here.
-const logo = Buffer.from(
-  readFileSync("public/kyde-logo.svg", "utf8").replace(/#FFFDFD|white/gi, "#2B2226"),
-).toString("base64");
-
-// Since the September 2026 rebrand: the blush surface, ink type, the deck's
-// mono label in parentheses and its corner brackets around the title.
 const W = 1200;
 const H = 630;
-const BG = "#F8D9D4";
-const INK = "#2B2226";
+const BG = "#F6F4EF";
+const INK = "#141413";
+const INK2 = "#57554E";
+const RULE = "#D6D3CB";
 
-// Long titles get smaller type rather than more lines. Four lines at 60px is
-// the point where the card stops reading as a headline and starts reading as a
-// paragraph, so the size steps down before the line count climbs.
 const titleSize = (title: string): number => {
-  if (title.length > 78) return 46;
-  if (title.length > 54) return 54;
-  if (title.length > 32) return 62;
-  return 72;
+  if (title.length > 78) return 48;
+  if (title.length > 54) return 56;
+  if (title.length > 32) return 64;
+  return 74;
 };
 
 const el = (type: string, style: Record<string, unknown>, children?: unknown) => ({
@@ -62,6 +41,7 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = async ({ props }) => {
   const { title, kind } = props as { title: string; kind: string };
+  const size = titleSize(title);
 
   const svg = await satori(
     el(
@@ -73,22 +53,124 @@ export const GET: APIRoute = async ({ props }) => {
         width: W,
         height: H,
         backgroundColor: BG,
-        padding: "72px",
+        padding: "56px 68px",
       },
       [
-        el("div", { display: "flex", fontFamily: "IBM Plex Mono", fontSize: 24, color: INK }, `(${kind})`),
-        el("div", { display: "flex", position: "relative", paddingLeft: 40, paddingTop: 18, paddingBottom: 18 }, [
-          el("div", { position: "absolute", left: 0, top: 0, width: 22, height: 22, borderLeft: `3px solid ${INK}`, borderTop: `3px solid ${INK}` }),
-          el("div", { position: "absolute", left: 0, bottom: 0, width: 22, height: 22, borderLeft: `3px solid ${INK}`, borderBottom: `3px solid ${INK}` }),
-          el("div", { display: "flex", fontFamily: "Schibsted Grotesk", fontWeight: 500, fontSize: titleSize(title) + 6, lineHeight: 0.98, letterSpacing: -0.045 * (titleSize(title) + 6), color: INK, maxWidth: 1000 }, title),
-        ]),
-        el("div", { display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", borderTop: `3px solid ${INK}`, paddingTop: 24 }, [
+        // Top header bar matching kyde.com wordmark
+        el(
+          "div",
           {
-            type: "img",
-            props: { src: `data:image/svg+xml;base64,${logo}`, width: 150, height: 50 },
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            paddingBottom: 24,
+            borderBottom: `1px solid ${RULE}`,
           },
-          el("div", { display: "flex", fontFamily: "IBM Plex Mono", fontSize: 22, color: "#F389A3", backgroundColor: "#1E1E1E", padding: "4px 12px 6px" }, "(kyde.com)"),
-        ]),
+          [
+            el("div", { display: "flex", alignItems: "center", gap: 16 }, [
+              el(
+                "div",
+                {
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 36,
+                  height: 36,
+                  border: `1.5px solid ${INK}`,
+                  fontFamily: "IBM Plex Mono",
+                  fontSize: 20,
+                  color: INK,
+                },
+                "K",
+              ),
+              el("div", { display: "flex", alignItems: "baseline", gap: 10 }, [
+                el("span", { fontFamily: "Schibsted Grotesk", fontWeight: 600, fontSize: 24, color: INK }, "Kyde"),
+                el(
+                  "span",
+                  { fontFamily: "Schibsted Grotesk", fontWeight: 500, fontSize: 20, color: INK2 },
+                  "Runtime Anomaly Detection & Compliance",
+                ),
+              ]),
+            ]),
+            el(
+              "div",
+              {
+                display: "flex",
+                fontFamily: "IBM Plex Mono",
+                fontSize: 16,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: INK2,
+              },
+              kind,
+            ),
+          ],
+        ),
+
+        // Main headline
+        el(
+          "div",
+          {
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            flexGrow: 1,
+            paddingTop: 28,
+            paddingBottom: 28,
+          },
+          [
+            el(
+              "div",
+              {
+                display: "flex",
+                fontFamily: "Schibsted Grotesk",
+                fontWeight: 500,
+                fontSize: size,
+                lineHeight: 1.08,
+                letterSpacing: -0.025 * size,
+                color: INK,
+                maxWidth: 1040,
+              },
+              title,
+            ),
+          ],
+        ),
+
+        // Bottom footer bar
+        el(
+          "div",
+          {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            borderTop: `1px solid ${RULE}`,
+            paddingTop: 20,
+          },
+          [
+            el(
+              "div",
+              {
+                display: "flex",
+                fontFamily: "IBM Plex Mono",
+                fontSize: 18,
+                color: INK,
+              },
+              "kyde.com",
+            ),
+            el(
+              "div",
+              {
+                display: "flex",
+                fontFamily: "IBM Plex Mono",
+                fontSize: 16,
+                color: INK2,
+              },
+              "Metadata only · Built in Munich · EU",
+            ),
+          ],
+        ),
       ],
     ),
     {
@@ -96,14 +178,12 @@ export const GET: APIRoute = async ({ props }) => {
       height: H,
       fonts: [
         { name: "Schibsted Grotesk", data: grotesk, weight: 500, style: "normal" },
+        { name: "Schibsted Grotesk", data: groteskBold, weight: 600, style: "normal" },
         { name: "IBM Plex Mono", data: mono, weight: 500, style: "normal" },
       ],
     },
   );
 
-  // Flattened and stripped of alpha for the same reason the fallback card is:
-  // these crawlers handle transparent PNGs inconsistently, and nothing here
-  // needs transparency.
   const png = await sharp(Buffer.from(svg))
     .flatten({ background: BG })
     .removeAlpha()
