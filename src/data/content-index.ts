@@ -448,7 +448,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 export const KEY_PAGES: Article[] = [
   {
     category: "Platform",
-    title: "Behavioral Scoring for AI Agents",
+    title: "Runtime Anomaly Detection for AI Agents",
     summary: "Know when your AI agents go off task. Kyde scores every action your agents take against their own normal behavior and alerts you when it changes: drift, loops that burn money, new tools after a prompt injection.",
     href: "/",
   },
@@ -520,7 +520,7 @@ export const KEY_PAGES: Article[] = [
   },
   {
     category: "Reference",
-    title: "Kyde Gateway Documentation",
+    title: "Kyde Documentation",
     summary: "The gateway behind the layer: quickstart, user manual, deployment and reference for the OpenAI-compatible governance proxy.",
     href: "/docs/",
   },
@@ -602,8 +602,56 @@ export const DE_PAGES: IndexEntry[] = [
   },
 ];
 
+// Pages people share that are not in the index. Without a row here they fell
+// back to the old black wordmark card on X and LinkedIn (Joerg 22.12.2026).
+// Card only, for the same reason as the German pages: the index stays the short
+// list of what Kyde is. The title is the page's own title.
+export const CARD_ONLY: IndexEntry[] = [
+  {
+    title: "What are your AI agents actually doing?",
+    href: "/demo/",
+    kind: "Page · Demo",
+    summary: "The Kyde demo on a synthetic workspace.",
+  },
+  {
+    title: "The Kyde Record: a signed audit trail per AI agent",
+    href: "/record/",
+    kind: "Page · Record",
+    summary: "The signed record Kyde keeps per agent.",
+  },
+  {
+    title: "Pricing: Kyde and Kyde Control",
+    href: "/pricing/",
+    kind: "Page · Pricing",
+    summary: "Plans and prices.",
+  },
+  {
+    title: "Kyde Research: measuring how AI agents behave",
+    href: "/research/",
+    kind: "Page · Research",
+    summary: "Empirical research on how AI agents behave.",
+  },
+  {
+    title: "Check a Kyde Record",
+    href: "/verify/",
+    kind: "Page · Verify",
+    summary: "Check a Kyde Record file in the browser.",
+  },
+];
+
 /** Everything that gets a card image of its own. Not the search index. */
-export const CARD_PAGES: IndexEntry[] = [...ALL_ENTRIES, ...DE_PAGES];
+export const CARD_PAGES: IndexEntry[] = [...ALL_ENTRIES, ...DE_PAGES, ...CARD_ONLY];
+
+// The card for every other page, one per language, in the same style. Drawn at
+// /og/<slug>.png like the rest; no page lives at /kyde/ or /kyde-de/.
+export const FALLBACK_CARDS = {
+  en: { slug: "kyde", title: "Runtime Anomaly Detection for AI Agents", kind: "kyde.com" },
+  de: { slug: "kyde-de", title: "Anomalieerkennung für KI-Agenten zur Laufzeit", kind: "kyde.com · Deutsch" },
+} as const;
+
+// Bumped whenever the cards change, so X and LinkedIn fetch them again instead
+// of showing the copy they cached for the old URL (about a week on X).
+export const OG_VERSION = 2;
 
 // A path becomes a filename: "/" is home, everything else flattens its slashes.
 // Kept trivial and reversible on purpose — the card for a page has to be

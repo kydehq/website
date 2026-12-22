@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { readFileSync } from "node:fs";
 import satori from "satori";
 import sharp from "sharp";
-import { CARD_PAGES, ogSlug } from "../../data/content-index";
+import { CARD_PAGES, FALLBACK_CARDS, ogSlug } from "../../data/content-index";
 
 // One card image per page, drawn at build time and written as a static PNG.
 // Uses the warm paper & ink ledger style of kyde.com (#F6F4EF / #141413).
@@ -33,10 +33,16 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown) =>
 });
 
 export function getStaticPaths() {
-  return CARD_PAGES.map((entry) => ({
-    params: { slug: ogSlug(entry.href) },
-    props: { title: entry.title, kind: entry.kind },
-  }));
+  return [
+    ...CARD_PAGES.map((entry) => ({
+      params: { slug: ogSlug(entry.href) },
+      props: { title: entry.title, kind: entry.kind },
+    })),
+    ...Object.values(FALLBACK_CARDS).map(({ slug, title, kind }) => ({
+      params: { slug },
+      props: { title, kind },
+    })),
+  ];
 }
 
 export const GET: APIRoute = async ({ props }) => {

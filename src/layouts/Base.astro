@@ -1,6 +1,6 @@
 ---
 import { alternatesFor, localeOf } from "../data/locales";
-import { entryForPath, ogSlug } from "../data/content-index";
+import { entryForPath, ogSlug, FALLBACK_CARDS, OG_VERSION } from "../data/content-index";
 import "../styles/global.css";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -35,14 +35,16 @@ const {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 
 // Link preview card. Pages listed in the content index get one drawn with their
-// own title at /og/<slug>.png; everything else falls back to the wordmark card.
+// own title at /og/<slug>.png; everything else falls back to the general card
+// for its language, drawn the same way.
 // A page can still override with the `image` prop, and none currently does.
 //
 // The alt text follows the same split: a card that says something deserves to
 // say it to a reader who cannot see it.
 const indexed = entryForPath(Astro.url.pathname);
-const cardPath = image ?? (indexed ? `/og/${ogSlug(indexed.href)}.png` : "/og-image-v3.png");
-const cardAlt = !image && indexed ? indexed.title : "Kyde";
+const fallback = FALLBACK_CARDS[localeOf(Astro.url.pathname) === "de" ? "de" : "en"];
+const cardPath = image ?? `/og/${indexed ? ogSlug(indexed.href) : fallback.slug}.png?v=${OG_VERSION}`;
+const cardAlt = image ? "Kyde" : indexed ? indexed.title : `Kyde: ${fallback.title}`;
 
 // Language and its counterparts come from the URL and one shared table, not
 // from per-page props, so a page cannot claim a counterpart that does not
