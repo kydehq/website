@@ -153,7 +153,10 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
             <nav class="dm-nav" aria-label="Main"><a href="/pricing/">Pricing</a><a href="#start" class="dm-btn dm-btn-ink" data-umami-event="demo-top-start">14-day demo</a></nav>
           </div>
           <div class="dm-title">
-            <h1 class="dm-h1">What are your AI agents actually doing?</h1>
+            <div class="dm-title-copy">
+              <h1 class="dm-h1">What are your AI agents actually doing?</h1>
+              <p class="dm-lead">Kyde learns what each agent normally does and flags unusual behavior. Pure statistics. No LLM calls. Same input, same verdict. <a href="https://github.com/kydehq/kyde-score-skill" target="_blank" rel="noopener">Inspect local skill &amp; hook on GitHub →</a></p>
+            </div>
             <p class="dm-badge dm-badge-head">{BADGE}</p>
           </div>
         </header>
@@ -334,7 +337,15 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
           if (c) { c.click(); c.focus({ preventScroll: true }); }
         });
       });
-      show("all", null, null);
+      var initView = new URLSearchParams(location.search).get("view");
+      var initChip = initView ? chips.filter(function (x) { return x.dataset.scene === initView; })[0] : null;
+      if (initChip) {
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", c === initChip ? "true" : "false"); });
+        curFilter = initChip.dataset.scene === "all" ? null : initChip; backTo = null;
+        show(initChip.dataset.scene, initChip.dataset.edges ? initChip.dataset.edges.split(" ") : null, null, false);
+      } else {
+        show("all", null, null);
+      }
 
       // 02 Share incident reports: verify the signed example incident with the pinned demo key.
       var out = $("#dm-verify-out");
@@ -375,8 +386,11 @@ const AGENT_H: Record<string, string> = { dev: "Developer Agent", docs: "Documen
   .dm-nav { display: flex; align-items: center; gap: 18px; font-family: var(--font-mono); font-size: .75rem; }
   .dm-nav a { color: var(--ink); }
   .dm-nav a.dm-btn-ink { color: var(--paper); }
-  .dm-title { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 94px; }
+  .dm-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 94px; padding: 14px 0 0; }
+  .dm-title-copy { min-width: 0; }
   .lg-page .dm-h1 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; line-height: 1.1; letter-spacing: -.018em; margin: 0; white-space: nowrap; font-variation-settings: "opsz" 72; }
+  .lg-page .dm-lead { font-size: .875rem; line-height: 1.45; color: var(--ink-2); margin: 8px 0 0; max-width: 780px; }
+  .lg-page .dm-lead a { color: var(--ink); font-family: var(--font-mono); font-size: .75rem; white-space: nowrap; margin-left: 4px; }
   .dm-badge { display: inline-block; font-family: var(--font-mono); font-size: .6875rem; line-height: 1.4; color: var(--ink); border: 1px solid var(--ink); padding: 5px 9px; margin: 0; }
   .dm-badge-head { flex: none; max-width: 300px; }
   .dm-badge-cockpit { display: none; }
