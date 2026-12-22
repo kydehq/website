@@ -14,6 +14,11 @@
 // a GOOGLE_TAG_ID this component renders nothing and the site stays
 // cookieless. Privacy text: /legal/ and /de/datenschutz/ (legal agent).
 //
+// Layout (Joerg 22.12.2026): a flat bar at the bottom, text left, "Reject"
+// and "Accept" right with the same weight, "Choose" opens the two categories
+// above the bar. The text names purpose, Google's own responsibility, the USA,
+// withdrawal and the links; it was shortened, the technique is unchanged.
+//
 // Conversions: a click on "Demo" or "Start the 14-day demo", copying the skill.md line (event
 // "kyde:copy" from CopyCode.astro) and a contact mail (mailto links and
 // window.openModal). They are sent only after consent.
@@ -25,9 +30,8 @@ const privacy = de ? "/de/datenschutz/#google-ads" : "/legal/#google-ads";
 const imprint = de ? "/de/impressum/" : "/legal/#imprint";
 const t = de
   ? {
-      h: "Unsere Google-Anzeigen messen?",
-      p: "Mit Ihrer Einwilligung laden wir den Google-Tag. Er setzt ein Cookie, damit Google uns sagen kann, ob ein Besuch über eine unserer Anzeigen dazu geführt hat, dass jemand mit Kyde startet oder uns schreibt. Wir nutzen das für nichts anderes: kein Remarketing, kein Profil für andere Werbung. Google verarbeitet die Daten in eigener Verantwortung, auch in den USA. Sie können jederzeit über „Cookie-Einstellungen“ unten auf jeder Seite widerrufen.",
-      p2: "Ohne Einwilligung funktioniert die Seite genauso, und wir zählen Besuche nur ohne Cookies (Umami).",
+      h: "Google-Ads-Messung.",
+      p: "Mit Ihrer Einwilligung misst ein Cookie des Google-Tags, ob ein Anzeigenbesuch zu einem Start oder einer Mail führte; kein Remarketing. Google verarbeitet die Daten in eigener Verantwortung, auch in den USA. Widerruf jederzeit über „Cookie-Einstellungen“ im Footer.",
       imprint: "Impressum",
       reject: "Ablehnen",
       accept: "Akzeptieren",
@@ -40,9 +44,8 @@ const t = de
       save: "Auswahl speichern",
     }
   : {
-      h: "Measure our Google ads?",
-      p: "With your consent we load the Google tag. It sets a cookie so Google can tell us whether a visit from one of our ads led someone to start with Kyde or to write to us. We use it for nothing else: no remarketing, no profile for other ads. Google processes the data in its own responsibility, also in the USA. You can withdraw any time under “Cookie settings” at the bottom of every page.",
-      p2: "Without consent the site works the same, and we only count visits without cookies (Umami).",
+      h: "Google Ads measurement.",
+      p: "With your consent, a Google tag cookie measures whether a visit from an ad led to a start or a mail; no remarketing. Google processes the data in its own responsibility, also in the USA. Withdraw any time under “Cookie settings” in the footer.",
       imprint: "Imprint",
       reject: "Reject",
       accept: "Accept",
@@ -60,9 +63,7 @@ const cfg = JSON.stringify({ id: GOOGLE_TAG_ID, conv: CONVERSIONS, names: EVENT_
   <>
     <div id="kc" class="kc" role="dialog" aria-labelledby="kc-h" aria-describedby="kc-p" hidden>
       <div class="kc-in">
-        <p id="kc-h" class="kc-h">{t.h}</p>
-        <p id="kc-p" class="kc-p">{t.p}</p>
-        <p class="kc-p kc-p2">{t.p2}{" "}<a href={privacy}>{t.privacy}</a> · <a href={imprint}>{t.imprint}</a></p>
+        <p class="kc-p"><strong id="kc-h" class="kc-h">{t.h}</strong>{" "}<span id="kc-p">{t.p}</span>{" "}<span class="kc-links"><a href={privacy}>{t.privacy}</a> · <a href={imprint}>{t.imprint}</a></span></p>
         <div id="kc-more" class="kc-more" hidden>
           <label class="kc-cat">
             <input type="checkbox" checked disabled />
@@ -186,27 +187,36 @@ const cfg = JSON.stringify({ id: GOOGLE_TAG_ID, conv: CONVERSIONS, names: EVENT_
 )}
 
 <style>
-  .kc { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; padding: 0 var(--kx-pad, 20px) 16px; pointer-events: none; }
+  /* A flat bar at the bottom; "Choose" opens the categories above it. */
+  .kc { position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; pointer-events: none; }
   .kc[hidden] { display: none; }
-  .kc-in { pointer-events: auto; max-width: 760px; margin-left: auto; background: var(--color-paper, #F4F3F1); color: var(--color-ink-0, #1C1A1B); border: 1px solid var(--color-ink-0, #1C1A1B); padding: 18px 20px 16px; box-shadow: 0 10px 30px rgba(28, 26, 27, .08); }
-  .kc-h { margin: 0 0 6px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
-  .kc-p { margin: 0; font-size: .9375rem; line-height: 1.45; max-width: 65ch; }
-  .kc-p2 { margin-top: 8px; font-size: .875rem; color: var(--color-ink-1, #4A4547); }
-  .kc-p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-  .kc-more { margin-top: 14px; display: grid; gap: 10px; }
+  .kc-in { pointer-events: auto; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "more more" "text btns"; align-items: center; gap: 0 24px; padding: 12px 24px; background: var(--color-paper, #F4F3F1); color: var(--color-ink-0, #1C1A1B); border-top: 1px solid var(--color-ink-0, #1C1A1B); box-shadow: 0 -8px 24px rgba(28, 26, 27, .06); }
+  .kc-p { grid-area: text; margin: 0; font-size: .8125rem; line-height: 1.45; color: var(--color-ink-1, #4A4547); max-width: none; }
+  .kc-h { font-weight: 600; color: var(--color-ink-0, #1C1A1B); }
+  .kc-links { white-space: nowrap; }
+  /* Above the site rail (z-index 60), so the bar spans the full width. */
+  .kc-p a { color: var(--color-ink-0, #1C1A1B); text-decoration: underline; text-underline-offset: 3px; }
+  .kc-more { grid-area: more; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; padding: 4px 0 12px; margin-bottom: 12px; border-bottom: 1px solid var(--color-rule, rgba(28, 26, 27, .14)); }
   .kc-more[hidden] { display: none; }
-  .kc-cat { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-size: .875rem; line-height: 1.45; color: var(--color-ink-1, #4A4547); }
-  .kc-cat input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--color-ink-0, #1C1A1B); }
+  .kc-cat { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-size: .8125rem; line-height: 1.45; color: var(--color-ink-1, #4A4547); }
+  .kc-cat input { margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--color-ink-0, #1C1A1B); }
   .kc-cat strong { color: var(--color-ink-0, #1C1A1B); font-weight: 600; }
-  .kc-btns { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-  .kc-btn { min-width: 128px; padding: 10px 18px 11px; font-family: var(--font-mono); font-size: .875rem; background: var(--color-ink-0, #1C1A1B); color: var(--color-paper, #F4F3F1); border: 1px solid var(--color-ink-0, #1C1A1B); cursor: pointer; }
+  .kc-btns { grid-area: btns; display: flex; align-items: center; gap: 10px; }
+  .kc-btn { min-width: 124px; padding: 9px 16px; font-family: var(--font-mono); font-size: .8125rem; background: var(--color-ink-0, #1C1A1B); color: var(--color-paper, #F4F3F1); border: 1px solid var(--color-ink-0, #1C1A1B); cursor: pointer; white-space: nowrap; }
   .kc-btn[hidden], .kc-link[hidden] { display: none; }
-  .kc-btn:focus-visible { outline: 2px solid var(--color-ink-0, #1C1A1B); outline-offset: 2px; }
+  .kc-btn:focus-visible, .kc-link:focus-visible { outline: 2px solid var(--color-ink-0, #1C1A1B); outline-offset: 2px; }
   @media (hover: hover) { .kc-btn:hover { background: transparent; color: var(--color-ink-0, #1C1A1B); } }
-  .kc-link { background: none; border: 0; padding: 0 0 2px; border-bottom: 1px solid currentColor; font-family: var(--font-mono); font-size: .8125rem; color: var(--color-ink-1, #4A4547); cursor: pointer; }
-  @media (max-width: 560px) {
-    .kc { padding: 0 10px 10px; }
-    .kc-btn { flex: 1 1 0; min-width: 0; }
-    .kc-link { margin-top: 2px; }
+  .kc-link { margin-left: 6px; background: none; border: 0; padding: 0 0 2px; border-bottom: 1px solid currentColor; font-family: var(--font-mono); font-size: .8125rem; color: var(--color-ink-1, #4A4547); cursor: pointer; white-space: nowrap; }
+  @media (max-width: 900px) {
+    .kc-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "more" "text" "btns"; gap: 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    .kc-btns { margin-top: 8px; }
+    .kc-links { white-space: normal; }
+    .kc-links a { white-space: nowrap; }
+    .kc-cat { font-size: .75rem; line-height: 1.38; }
+    .kc-more { grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; padding-bottom: 8px; }
+    .kc-p { font-size: .71875rem; line-height: 1.36; }
+    /* The sentence names the purpose; the heading stays for screen readers. */
+    .kc-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .kc-btn { flex: 1 1 0; min-width: 0; padding: 7px 10px; }
   }
 </style>
