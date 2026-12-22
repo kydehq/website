@@ -8,7 +8,10 @@
 // 04_marketing/brand/public-claims.md: 1, 3, 4, 5, 6, 7, 9, 11, 24, 25, 33 to 35,
 // 46, 47, 52, 58, 59.
 
-export type AeoSection = { h: string; p: string[]; list?: string[] };
+import { AEO_OCC } from "./aeo-occ";
+
+export type AeoTable = { head: string[]; rows: string[][] };
+export type AeoSection = { h: string; p: string[]; list?: string[]; table?: AeoTable };
 export type AeoLink = { label: string; href: string };
 export type AeoArticle = {
   slug: string;
@@ -20,11 +23,17 @@ export type AeoArticle = {
   faqs: { q: string; a: string }[];
   links: AeoLink[];
   date: string;
+  /** batch 2 (OCC): schema type, topic, primary sources (shown and cited) */
+  schemaType?: "Article" | "TechArticle";
+  about?: string;
+  citations?: string[];
+  sources?: AeoLink[];
+  sourcesNote?: string;
 };
 
 const DATE = "2026-12-21";
 
-export const AEO: AeoArticle[] = [
+const BATCH1: AeoArticle[] = [
   {
     slug: "detect-prompt-injection-after-it-gets-through",
     question: "How do I detect prompt injection in an AI agent after it gets through?",
@@ -295,3 +304,6 @@ export const AEO: AeoArticle[] = [
     date: DATE,
   },
 ];
+
+// Batch 2, US banks and OCC Bulletin 2026-54 (src/data/aeo-occ.ts).
+export const AEO: AeoArticle[] = [...BATCH1, ...AEO_OCC];

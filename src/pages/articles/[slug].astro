@@ -18,11 +18,13 @@ const url = new URL(`/articles/${a.slug}/`, Astro.site).href;
 
 const articleSchema = {
   "@context": "https://schema.org",
-  "@type": "Article",
+  "@type": a.schemaType ?? "Article",
   headline: a.title,
   description: a.description,
   datePublished: a.date,
   inLanguage: "en",
+  ...(a.about ? { about: a.about } : {}),
+  ...(a.citations ? { citation: a.citations } : {}),
   mainEntityOfPage: { "@type": "WebPage", "@id": url },
   author: { "@type": "Organization", name: "Kyde", url: "https://kyde.com" },
   publisher: {
@@ -64,7 +66,7 @@ const shown = new Date(a.date + "T12:00:00Z").toLocaleDateString("en-GB", { day:
       <article>
         <section class="lg-pre" id="answer">
           <p class="lg-cap">Question · <time datetime={a.date}>{shown}</time></p>
-          <h1 class="lg-h1 aq-h1">{a.question}</h1>
+          <h1 class="lg-h1 aq-h1">{a.question.replace(/(\d)-(\d)/g, "$1\u2011$2")}</h1>
           <div class="aq-answer">
             <p class="lg-cap">Short answer</p>
             <p>{a.answer}</p>
@@ -77,6 +79,14 @@ const shown = new Date(a.date + "T12:00:00Z").toLocaleDateString("en-GB", { day:
             <div class="lg-body aq-body">
               {s.p.map((p) => <p>{p}</p>)}
               {s.list && <ul>{s.list.map((li) => <li>{li}</li>)}</ul>}
+              {s.table && (
+                <div class="aq-tablewrap">
+                  <table class="aq-table">
+                    <thead><tr>{s.table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                    <tbody>{s.table.rows.map((r) => <tr>{r.map((c, j) => (j === 0 ? <th scope="row">{c}</th> : <td data-l={s.table!.head[j]}>{c}</td>))}</tr>)}</tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </section>
         ))}
@@ -87,6 +97,16 @@ const shown = new Date(a.date + "T12:00:00Z").toLocaleDateString("en-GB", { day:
             {a.faqs.map((f) => (<div><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
           </dl>
         </section>
+
+        {a.sources && (
+          <section class="lg-sec" id="sources">
+            <p class="lg-cap">Sources</p>
+            <ul class="aq-links aq-sources">
+              {a.sources.map((l) => <li><a href={l.href} rel="noopener">{l.label}</a></li>)}
+            </ul>
+            {a.sourcesNote && <p class="aq-note">{a.sourcesNote}</p>}
+          </section>
+        )}
 
         <section class="lg-sec">
           <p class="lg-cap">Read next</p>
@@ -114,4 +134,18 @@ const shown = new Date(a.date + "T12:00:00Z").toLocaleDateString("en-GB", { day:
   .aq-faq dd { margin: 0; line-height: 1.5; color: var(--ink-2, #5E585A); }
   .aq-links { list-style: none; margin: 12px 0 28px; padding: 0; display: grid; gap: 10px; }
   .aq-links a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .aq-sources { margin-bottom: 8px; }
+  .aq-note { font-size: .9375rem; line-height: 1.5; color: var(--ink-3, #6F6A6C); max-width: 66ch; margin: 0; }
+  .aq-tablewrap { margin: 4px 0 1.25rem; }
+  .aq-table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+  .aq-table th, .aq-table td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--rule, rgba(28,26,27,.14)); }
+  .aq-table thead th { font-family: var(--font-mono); font-size: .6875rem; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #6F6A6C); border-top: 1px solid var(--ink, #1C1A1B); }
+  .aq-table tbody th { font-weight: 500; width: 30%; }
+  .aq-table td { color: var(--ink-2, #5E585A); }
+  @media (max-width: 640px) {
+    .aq-table thead { display: none; }
+    .aq-table tr { display: block; border-top: 1px solid var(--rule, rgba(28,26,27,.14)); padding: 10px 0; }
+    .aq-table th, .aq-table td { display: block; border: 0; padding: 0 0 4px; width: auto; }
+    .aq-table td::before { content: attr(data-l); display: block; font-family: var(--font-mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #6F6A6C); margin-top: 4px; }
+  }
 </style>

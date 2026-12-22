@@ -3,6 +3,19 @@ import Base from "../layouts/Base.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import LegalNotice from "../components/LegalNotice.astro";
+
+// Section "For model risk management" (OCC/banks article 10, t50 22.12.2026,
+// playbook 2026-12-22-occ-geo-sea-pack.md). The OCC framework is a resource
+// for examiners and sets no new expectations for banks. No detection numbers.
+const mrmFaqs = [
+  { q: "Is an LLM-as-a-judge itself a model under model risk management?", a: "If its verdicts feed alerts or decisions, it is one more model in the chain, with its own validation, change control and monitoring. OCC Bulletin 2026-54 extends model risk management to SI systems in section 2.5; the framework is a resource for examiners and sets no new expectations for banks." },
+  { q: "Why does repeatability matter to validators?", a: "With deterministic detection, the same record always gives the same score, and every score names its baseline and method version. A model-based verdict can differ between runs on the same input." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: mrmFaqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
 ---
 
 <Base
@@ -10,6 +23,9 @@ import LegalNotice from "../components/LegalNotice.astro";
   description="Two ways to decide automatically whether an AI agent behaved: ask another model, or measure against the agent's history. How they compare on repeatability, cost, privacy and attack surface, and which fits production monitoring."
   datePublished="2026-11-07"
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
   <Navbar />
 
   <main>
@@ -92,6 +108,24 @@ import LegalNotice from "../components/LegalNotice.astro";
             <p>
               The cases where we would not rely on a judge alone are those with consequences: alerts that page someone, scores that gate what an agent may do, evidence that ends up in an incident report. There, a number that comes out the same every time is worth more than a nuanced opinion that might not.
             </p>
+
+            <h2 id="model-risk-management">For model risk management (MRM)</h2>
+            <p>
+              For model risk management, deterministic detection means the same record always gives the same score, and every score names its baseline and method version. An LLM judge is itself a model: its verdicts can vary on the same input, and it is one more model to validate.
+            </p>
+            <ul>
+              <li><span><strong>Framework.</strong> OCC Bulletin 2026-54 (4 November 2026) extends model risk management to SI systems in section 2.5: “prompt changes, or vendor updates could alter behavior between periodic reviews and may justify more frequent monitoring or re-validation.” The framework is a resource for examiners and sets no new expectations for banks.</span></li>
+              <li><span><strong>Repeatability.</strong> Kyde scores with fixed statistics and no language model. The same record always gives the same score, and every score names its baseline and method version.</span></li>
+              <li><span><strong>Limit.</strong> Deterministic detection sees behavior, not content. A wrong answer along the agent's usual flow stays invisible to it.</span></li>
+              <li><span><strong>Division of work.</strong> Content is checked by evaluations before go-live. Behavior in production is checked against the agent's baseline.</span></li>
+            </ul>
+            {mrmFaqs.map(({ q, a }) => (
+              <>
+                <h3 class="mrm-q">{q}</h3>
+                <p>{a}</p>
+              </>
+            ))}
+            <p class="mrm-src">Source: <a href="https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-54.html" rel="noopener">OCC Bulletin 2026-54</a> and the linked <a href="https://www.occ.gov/news-issuances/news-releases/2026/nr-occ-2026-97a.pdf" rel="noopener">supervisory framework</a>, read December 2026.</p>
 
             <h2>Kyde's approach</h2>
             <p>
@@ -194,6 +228,8 @@ import LegalNotice from "../components/LegalNotice.astro";
     margin-top: 0.1rem;
   }
   .prose-kyde strong { color: var(--color-ink-1); font-weight: 600; }
+  .prose-kyde h3.mrm-q { color: var(--color-ink-0); font-size: 1rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+  .prose-kyde .mrm-src { font-size: .875rem; }
   .prose-kyde code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85em; color: var(--color-ink-0); }
   .prose-kyde em { color: var(--color-ink-1); font-style: italic; }
   .prose-kyde a:not(.inline-flex) { color: var(--color-warn); text-decoration: underline; text-underline-offset: 3px; }
