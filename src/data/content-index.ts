@@ -636,6 +636,17 @@ export const CARD_ONLY: IndexEntry[] = [
     href: "/verify/",
     kind: "Page · Verify",
     summary: "Check a Kyde Record file in the browser.",
+  },  {
+    title: "AI agents at European insurers",
+    href: "/eu-insurers/",
+    kind: "Page · EU insurers",
+    summary: "EIOPA, DORA, Solvency II and the Product Liability Directive, source by source, next to Kyde.",
+  },
+  {
+    title: "KI\u2011Agenten und die BaFin",
+    href: "/de/bafin-ki-agenten/",
+    kind: "Seite · BaFin",
+    summary: "Orientierungshilfe, BDAI-Prinzipien und MaRisk, Quelle für Quelle neben Kyde.",
   },
 ];
 

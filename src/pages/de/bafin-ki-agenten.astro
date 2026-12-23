@@ -1,0 +1,266 @@
+---
+// KI-Agenten und die BaFin (Joerg über t50, 23.12.2026). Quelle für jedes
+// Zitat: 01-kyde-company/06_regulatory/2026-12-23-eu-insurers-and-bafin-anchors.md,
+// Teil 2 (regwatch, jedes Zitat am 23.12.2026 auf bafin.de im Original gelesen).
+// Stil wie /us-banks/. Nur deutsche Originalzitate, keine Übersetzung nötig.
+// Regel: In keiner Quelle kommen KI-Agenten vor. Jede Zeile trennt „Einordnung“
+// (was der Text ist) von „Unsere Lesart“ (Übertragung auf Agenten, Kydes Sicht).
+// Hausregeln: keine langen Gedankenstriche, kein „nicht X, sondern Y“, kein
+// „konform“, „prüfungssicher“, keine Superlative, kein Behördenlogo, keine
+// Erkennungsquoten. Kyde Score beobachtet, meldet, protokolliert; Anhalten nur
+// mit Kyde Control (D-123). Produktstand Score v0.13.12.
+// NICHT LIVE vor Gemini-Gegencheck, t39-Gate und Joergs Go.
+import Base from "../../layouts/Base.astro";
+import SiteRail from "../../components/SiteRail.astro";
+import Footer from "../../components/Footer.astro";
+import "../../styles/ledger.css";
+
+const OH = "https://www.bafin.de/SharedDocs/Downloads/DE/Anlage/dl_Anlage_orientierungshilfe_IKT_Risiken_bei_KI.html";
+const BDAI = "https://www.bafin.de/SharedDocs/Downloads/DE/Aufsichtsrecht/dl_Prinzipienpapier_BDAI.html";
+const MARISK = "https://www.bafin.de/SharedDocs/Downloads/DE/Rundschreiben/dl_rs_0626_9_marisk.pdf?__blob=publicationFile&v=2";
+
+const nav = [
+  { label: "Die Quellen", href: "#quellen" },
+  { label: "Quelle für Quelle", href: "#zeilen" },
+  { label: "Erste Schritte", href: "#start" },
+  { label: "Fragen", href: "#fragen" },
+];
+
+const read = [
+  { k: "Orientierungshilfe", v: "IKT-Risiken beim Einsatz von KI, 18.12.2025. Eine „nicht verpflichtende Hilfestellung“ für CRR-Institute und Solvency-II-Versicherer, keine verbindliche DORA-Auslegung." },
+  { k: "Prinzipien", v: "Big Data und künstliche Intelligenz, 15.06.2021. Ein Prinzipienpapier als Diskussionsgrundlage, nicht verbindlich, aus der Zeit vor generativer KI." },
+  { k: "MaRisk", v: "Rundschreiben 06/2026 (BA). Eine Verwaltungsvorschrift, die § 25a Abs. 1 KWG für Banken präzisiert. Für Versicherer gilt die MaGo." },
+  { k: "Agenten", v: "Keine dieser Quellen nennt KI-Agenten. Sie sprechen von KI-Systemen, Modellen und Algorithmen. Wo diese Seite sie auf Agenten überträgt, ist das unsere Lesart." },
+];
+
+// Quelle für Quelle. q: wörtlich (Brief Teil 2). status: Einordnung.
+// reading: unsere Lesart für Agenten. k: was Kyde tut. o: was offen bleibt.
+const rows = [
+  {
+    s: "Orientierungshilfe, S. 4", h: "Was die Orientierungshilfe ist",
+    q: "„Diese Orientierungshilfe ist eine nicht verpflichtende Hilfestellung.“ Weiter: „stellt keine verbindliche DORA-Auslegung der BaFin dar.“",
+    status: "Nicht verbindlich. Sie richtet sich an CRR-Institute und Solvency-II-Versicherer und betrifft nur IKT-Risiken.",
+    reading: "Ein KI-Agent ist ein KI-System im Sinne der Orientierungshilfe. Das Wort „Agent“ kommt darin nicht vor.",
+    k: "Die folgenden Zeilen zeigen, wo Kyde Material für die Fragen liefert, die die BaFin unter DORA zu KI stellt.",
+    o: "Die BaFin hat sich zu KI-Agenten bisher nicht geäußert.",
+  },
+  {
+    s: "Orientierungshilfe, S. 18", h: "Kontinuierlich überwachen",
+    q: "„hat es sich als sinnvoll erwiesen, KI-Systeme kontinuierlich zu überwachen. Dies ermöglicht es, Abweichungen vom erwarteten Verhalten frühzeitig zu erkennen.“",
+    status: "Nicht verbindlich. Die BaFin verknüpft die Empfehlung ausdrücklich mit Art. 10 DORA, und der ist verbindlich.",
+    reading: "Bei einem Agenten zeigt sich das erwartete Verhalten in seinen Werkzeugen, Empfängern, Modellen und Abläufen.",
+    k: "Kyde lernt das Normalverhalten jedes Agenten, bewertet jeden Lauf und meldet eine Abweichung an einen Menschen, per E-Mail, Slack oder Webhook, mit dem Grund in Klartext.",
+    o: "Kyde misst Agentenverhalten aus Metadaten. Die Qualität der Ausgaben eines Modells misst Kyde nicht.",
+  },
+  {
+    s: "Orientierungshilfe, S. 18", h: "Protokollieren, Schwellen festlegen",
+    q: "„eine lückenlose Protokollierung von KI-Entscheidungen, Modellversionen und Trainingsdaten (soweit datenschutzrechtlich zulässig) vorzusehen. Für KI-Systeme, die kritische oder wichtige Funktionen unterstützen, ist die Definition von Schwellenwerten und Indikatoren für Fehlverhalten vorteilhaft.“",
+    status: "Nicht verbindlich. Verweist auf Art. 10 Abs. 1 UAbs. 2 in Verbindung mit Abs. 2 DORA.",
+    reading: "Für einen Agenten gehören dazu seine Aufrufe, die Modellversion, auf der er läuft, und die Entscheidungen von Menschen über seine Abweichungen.",
+    k: "Jede Abweichung und jede Antwort eines Menschen steht als Eintrag im signierten Record des Agenten, mit Zeitpunkt, Person, Rolle und Grund. Kyde erkennt Modellwechsel. Die Bänder des Scores dienen als Schwellen.",
+    o: "Kyde protokolliert keine Entscheidungsinhalte und keine Trainingsdaten, nur Metadaten. Eine lückenlose Protokollierung deckt Kyde allein nicht ab.",
+  },
+  {
+    s: "Orientierungshilfe, S. 24", h: "Anomales Verhalten, API-Aufrufe",
+    q: "„Kontinuierliche Echtzeit-Überwachung von KI-Systemen auf anomales Verhalten (z. B. unerwartete Entscheidungsmuster).“ Und: „Protokollierung des relevanten Outputs des KI-Systems und der API-Aufrufe für spätere Analysen.“",
+    status: "Nicht verbindlich, aus einer Liste von Beispielen.",
+    reading: "Die API- und Werkzeugaufrufe eines Agenten sind sein beobachtbares Verhalten.",
+    k: "Kyde erfasst die Werkzeug- und API-Aufrufe jedes Agenten als Metadaten und vergleicht sie mit dem Gelernten und mit dem freigegebenen Contract.",
+    o: "Inhalte von Ausgaben protokolliert Kyde nicht. Kyde meldet so schnell, wie die Telemetrie ankommt.",
+  },
+  {
+    s: "BDAI-Prinzipien, S. 5", h: "Was die Prinzipien sind",
+    q: "„Die Prinzipien stellen vorläufige Überlegungen zu aufsichtlichen Mindestanforderungen für den Einsatz von künstlicher Intelligenz dar.“",
+    status: "Nicht verbindlich. Ein Prinzipienpapier als Diskussionsgrundlage, aus dem Jahr 2021.",
+    reading: "Die Prinzipien sprechen von Algorithmen in Entscheidungsprozessen. Ein Agent, der in einem solchen Prozess handelt, fällt nach unserer Lesart darunter.",
+    k: "Die beiden folgenden Zeilen zeigen, wo Kyde zu Freigabe und laufender Validierung beiträgt.",
+    o: "Ob die BaFin das Papier noch als aktuell führt, ist offen. Die Seite wurde zuletzt am 26.03.2026 geändert, ein Nachfolger ist nicht bekannt.",
+  },
+  {
+    s: "BDAI-Prinzipien, S. 13", h: "Freigabe ab Schwellenwerten",
+    q: "„Dies kann zum Beispiel in Form eines stufenweisen Vorgehens mit Hilfe von Schwellenwerten erfolgen: Ab der ersten Stufe sollte die Freigabe durch einen Menschen auch bei ansonsten automatischen Prozessen erfolgen.“",
+    status: "Nicht verbindlich. Abschnitt „Intensive Freigabe- und Feedbackprozesse“.",
+    reading: "Für einen Agenten heißt das: Ab einer festgelegten Abweichung entscheidet ein Mensch, bevor es weitergeht.",
+    k: "Kyde Score meldet die Abweichung an einen Menschen, seine Antwort steht im signierten Record. Anhalten und Freigabe durch einen Menschen übernimmt Kyde Control, ein Gateway im eigenen Netz, auf Anfrage; auch diese Freigabe steht im Record.",
+    o: "Kyde Score hält nichts an, in keinem Plan.",
+  },
+  {
+    s: "BDAI-Prinzipien, S. 14", h: "Laufend validieren",
+    q: "„In der praktischen Anwendung müssen Algorithmen laufend validiert werden, um die Funktionalität und Abweichungen anhand von festgelegten Parametern zu überprüfen und ggf. Anpassungen vorzunehmen.“ Dazu: „der Algorithmus muss vor weiteren Einsätzen zunächst erneut intensiv validiert werden.“",
+    status: "Nicht verbindlich. Abschnitt „Laufende Validierung, übergeordnete Evaluation und entsprechende Anpassung“.",
+    reading: "Die festgelegten Parameter eines Agenten sind seine geprüften Werkzeuge, sein Modell und seine Prompt- und Rechte-Fassung.",
+    k: "Ein Contract hält die Testläufe vor dem Start fest: Szenario, Werkzeuge, bestanden oder nicht und die SHA-256-Prüfsumme des Testberichts, per Formular oder als JSON. Das Formular berechnet die Prüfsumme im Browser, die Datei verlässt den Rechner nicht. Ein Mensch gibt den Contract als Version frei, mit wer, wann und welchem Beleg. Bei einem Werkzeug außerhalb des Contract, einem Modellwechsel oder einer gemeldeten Prompt- oder Rechteänderung empfiehlt Kyde eine erneute Prüfung; die freigegebene Version bleibt aktiv, bis ein Mensch eine neue freigibt.",
+    o: "Kyde validiert den fachlichen Inhalt der Tests nicht selbst. Das bleibt beim Betreiber.",
+  },
+  {
+    s: "MaRisk 06/2026, AT 4.3.4 Tz. 1 und 5", h: "Modelle, auch KI",
+    q: "Tz. 1: „Sie gelten auch für automatisierte Modelle, technologiegestützte Innovation und künstliche Intelligenz.“ Tz. 5: „Die Qualität der Modellergebnisse, insbesondere die Genauigkeit, Stabilität und Konsistenz der Verfahren, ist regelmäßig zu analysieren.“",
+    status: "Verwaltungsvorschrift, präzisiert § 25a Abs. 1 KWG. Bindet die Aufsichtspraxis gegenüber Banken, nicht gegenüber Versicherern. CRR-Modelle sind ausgenommen.",
+    reading: "Ein Agent, der in einem MaRisk-Prozess arbeitet, kann ein Modell in diesem Sinne sein. Das entscheidet das Institut.",
+    k: "Kyde misst die Stabilität und Konsistenz des Verhaltens eines Agenten über die Zeit, gegen seine Baseline und gegen den Contract.",
+    o: "Die Genauigkeit von Ergebnissen misst Kyde nicht. Die frühere Nummer AT 4.3.5 gilt nicht mehr.",
+  },
+  {
+    s: "MaRisk 06/2026, AT 9 Tz. 1", h: "IKT-Dienstleister und Auslagerung",
+    q: "„Ausgelagerte oder fremdbezogene IKT-Dienstleistungen gemäß Art. 3 Nr. 21 DORA, die dem IKT-Drittparteienrisikomanagement gemäß Art. 28-30 DORA unterliegen, fallen nicht in den Anwendungsbereich des AT 9.“",
+    status: "Verwaltungsvorschrift, Erläuterung zu AT 9 Tz. 1.",
+    reading: "Für einen IKT-Dienst wie Kyde gelten bei Banken DORA Art. 28 bis 30, nicht AT 9.",
+    k: "Kyde ist IKT-Drittdienstleister seiner Kunden und läuft getrennt von deren Agenten und Anbietern. Wer eine Record-Datei hat, prüft ihre Kette im Browser auf kyde.com/verify, ohne Kyde-Konto; dabei wird nichts an Kyde gesendet.",
+    o: "Diese Seite beschreibt Kydes Vertragsbedingungen nach DORA Art. 30 nicht. Fragen Sie danach, bevor Kyde eine kritische oder wichtige Funktion unterstützt. Für Versicherer gilt die MaGo, die diese Seite nicht behandelt.",
+  },
+];
+
+const faqs = [
+  { q: "Erfüllen wir mit Kyde die Erwartungen der BaFin?", a: "Das kann kein Werkzeug zusagen. Orientierungshilfe und Prinzipien sind nicht verbindlich, und ob ein Vorgehen einer Pflicht genügt, entscheiden Sie, Ihre Prüfer und die Aufsicht. Kyde liefert einen Record darüber, was Ihre Agenten getan haben, was sich geändert hat und wer entschieden hat." },
+  { q: "Sieht Kyde Kundendaten oder Prompts?", a: "Kyde liest Metadaten: welches Werkzeug, wann, wie oft, mit welchem Ergebnis. Empfänger kommen als gesalzene Prüfsumme an. Prompts, Argumente und Ergebnisse bleiben bei Ihnen. Kyde wird in der EU betrieben." },
+  { q: "Wo wird ein Agent angehalten?", a: "In Kyde Control, einem Gateway im eigenen Netz, auf Anfrage. Kyde Score beobachtet und meldet in jedem Plan und greift nie ein." },
+  { q: "Ist das Rechtsberatung?", a: "Nein. Es ist unsere Lesart öffentlicher Dokumente der BaFin. Lesen Sie die Quellen selbst und fragen Sie Ihre Rechtsberatung." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  inLanguage: "de",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+
+<Base
+  title="KI-Agenten und die BaFin: Orientierungshilfe, BDAI, MaRisk | Kyde"
+  description="Was die BaFin-Orientierungshilfe zu IKT-Risiken bei KI, die BDAI-Prinzipien und die MaRisk zu Überwachung, Abweichung und Validierung sagen, Quelle für Quelle neben dem, was Kyde tut und was offen bleibt."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} here={{ label: "BaFin", href: "/de/bafin-ki-agenten/" }} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <!-- ══════════ HERO ══════════ -->
+      <section class="lg-pre ub-hero" id="quellen">
+        <p class="lg-cap">Banken und Versicherer · BaFin</p>
+        <h1 class="lg-h1">KI&#8209;Agenten und die BaFin.</h1>
+        <p class="ub-lead">Orientierungshilfe, BDAI-Prinzipien und MaRisk, Quelle für Quelle neben dem, was Kyde tut.</p>
+        <div class="ub-hero-grid">
+          <div class="ub-intro">
+            <p>In ihrer Orientierungshilfe zu KI empfiehlt die BaFin, KI-Systeme kontinuierlich zu überwachen, um „Abweichungen vom erwarteten Verhalten frühzeitig zu erkennen“. Von KI-Agenten spricht keine der Quellen. Diese Seite hält ihren Wortlaut und unsere Lesart auseinander.</p>
+            <p>Ihre Validierung, Ihre Governance und die Bewertung Ihrer Risiken bleiben bei Ihrem Haus.</p>
+          </div>
+          <figure class="ub-read" aria-label="So lesen Sie die Quellen">
+            <figcaption><span>So lesen Sie die Quellen</span><span>Unsere Lesart</span></figcaption>
+            <dl>
+              {read.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
+            </dl>
+            <p class="ub-src"><a href={OH} rel="noopener">Orientierungshilfe</a> · <a href={BDAI} rel="noopener">BDAI-Prinzipien</a> · <a href={MARISK} rel="noopener">MaRisk (PDF)</a></p>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 1 QUELLE FÜR QUELLE ══════════ -->
+      <section class="lg-sec" id="zeilen">
+        <h2 class="lg-h2"><span class="lg-par">§ 1 · Quelle für Quelle</span>Die Texte neben Kyde.</h2>
+        <p class="lg-small">Text in Anführungszeichen stammt aus der Quelle, der Rest ist unsere Zusammenfassung. „Einordnung“ sagt, welche Art Text es ist. „Unsere Lesart“ ist, wie wir ihn auf KI-Agenten übertragen. „Kyde“ sagt, was das Produkt tut. „Offen“ sagt, was es nicht tut.</p>
+        <ol class="ub-rows">
+          {rows.map((r) => (
+            <li class="ub-row">
+              <div class="ub-sec">
+                <p class="lg-cap">{r.s}</p>
+                <h3>{r.h}</h3>
+              </div>
+              <div class="ub-main">
+                <p class="ub-q">{r.q}</p>
+                <dl class="eu-meta">
+                  <div><dt>Einordnung</dt><dd>{r.status}</dd></div>
+                  <div><dt>Unsere Lesart</dt><dd>{r.reading}</dd></div>
+                </dl>
+                <div class="ub-pair">
+                  <div><p class="ub-k">Kyde</p><p>{r.k}</p></div>
+                  <div class="ub-open"><p class="ub-k">Offen</p><p>{r.o}</p></div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ══════════ § 2 ERSTE SCHRITTE ══════════ -->
+      <section class="lg-sec" id="start">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 2 · Erste Schritte</span>Ein Agent, ein Contract.</h2>
+          <div class="lg-body">
+            <p>Wählen Sie einen Agenten mit klarem Zweck, zum Beispiel einen, der Zahlungen vorbereitet oder Schäden vorsortiert. Tragen Sie seine Testläufe als Contract ein, geben Sie ihn frei und beobachten Sie den Betrieb dagegen. „Contract“ heißt in Kyde die freigegebene Referenz, im Englischen auch „validated baseline“. Jede Meldung, jede Antwort und jede neue Freigabe landet im Record des Agenten.</p>
+            <p>Wer Aufrufe auch anhalten will, nutzt Kyde Control als Gateway im eigenen Netz.</p>
+            <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">14-Tage-Demo starten &rarr;</a> <a href="/record/" class="lg-btn">Der Kyde Record</a> <a href="/verify/" class="lg-btn">Record prüfen</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ FRAGEN ══════════ -->
+      <section class="lg-sec" id="fragen">
+        <h2 class="lg-h2"><span class="lg-par">Fragen</span>Häufige Fragen.</h2>
+        <div class="ub-faq">
+          {faqs.map(({ q, a }) => (
+            <details><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+        <p class="ub-aside">Quellen, jeweils am 23.12.2026 im Original auf bafin.de gelesen: <a href={OH} rel="noopener">Orientierungshilfe zu IKT-Risiken beim Einsatz von KI in Finanzunternehmen</a> (18.12.2025), <a href={BDAI} rel="noopener">Big Data und künstliche Intelligenz: Prinzipien für den Einsatz von Algorithmen in Entscheidungsprozessen</a> (15.06.2021), <a href={MARISK} rel="noopener">MaRisk, Rundschreiben 06/2026 (BA)</a> (Stand 30.06.2026). Seitenzahlen beziehen sich auf das jeweilige PDF. Zitate wie veröffentlicht, Zusammenfassungen und Lesart sind unsere. Keine Rechtsberatung.</p>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .lg-page .lg-body a.lg-btn { text-decoration: none; }
+  .lg-page .lg-body a.lg-btn-ink { color: var(--paper); }
+  .ub-lead { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.2; color: var(--ink-2); margin: 18px 0 0; max-width: 30ch; }
+  .ub-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+  .lg-page .ub-intro p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 14px; max-width: 44ch; }
+  .ub-read { margin: 0; border: 1px solid var(--ink); background: var(--paper); }
+  .ub-read figcaption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .75rem; padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+  .ub-read figcaption span:last-child { color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; font-size: .6875rem; }
+  .ub-read dl { margin: 0; }
+  .ub-read dl div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+  .ub-read dl div:first-child { border-top: 0; }
+  .ub-read dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; overflow-wrap: anywhere; }
+  .ub-read dd { margin: 0; font-size: .9375rem; line-height: 1.45; }
+  .lg-page .ub-src { margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); max-width: none; }
+  .ub-src a, .ub-aside a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  .ub-rows { list-style: none; margin: 0; padding: 0; }
+  .ub-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: clamp(20px, 3vw, 48px); border-top: 1px solid var(--rule); padding: 24px 0 28px; }
+  .ub-row:first-child { border-top-color: var(--ink); }
+  .ub-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.2; margin: 8px 0 0; hyphens: auto; }
+  .lg-page .ub-q { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.4; margin: 0 0 14px; max-width: 60ch; }
+  .eu-meta { margin: 0 0 18px; max-width: 72ch; }
+  .eu-meta div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+  .eu-meta dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .eu-meta dd { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+  .ub-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
+  .lg-page .ub-pair p { font-size: 1rem; line-height: 1.5; color: var(--ink-2); margin: 0; max-width: none; hyphens: auto; }
+  .lg-page .ub-pair .ub-k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 0 0 6px; }
+  .lg-page .ub-open .ub-k { color: var(--ink-3); }
+  .ub-pair > div { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .ub-pair > .ub-open { border-top-color: var(--rule); }
+
+  .ub-faq details { border-top: 1px solid var(--rule); }
+  .ub-faq details:last-child { border-bottom: 1px solid var(--rule); }
+  .ub-faq summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; padding: 16px 0; list-style: none; }
+  .ub-faq summary::-webkit-details-marker { display: none; }
+  .ub-faq summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--ink-3); }
+  .ub-faq details[open] summary::after { content: "−"; }
+  .lg-page .ub-faq p { margin: 0 0 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 62ch; }
+  .lg-page .ub-aside { margin: 18px 0 0; font-size: .9375rem; color: var(--ink-3); max-width: 62ch; }
+
+  @media (max-width: 1000px) {
+    .ub-hero-grid, .ub-row { grid-template-columns: minmax(0, 1fr); }
+    .ub-row { gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    .ub-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .ub-read dl div, .eu-meta div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>

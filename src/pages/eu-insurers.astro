@@ -1,0 +1,309 @@
+---
+// European insurers, underwriters, actuaries and reinsurers (Joerg via t50,
+// 23.12.2026). Source for every quote: 01-kyde-company/06_regulatory/
+// 2026-12-23-eu-insurers-and-bafin-anchors.md, part 1 (regwatch, each quote
+// read in the original on 23.12.2026). Same manual style as /us-banks/.
+// Audience: insurers, cyber and AI underwriters, actuaries, reinsurers. Not for
+// companies seeking cover for their own agents; that is /ai-agent-insurance/,
+// linked once so the two pages do not compete.
+// Rule: none of the sources mentions AI agents. Each row says what the text
+// covers and, separately, "Our reading" for agents, so the transfer is visibly
+// Kyde's. No "compliant", "audit-ready", "meets EIOPA requirements",
+// "DORA-konform"; no superlatives; no agency logo; no detection rates; no
+// claim that Kyde supplies claim frequencies or pricing factors. Kyde Score
+// observes, alerts and records; it holds nothing (D-123).
+// Product state: Score v0.13.12 (Contract = validated baseline, report hashed
+// in the browser, JSON and OSCAL export, offline check at /verify/).
+// NOT LIVE before the Gemini cross-check, the t39 gate and Joerg's go.
+import Base from "../layouts/Base.astro";
+import SiteRail from "../components/SiteRail.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/ledger.css";
+
+const EIOPA = "https://www.eiopa.europa.eu/publications/opinion-artificial-intelligence-governance-and-risk-management_en";
+const DORA = "https://eur-lex.europa.eu/eli/reg/2022/2554/oj";
+const SII = "https://eur-lex.europa.eu/eli/dir/2009/138/oj";
+const SII_2025 = "https://eur-lex.europa.eu/eli/dir/2025/2/oj";
+const PLD = "https://eur-lex.europa.eu/eli/dir/2024/2853/oj";
+
+const nav = [
+  { label: "The sources", href: "#sources" },
+  { label: "Two kinds of agents", href: "#angles" },
+  { label: "Source by source", href: "#rows" },
+  { label: "Where to start", href: "#start-here" },
+  { label: "FAQ", href: "#faq" },
+];
+
+// How to read the sources (brief part 1, columns "Legal status").
+const read = [
+  { k: "Binding", v: "DORA (Regulation (EU) 2022/2554), Solvency II (Directive 2009/138/EC, amended by Directive (EU) 2025/2 from 30 January 2027) and the Product Liability Directive (EU) 2024/2853." },
+  { k: "Guidance", v: "The EIOPA Opinion on AI governance and risk management. It is addressed to national supervisors and “does not set out new requirements”." },
+  { k: "Agents", v: "None of these texts mentions AI agents. They speak of AI systems, ICT systems and software. Where this page applies them to agents, that is our reading." },
+  { k: "Kyde", v: "Hosted in the EU. Reads metadata only: which tool, when, how often, with what outcome. No prompts, arguments or results." },
+];
+
+// Source by source. q: verbatim from the source (brief part 1). status: legal
+// status. reading: our reading for agents. k: what Kyde does. o: what stays open.
+const rows = [
+  {
+    s: "EIOPA-BoS-25-360, para. 2.8", h: "What the EIOPA Opinion is",
+    q: "“This Opinion does not set out new requirements and does not seek to alter the scope of the AI Act by extending the requirements of the AI Act for high-risk AI systems to all AI systems used in insurance.”",
+    status: "Not binding. A supervisory opinion addressed to national supervisors that interprets existing law (IDD, Solvency II, DORA). It covers AI systems that are neither prohibited nor high-risk under the AI Act.",
+    reading: "An AI agent used in insurance is an AI system in this sense. The Opinion does not use the words “agent” or “agentic”.",
+    k: "The rows below show where Kyde gives you material for the questions the Opinion raises.",
+    o: "Kyde does not fulfil the Opinion, and EIOPA has published nothing on AI agents yet.",
+  },
+  {
+    s: "EIOPA Opinion, para. 3.36", h: "Metrics and drift",
+    q: "“These metrics should support ongoing monitoring and enable the timely identification and remediation of issues such as model drift or data degradation.”",
+    status: "Not binding. The metrics meant here are performance metrics such as accuracy, recall and fairness, so model quality.",
+    reading: "For an agent, drift also shows in behavior: other tools, other recipients, a different model, more calls for the same work.",
+    k: "Kyde learns each agent’s normal behavior and scores every run against it. Separately, it compares every tool call with the approved Contract, the validated baseline. A model switch, a new tool or a new recipient is flagged with the reason in plain words.",
+    o: "Kyde does not compute accuracy, recall or fairness. That measurement stays with you.",
+  },
+  {
+    s: "EIOPA Opinion, para. 3.11", h: "Responsibility for vendor AI",
+    q: "“Undertakings are ultimately responsible for the AI systems that they use, regardless of whether the AI systems are developed in-house or in collaboration with third party service providers.” The paragraph also names “external audits, or performing due diligence testing and monitoring”.",
+    status: "Not binding.",
+    reading: "This reaches agents you buy: an agent platform, a vendor’s claims agent, an agent built on a third-party model.",
+    k: "Kyde observes a vendor’s agent from its metadata, next to your own agents, each against its own baseline. It needs no access to the model or the vendor’s systems.",
+    o: "Kyde does not replace what the vendor owes you under your contract with it.",
+  },
+  {
+    s: "EIOPA Opinion, para. 3.23 and Annex I", h: "Records and changes",
+    q: "“undertakings should keep appropriate records of the training and testing data and the modelling methodologies to enable their reproducibility and traceability.” Annex I: “Integration into IT infrastructure … document any significant changes that could eventually take place”.",
+    status: "Not binding, risk-based. EIOPA cites Art. 258(1)(i) of Delegated Regulation 2015/35 for records.",
+    reading: "For an agent, the significant changes include a new model, a new prompt, new permissions and new tools.",
+    k: "A Contract records the test runs before go-live: scenario, tools, pass or fail and the SHA-256 of each test report, entered by form or sent as JSON. The form hashes the report in your browser; the file never leaves your machine. A person approves the Contract as a version: who, when, with which evidence. A tool outside the Contract, a model switch or a reported prompt or permission change leads to a recommended re-validation in the record.",
+    o: "Kyde stores no training data and no modelling methodology, and it does not check what a test report says. The reports stay with you.",
+  },
+  {
+    s: "DORA, Art. 10(1) and (2)", h: "Detecting anomalous activities",
+    q: "Art. 10(1): “Financial entities shall have in place mechanisms to promptly detect anomalous activities, in accordance with Article 17, including ICT network performance issues and ICT-related incidents …” Art. 10(2): “define alert thresholds and criteria to trigger and initiate ICT-related incident response processes”.",
+    status: "Binding law since 17 January 2025, for insurers and insurance intermediaries (Art. 2(1)(n) and (o)). Technology-neutral: it does not mention AI or agents.",
+    reading: "An AI agent that runs as an ICT system falls under your ICT risk framework.",
+    k: "Kyde learns the normal behavior of each agent, scores every run and alerts a person by email, Slack or webhook when an agent deviates. Score bands work as thresholds.",
+    o: "Whether Kyde’s alerts count as a detection mechanism under DORA is for you and your auditor to decide. Kyde does not classify or report incidents.",
+  },
+  {
+    s: "DORA, Art. 9(1)", h: "Monitoring the functioning",
+    q: "“financial entities shall continuously monitor and control the security and functioning of ICT systems and tools”",
+    status: "Binding law. It covers the functioning of ICT systems, not only their security.",
+    reading: "How an agent works over time is part of the functioning of the system it runs in.",
+    k: "Kyde observes every run of every connected agent from its metadata.",
+    o: "Kyde Score monitors; it does not control. Stopping a call is done by Kyde Control, a gateway in your own network that holds a call until a person releases it. Available on request.",
+  },
+  {
+    s: "DORA, Art. 17(2)", h: "Recording incidents",
+    q: "“Financial entities shall record all ICT-related incidents and significant cyber threats.”",
+    status: "Binding law. It concerns ICT-related incidents.",
+    reading: "A change in an agent’s behavior is not by itself an incident. It can be the first sign of one.",
+    k: "Each deviation and each human answer to it is an entry in the agent’s signed record, with when it happened, when Kyde saw it, the person, their role and the reason. You can take these entries into your incident file and export them as JSON or OSCAL.",
+    o: "Classifying incidents (Art. 18) and reporting them (Art. 19) are outside Kyde.",
+  },
+  {
+    s: "DORA, Art. 28(1)(a) and Art. 30(3)(e)(i)", h: "Kyde as your ICT provider",
+    q: "Art. 28(1)(a): financial entities “shall, at all times, remain fully responsible for compliance”. Art. 30(3)(e): for services supporting critical or important functions, the contract includes “the right to monitor, on an ongoing basis, the ICT third-party service provider’s performance”.",
+    status: "Binding law. It applies to your ICT third-party service providers, and Kyde is one.",
+    reading: "These duties apply to your contract with Kyde, as with any other ICT provider.",
+    k: "Kyde runs apart from your agents and their vendors. Anyone holding a record file can check its chain in the browser at kyde.com/verify, without a Kyde account; nothing is sent to Kyde.",
+    o: "This page does not describe Kyde’s contract terms under Art. 30. Ask us for them before Kyde supports a critical or important function.",
+  },
+  {
+    s: "Solvency II, Art. 44 and 46", h: "Risk management and internal control",
+    q: "Art. 44(1): risk management to “identify, measure, monitor, manage and report, on a continuous basis the risks”. Art. 44(2)(e), from 30 January 2027: “operational risk management, including cybersecurity”. Art. 46(1): “an effective internal control system”.",
+    status: "Binding law, transposed into national law (in Germany the VAG). Technology-neutral.",
+    reading: "It covers underwriting and claims processes, including the steps an agent takes in them.",
+    k: "Continuous observation of agents in underwriting and claims, as one input to your operational risk management and internal control.",
+    o: "Kyde provides no underwriting, reserving or pricing figures. Claim frequencies and pricing factors for AI risks are open today.",
+  },
+  {
+    s: "Product Liability Directive (EU) 2024/2853", h: "Software as a product",
+    q: "Art. 4(1): “it includes … software”. Art. 7(2)(c): “the effect on the product of any ability to continue to learn or acquire new features after it is placed on the market”. Art. 10(2)(a): defectiveness is presumed where “the defendant fails to disclose relevant evidence pursuant to Article 9(1)”.",
+    status: "Binding law for products placed on the market after 9 December 2026 (Art. 2(1)). It protects natural persons (Art. 5) and excludes property used exclusively for professional purposes. It targets the manufacturer of the software; an insurer that only uses an agent is not the manufacturer.",
+    reading: "For insurers this is mainly an underwriting question: product liability cover for companies that build and sell AI agents.",
+    k: "A signed record of how an agent behaved after launch, and who decided what, is material a manufacturer can hand over when evidence is requested.",
+    o: "Kyde gives no figures on claim frequency or loss severity for AI products. Whether a record is accepted as evidence is for the court to decide in each case.",
+  },
+];
+
+const angles = [
+  {
+    h: "Agents you run or buy",
+    p: "Claims triage, policy servicing, underwriting support, agents from vendors. Kyde learns each agent’s normal behavior, alerts a person when it changes, and keeps the alerts, the answers and the approved Contract in one signed record per agent.",
+  },
+  {
+    h: "Agents your clients run",
+    p: "For underwriting, ongoing risk assessment and claims review of AI risks: the client sends its agents’ telemetry to Kyde, and Kyde sees how they behave without prompts or content. On Team, the client shares a redacted record with you, and anyone with the record file can check its chain. Kyde runs as a separate party, apart from the client and its agent vendors, hosted in the EU, with flat pricing per key.",
+  },
+];
+
+const faqs = [
+  { q: "Does Kyde mean we satisfy DORA, Solvency II or the EIOPA Opinion?", a: "No. Kyde gives you a record of what your agents did, what changed and who decided. Whether that meets a legal duty is for you, your auditor and your supervisor to decide. The EIOPA Opinion itself sets no new requirements." },
+  { q: "Can we price AI risk with Kyde data?", a: "Not today. Kyde supplies no claim frequencies, loss severities or pricing factors. Building them from behavioral records needs a joint analysis, and that is what we would like to do in pilots with insurers and reinsurers." },
+  { q: "What does Kyde see of our clients’ agents?", a: "Metadata: which tool, when, how often, with what outcome. Recipients arrive as salted hashes. Prompts, arguments and results stay with the client. A shared record is redacted: people appear as a pseudonym with their role, reasons as their checksum." },
+  { q: "Is Kyde an ICT third-party service provider under DORA?", a: "Yes, Kyde is one for you. DORA Art. 28 to 30 apply to your contract with Kyde. Ask us for the contract terms before Kyde supports a critical or important function." },
+  { q: "Where does stopping an agent happen?", a: "In Kyde Control, a gateway in your own network, on request. Kyde Score watches and reports in every plan; it never steps in." },
+  { q: "Is this legal advice?", a: "No. It is our reading of public texts. Read the sources yourself, and ask your counsel." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+};
+---
+
+<Base
+  title="AI agents at European insurers: EIOPA, DORA, Solvency II | Kyde"
+  description="For insurers, underwriters, actuaries and reinsurers: what the EIOPA Opinion on AI, DORA, Solvency II and the Product Liability Directive say, source by source, next to what Kyde does and what stays open."
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+  <div class="lg lg-page">
+    <SiteRail sections={nav} here={{ label: "EU insurers", href: "/eu-insurers/" }} />
+
+    <main class="lg-main">
+      <header class="lg-mast">
+        <a href="/" class="lg-word"><b>Kyde</b> Runtime Anomaly Detection &amp; Compliance</a>
+      </header>
+
+      <!-- ══════════ HERO ══════════ -->
+      <section class="lg-pre ub-hero" id="sources">
+        <p class="lg-cap">EU insurers · Underwriting, claims, reinsurance</p>
+        <h1 class="lg-h1">AI agents at European insurers.</h1>
+        <p class="ub-lead">What EIOPA, DORA, Solvency II and the Product Liability Directive say, next to what Kyde does.</p>
+        <div class="ub-hero-grid">
+          <div class="ub-intro">
+            <p>DORA asks insurers for mechanisms “to promptly detect anomalous activities”. The EIOPA Opinion on AI names “model drift”. Neither text speaks of AI agents, and this page keeps their words apart from our reading.</p>
+            <p>It is written for insurers, cyber and AI underwriters, actuaries and reinsurers. Looking for cover for your own agents? See <a href="/ai-agent-insurance/">AI agent insurance</a>.</p>
+          </div>
+          <figure class="ub-read" aria-label="How to read the sources">
+            <figcaption><span>How to read the sources</span><span>Our reading</span></figcaption>
+            <dl>
+              {read.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
+            </dl>
+            <p class="ub-src"><a href={EIOPA} rel="noopener">EIOPA Opinion</a> · <a href={DORA} rel="noopener">DORA</a> · <a href={SII} rel="noopener">Solvency II</a> · <a href={PLD} rel="noopener">PLD</a></p>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════ § 1 TWO KINDS OF AGENTS ══════════ -->
+      <section class="lg-sec" id="angles">
+        <h2 class="lg-h2"><span class="lg-par">§ 1 · Two kinds of agents</span>Your own, and your clients’.</h2>
+        <dl class="eu-angles">
+          {angles.map((a) => (<div><dt>{a.h}</dt><dd>{a.p}</dd></div>))}
+        </dl>
+      </section>
+
+      <!-- ══════════ § 2 SOURCE BY SOURCE ══════════ -->
+      <section class="lg-sec" id="rows">
+        <h2 class="lg-h2"><span class="lg-par">§ 2 · Source by source</span>The texts next to Kyde.</h2>
+        <p class="lg-small">Text in quotation marks is from the source; the rest is our summary. “Status” says what kind of text it is. “Our reading” is how we apply it to AI agents. “Kyde” says what the product does. “Open” says what it does not do.</p>
+        <ol class="ub-rows">
+          {rows.map((r) => (
+            <li class="ub-row">
+              <div class="ub-sec">
+                <p class="lg-cap">{r.s}</p>
+                <h3>{r.h}</h3>
+              </div>
+              <div class="ub-main">
+                <p class="ub-q">{r.q}</p>
+                <dl class="eu-meta">
+                  <div><dt>Status</dt><dd>{r.status}</dd></div>
+                  <div><dt>Our reading</dt><dd>{r.reading}</dd></div>
+                </dl>
+                <div class="ub-pair">
+                  <div><p class="ub-k">Kyde</p><p>{r.k}</p></div>
+                  <div class="ub-open"><p class="ub-k">Open</p><p>{r.o}</p></div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- ══════════ § 3 WHERE TO START ══════════ -->
+      <section class="lg-sec" id="start-here">
+        <div class="lg-feature">
+          <h2 class="lg-h2"><span class="lg-par">§ 3 · Where to start</span>One agent, one record.</h2>
+          <div class="lg-body">
+            <p>Pick one agent in a claims or underwriting process, or one client willing to share telemetry. Enter its test runs as a Contract, approve it, and watch production against it. Every alert, every answer and every new approval lands in the agent’s record.</p>
+            <p>Claim frequencies and pricing factors for AI risks do not exist yet. We would like to work them out with insurers and reinsurers in joint pilots.</p>
+            <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start the 14-day demo &rarr;</a> <a href="/record/" class="lg-btn">The Kyde Record</a> <a href="/verify/" class="lg-btn">Check a record</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════ FAQ ══════════ -->
+      <section class="lg-sec" id="faq">
+        <h2 class="lg-h2"><span class="lg-par">Questions</span>Questions insurers may ask.</h2>
+        <div class="ub-faq">
+          {faqs.map(({ q, a }) => (
+            <details><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
+        <p class="ub-aside">Sources, each read in the original on 23 December 2026: <a href={EIOPA} rel="noopener">EIOPA Opinion on AI governance and risk management</a> (EIOPA-BoS-25-360, 6 August 2025), <a href={DORA} rel="noopener">Regulation (EU) 2022/2554 (DORA)</a>, <a href={SII} rel="noopener">Directive 2009/138/EC (Solvency II)</a> with <a href={SII_2025} rel="noopener">Directive (EU) 2025/2</a>, <a href={PLD} rel="noopener">Directive (EU) 2024/2853</a>. Quotes as published; summaries and readings are ours. Not legal advice.</p>
+      </section>
+    </main>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .lg-page .lg-body a.lg-btn { text-decoration: none; }
+  .lg-page .lg-body a.lg-btn-ink { color: var(--paper); }
+  .ub-lead { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.2; color: var(--ink-2); margin: 18px 0 0; max-width: 30ch; }
+  .ub-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
+  .lg-page .ub-intro p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 14px; max-width: 44ch; }
+  .ub-intro a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ub-read { margin: 0; border: 1px solid var(--ink); background: var(--paper); }
+  .ub-read figcaption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .75rem; padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+  .ub-read figcaption span:last-child { color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; font-size: .6875rem; }
+  .ub-read dl { margin: 0; }
+  .ub-read dl div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+  .ub-read dl div:first-child { border-top: 0; }
+  .ub-read dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .ub-read dd { margin: 0; font-size: .9375rem; line-height: 1.45; }
+  .lg-page .ub-src { margin: 0; padding: 10px 14px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); max-width: none; }
+  .ub-src a, .ub-aside a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  .eu-angles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 48px); margin: 0; }
+  .eu-angles div { border-top: 1px solid var(--ink); padding: 16px 0 8px; }
+  .eu-angles dt { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 8px; }
+  .eu-angles dd { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+
+  .ub-rows { list-style: none; margin: 0; padding: 0; }
+  .ub-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: clamp(20px, 3vw, 48px); border-top: 1px solid var(--rule); padding: 24px 0 28px; }
+  .ub-row:first-child { border-top-color: var(--ink); }
+  .ub-sec h3 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.2; margin: 8px 0 0; }
+  .lg-page .ub-q { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.4; margin: 0 0 14px; max-width: 60ch; }
+  .eu-meta { margin: 0 0 18px; max-width: 72ch; }
+  .eu-meta div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+  .eu-meta dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+  .eu-meta dd { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+  .ub-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); }
+  .lg-page .ub-pair p { font-size: 1rem; line-height: 1.5; color: var(--ink-2); margin: 0; max-width: none; }
+  .lg-page .ub-pair .ub-k { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 0 0 6px; }
+  .lg-page .ub-open .ub-k { color: var(--ink-3); }
+  .ub-pair > div { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .ub-pair > .ub-open { border-top-color: var(--rule); }
+
+  .ub-faq details { border-top: 1px solid var(--rule); }
+  .ub-faq details:last-child { border-bottom: 1px solid var(--rule); }
+  .ub-faq summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; padding: 16px 0; list-style: none; }
+  .ub-faq summary::-webkit-details-marker { display: none; }
+  .ub-faq summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--ink-3); }
+  .ub-faq details[open] summary::after { content: "−"; }
+  .lg-page .ub-faq p { margin: 0 0 18px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); max-width: 62ch; }
+  .lg-page .ub-aside { margin: 18px 0 0; font-size: .9375rem; color: var(--ink-3); max-width: 62ch; }
+
+  @media (max-width: 1000px) {
+    .ub-hero-grid, .ub-row, .eu-angles { grid-template-columns: minmax(0, 1fr); }
+    .ub-row { gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    .ub-pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .ub-read dl div, .eu-meta div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>
