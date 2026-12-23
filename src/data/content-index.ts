@@ -636,7 +636,8 @@ export const CARD_ONLY: IndexEntry[] = [
     href: "/verify/",
     kind: "Page · Verify",
     summary: "Check a Kyde Record file in the browser.",
-  },  {
+  },
+  {
     title: "AI agents at European insurers",
     href: "/eu-insurers/",
     kind: "Page · EU insurers",

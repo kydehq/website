@@ -58,7 +58,7 @@ const rows = [
     q: "“These metrics should support ongoing monitoring and enable the timely identification and remediation of issues such as model drift or data degradation.”",
     status: "Not binding. The metrics meant here are performance metrics such as accuracy, recall and fairness, so model quality.",
     reading: "For an agent, drift also shows in behavior: other tools, other recipients, a different model, more calls for the same work.",
-    k: "Kyde learns each agent’s normal behavior and scores every run against it. Separately, it compares every tool call with the approved Contract, the validated baseline. A model switch, a new tool or a new recipient is flagged with the reason in plain words.",
+    k: "Kyde learns each agent’s normal behavior and scores every run against it. Separately, it compares every tool call with the approved Contract, the validated baseline. The Contract does not change the learned score. A new tool or a new recipient is flagged with the reason in plain words. A model switch is detected on the second run on the new model and reported once the new model has stayed for 24 hours; single runs and silent vendor updates under the same model name do not trigger it.",
     o: "Kyde does not compute accuracy, recall or fairness. That measurement stays with you.",
   },
   {
@@ -74,7 +74,7 @@ const rows = [
     q: "“undertakings should keep appropriate records of the training and testing data and the modelling methodologies to enable their reproducibility and traceability.” Annex I: “Integration into IT infrastructure … document any significant changes that could eventually take place”.",
     status: "Not binding, risk-based. EIOPA cites Art. 258(1)(i) of Delegated Regulation 2015/35 for records.",
     reading: "For an agent, the significant changes include a new model, a new prompt, new permissions and new tools.",
-    k: "A Contract records the test runs before go-live: scenario, tools, pass or fail and the SHA-256 of each test report, entered by form or sent as JSON. The form hashes the report in your browser; the file never leaves your machine. A person approves the Contract as a version: who, when, with which evidence. A tool outside the Contract, a model switch or a reported prompt or permission change leads to a recommended re-validation in the record.",
+    k: "A Contract records the test runs before go-live: scenario, tools, pass or fail and the SHA-256 of each test report. In the dashboard, the key’s owner enters one run per form, and the form hashes the report in the browser, so the file never leaves your machine. Several runs, or prompt and permission fingerprints, go in as JSON in the same owner session. Once every run has passed, the owner approves the Contract as a version: who, when, with which evidence. The Contract stays separate from what Kyde learned and does not change the learned score. A tool outside the Contract, a model switch under the 24-hour rule, or a reported change to the prompt, the permissions or the tool list leads to a recommended re-validation in the record.",
     o: "Kyde stores no training data and no modelling methodology, and it does not check what a test report says. The reports stay with you.",
   },
   {
@@ -98,7 +98,7 @@ const rows = [
     q: "“Financial entities shall record all ICT-related incidents and significant cyber threats.”",
     status: "Binding law. It concerns ICT-related incidents.",
     reading: "A change in an agent’s behavior is not by itself an incident. It can be the first sign of one.",
-    k: "Each deviation and each human answer to it is an entry in the agent’s signed record, with when it happened, when Kyde saw it, the person, their role and the reason. You can take these entries into your incident file and export them as JSON or OSCAL.",
+    k: "Each deviation and each human answer to it is an entry in the agent’s signed record, with two times (when it happened and when Kyde saw it), a pseudonym for the person declared in Kyde (names stay in your account), their declared role and the checksum of the reason. You can take these entries into your incident file and export them as JSON or OSCAL.",
     o: "Classifying incidents (Art. 18) and reporting them (Art. 19) are outside Kyde.",
   },
   {
@@ -106,8 +106,8 @@ const rows = [
     q: "Art. 28(1)(a): financial entities “shall, at all times, remain fully responsible for compliance”. Art. 30(3)(e): for services supporting critical or important functions, the contract includes “the right to monitor, on an ongoing basis, the ICT third-party service provider’s performance”.",
     status: "Binding law. It applies to your ICT third-party service providers, and Kyde is one.",
     reading: "These duties apply to your contract with Kyde, as with any other ICT provider.",
-    k: "Kyde runs apart from your agents and their vendors. Anyone holding a record file can check its chain in the browser at kyde.com/verify, without a Kyde account; nothing is sent to Kyde.",
-    o: "This page does not describe Kyde’s contract terms under Art. 30. Ask us for them before Kyde supports a critical or important function.",
+    k: "Kyde runs apart from your agents and their vendors. Anyone holding a record file can check its chain in the browser at <a href=\"/verify/\">kyde.com/verify</a>, without a Kyde account; nothing is sent to Kyde.",
+    o: "Kyde agrees terms under Art. 30 per contract. Talk to us before Kyde supports a critical or important function.",
   },
   {
     s: "Solvency II, Art. 44 and 46", h: "Risk management and internal control",
@@ -134,15 +134,15 @@ const angles = [
   },
   {
     h: "Agents your clients run",
-    p: "For underwriting, ongoing risk assessment and claims review of AI risks: the client sends its agents’ telemetry to Kyde, and Kyde sees how they behave without prompts or content. On Team, the client shares a redacted record with you, and anyone with the record file can check its chain. Kyde runs as a separate party, apart from the client and its agent vendors, hosted in the EU, with flat pricing per key.",
+    p: "For underwriting, ongoing risk assessment and claims review of AI risks: the client sends its agents’ telemetry to Kyde, and Kyde sees how they behave without prompts or content. On Team, the client shares a redacted record with you: the agent’s name, tool names, times and scores stay visible, people appear as a pseudonym with their role, reasons as their checksum. A record that still contains an email address is not shown, and private control IDs hide the chain in the shared view. Kyde runs as a separate party, apart from the client and its agent vendors, hosted in the EU, within fixed limits per key.",
   },
 ];
 
 const faqs = [
   { q: "Does Kyde mean we satisfy DORA, Solvency II or the EIOPA Opinion?", a: "No. Kyde gives you a record of what your agents did, what changed and who decided. Whether that meets a legal duty is for you, your auditor and your supervisor to decide. The EIOPA Opinion itself sets no new requirements." },
   { q: "Can we price AI risk with Kyde data?", a: "Not today. Kyde supplies no claim frequencies, loss severities or pricing factors. Building them from behavioral records needs a joint analysis, and that is what we would like to do in pilots with insurers and reinsurers." },
-  { q: "What does Kyde see of our clients’ agents?", a: "Metadata: which tool, when, how often, with what outcome. Recipients arrive as salted hashes. Prompts, arguments and results stay with the client. A shared record is redacted: people appear as a pseudonym with their role, reasons as their checksum." },
-  { q: "Is Kyde an ICT third-party service provider under DORA?", a: "Yes, Kyde is one for you. DORA Art. 28 to 30 apply to your contract with Kyde. Ask us for the contract terms before Kyde supports a critical or important function." },
+  { q: "What does Kyde see of our clients’ agents?", a: "Metadata: which tool, when, how often, with what outcome. Recipients arrive as salted hashes. Prompts, arguments and results stay with the client. A shared record is redacted: the agent’s name, tool names, times and scores stay visible; people appear as a pseudonym with their role, reasons as their checksum. A record that contains an email address is held back, and private control IDs hide the chain." },
+  { q: "Is Kyde an ICT third-party service provider under DORA?", a: "Yes, Kyde is one for you. DORA Art. 28 to 30 apply to your use of Kyde as an ICT third-party service provider, with Art. 30 governing the contract. Kyde agrees terms under Art. 30 per contract. Talk to us before Kyde supports a critical or important function." },
   { q: "Where does stopping an agent happen?", a: "In Kyde Control, a gateway in your own network, on request. Kyde Score watches and reports in every plan; it never steps in." },
   { q: "Is this legal advice?", a: "No. It is our reading of public texts. Read the sources yourself, and ask your counsel." },
 ];
@@ -214,8 +214,8 @@ const faqSchema = {
                   <div><dt>Our reading</dt><dd>{r.reading}</dd></div>
                 </dl>
                 <div class="ub-pair">
-                  <div><p class="ub-k">Kyde</p><p>{r.k}</p></div>
-                  <div class="ub-open"><p class="ub-k">Open</p><p>{r.o}</p></div>
+                  <div><p class="ub-k">Kyde</p><p set:html={r.k} /></div>
+                  <div class="ub-open"><p class="ub-k">Open</p><p set:html={r.o} /></div>
                 </div>
               </div>
             </li>
@@ -229,8 +229,8 @@ const faqSchema = {
           <h2 class="lg-h2"><span class="lg-par">§ 3 · Where to start</span>One agent, one record.</h2>
           <div class="lg-body">
             <p>Pick one agent in a claims or underwriting process, or one client willing to share telemetry. Enter its test runs as a Contract, approve it, and watch production against it. Every alert, every answer and every new approval lands in the agent’s record.</p>
-            <p>Claim frequencies and pricing factors for AI risks do not exist yet. We would like to work them out with insurers and reinsurers in joint pilots.</p>
-            <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start the 14-day demo &rarr;</a> <a href="/record/" class="lg-btn">The Kyde Record</a> <a href="/verify/" class="lg-btn">Check a record</a></p>
+            <p>Kyde supplies no claim frequencies or pricing factors for AI risks. We would like to work them out with insurers and reinsurers in joint pilots: <a href="mailto:hello@kyde.com">hello@kyde.com</a>.</p>
+            <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start the 14-day demo &rarr;</a> <a href="/record/" class="lg-btn">The Kyde Record</a> <a href="/verify/" class="lg-btn">Check a record</a> <a href="mailto:hello@kyde.com?subject=Pilot%20for%20insurers" class="lg-btn">Pilot: hello@kyde.com</a></p>
           </div>
         </div>
       </section>
@@ -288,6 +288,7 @@ const faqSchema = {
   .lg-page .ub-open .ub-k { color: var(--ink-3); }
   .ub-pair > div { border-top: 1px solid var(--ink); padding-top: 10px; }
   .ub-pair > .ub-open { border-top-color: var(--rule); }
+  .ub-pair a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
   .ub-faq details { border-top: 1px solid var(--rule); }
   .ub-faq details:last-child { border-bottom: 1px solid var(--rule); }

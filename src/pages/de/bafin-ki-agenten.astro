@@ -57,7 +57,7 @@ const rows = [
     q: "„eine lückenlose Protokollierung von KI-Entscheidungen, Modellversionen und Trainingsdaten (soweit datenschutzrechtlich zulässig) vorzusehen. Für KI-Systeme, die kritische oder wichtige Funktionen unterstützen, ist die Definition von Schwellenwerten und Indikatoren für Fehlverhalten vorteilhaft.“",
     status: "Nicht verbindlich. Verweist auf Art. 10 Abs. 1 UAbs. 2 in Verbindung mit Abs. 2 DORA.",
     reading: "Für einen Agenten gehören dazu seine Aufrufe, die Modellversion, auf der er läuft, und die Entscheidungen von Menschen über seine Abweichungen.",
-    k: "Jede Abweichung und jede Antwort eines Menschen steht als Eintrag im signierten Record des Agenten, mit Zeitpunkt, Person, Rolle und Grund. Kyde erkennt Modellwechsel. Die Bänder des Scores dienen als Schwellen.",
+    k: "Jede Abweichung und jede Antwort eines Menschen steht als Eintrag im signierten Record des Agenten, mit zwei Zeitpunkten (wann sie auftrat und wann Kyde sie sah), einem Pseudonym für die in Kyde angegebene Person (Klarnamen bleiben im Konto), ihrer angegebenen Rolle und der Prüfsumme des Grunds. Kyde erkennt einen Modellwechsel beim zweiten Lauf auf dem neuen Modell und meldet ihn, wenn das neue Modell 24 Stunden geblieben ist; einzelne Läufe und stille Anbieter-Updates unter gleichem Modellnamen lösen ihn nicht aus. Die Bänder des Scores dienen als Schwellen.",
     o: "Kyde protokolliert keine Entscheidungsinhalte und keine Trainingsdaten, nur Metadaten. Eine lückenlose Protokollierung deckt Kyde allein nicht ab.",
   },
   {
@@ -89,7 +89,7 @@ const rows = [
     q: "„In der praktischen Anwendung müssen Algorithmen laufend validiert werden, um die Funktionalität und Abweichungen anhand von festgelegten Parametern zu überprüfen und ggf. Anpassungen vorzunehmen.“ Dazu: „der Algorithmus muss vor weiteren Einsätzen zunächst erneut intensiv validiert werden.“",
     status: "Nicht verbindlich. Abschnitt „Laufende Validierung, übergeordnete Evaluation und entsprechende Anpassung“.",
     reading: "Die festgelegten Parameter eines Agenten sind seine geprüften Werkzeuge, sein Modell und seine Prompt- und Rechte-Fassung.",
-    k: "Ein Contract hält die Testläufe vor dem Start fest: Szenario, Werkzeuge, bestanden oder nicht und die SHA-256-Prüfsumme des Testberichts, per Formular oder als JSON. Das Formular berechnet die Prüfsumme im Browser, die Datei verlässt den Rechner nicht. Ein Mensch gibt den Contract als Version frei, mit wer, wann und welchem Beleg. Bei einem Werkzeug außerhalb des Contract, einem Modellwechsel oder einer gemeldeten Prompt- oder Rechteänderung empfiehlt Kyde eine erneute Prüfung; die freigegebene Version bleibt aktiv, bis ein Mensch eine neue freigibt.",
+    k: "Ein Contract hält die Testläufe vor dem Start fest: Szenario, Werkzeuge, bestanden oder nicht und die SHA-256-Prüfsumme des Testberichts. Im Dashboard trägt der Inhaber des Keys je Formular einen Lauf ein; das Formular berechnet die Prüfsumme im Browser, die Datei verlässt den Rechner nicht. Mehrere Läufe oder Fingerabdrücke von Prompt und Rechten gibt er als JSON in derselben Sitzung ein. Erst wenn alle Läufe bestanden sind, gibt er den Contract als Version frei, mit wer, wann und welchem Beleg. Der Contract steht getrennt vom Gelernten und ändert den Lernscore nicht. Bei einem Werkzeug außerhalb des Contract, einem Modellwechsel nach der 24-Stunden-Regel oder einer gemeldeten Änderung an Prompt, Rechten oder Werkzeugliste empfiehlt Kyde eine erneute Prüfung; die freigegebene Version bleibt aktiv, bis ein Mensch eine neue freigibt.",
     o: "Kyde validiert den fachlichen Inhalt der Tests nicht selbst. Das bleibt beim Betreiber.",
   },
   {
@@ -105,8 +105,8 @@ const rows = [
     q: "„Ausgelagerte oder fremdbezogene IKT-Dienstleistungen gemäß Art. 3 Nr. 21 DORA, die dem IKT-Drittparteienrisikomanagement gemäß Art. 28-30 DORA unterliegen, fallen nicht in den Anwendungsbereich des AT 9.“",
     status: "Verwaltungsvorschrift, Erläuterung zu AT 9 Tz. 1.",
     reading: "Für einen IKT-Dienst wie Kyde gelten bei Banken DORA Art. 28 bis 30, nicht AT 9.",
-    k: "Kyde ist IKT-Drittdienstleister seiner Kunden und läuft getrennt von deren Agenten und Anbietern. Wer eine Record-Datei hat, prüft ihre Kette im Browser auf kyde.com/verify, ohne Kyde-Konto; dabei wird nichts an Kyde gesendet.",
-    o: "Diese Seite beschreibt Kydes Vertragsbedingungen nach DORA Art. 30 nicht. Fragen Sie danach, bevor Kyde eine kritische oder wichtige Funktion unterstützt. Für Versicherer gilt die MaGo, die diese Seite nicht behandelt.",
+    k: "Kyde ist IKT-Drittdienstleister seiner Kunden und läuft getrennt von deren Agenten und Anbietern. Wer eine Record-Datei hat, prüft ihre Kette im Browser auf <a href=\"/verify/\">kyde.com/verify</a>, ohne Kyde-Konto; dabei wird nichts an Kyde gesendet.",
+    o: "Vertragsbedingungen nach Art. 30 vereinbart Kyde je Vertrag. Sprechen Sie uns an, bevor Kyde eine kritische oder wichtige Funktion unterstützt. Für Versicherer gilt die MaGo, die diese Seite nicht behandelt.",
   },
 ];
 
@@ -177,8 +177,8 @@ const faqSchema = {
                   <div><dt>Unsere Lesart</dt><dd>{r.reading}</dd></div>
                 </dl>
                 <div class="ub-pair">
-                  <div><p class="ub-k">Kyde</p><p>{r.k}</p></div>
-                  <div class="ub-open"><p class="ub-k">Offen</p><p>{r.o}</p></div>
+                  <div><p class="ub-k">Kyde</p><p set:html={r.k} /></div>
+                  <div class="ub-open"><p class="ub-k">Offen</p><p set:html={r.o} /></div>
                 </div>
               </div>
             </li>
@@ -200,7 +200,7 @@ const faqSchema = {
 
       <!-- ══════════ FRAGEN ══════════ -->
       <section class="lg-sec" id="fragen">
-        <h2 class="lg-h2"><span class="lg-par">Fragen</span>Häufige Fragen.</h2>
+        <h2 class="lg-h2"><span class="lg-par">Fragen</span>Fragen, die Banken und Versicherer stellen könnten.</h2>
         <div class="ub-faq">
           {faqs.map(({ q, a }) => (
             <details><summary>{q}</summary><p>{a}</p></details>
@@ -245,6 +245,7 @@ const faqSchema = {
   .lg-page .ub-open .ub-k { color: var(--ink-3); }
   .ub-pair > div { border-top: 1px solid var(--ink); padding-top: 10px; }
   .ub-pair > .ub-open { border-top-color: var(--rule); }
+  .ub-pair a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
   .ub-faq details { border-top: 1px solid var(--rule); }
   .ub-faq details:last-child { border-bottom: 1px solid var(--rule); }
