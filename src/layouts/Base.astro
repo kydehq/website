@@ -1,6 +1,6 @@
 ---
 import { alternatesFor, localeOf } from "../data/locales";
-import { entryForPath, ogSlug, FALLBACK_CARDS, OG_VERSION } from "../data/content-index";
+import { entryForPath, ogSlug, cardText, FALLBACK_CARDS, OG_VERSION } from "../data/content-index";
 import "../styles/global.css";
 import "@fontsource-variable/schibsted-grotesk";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -44,7 +44,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 const indexed = entryForPath(Astro.url.pathname);
 const fallback = FALLBACK_CARDS[localeOf(Astro.url.pathname) === "de" ? "de" : "en"];
 const cardPath = image ?? `/og/${indexed ? ogSlug(indexed.href) : fallback.slug}.png?v=${OG_VERSION}`;
-const cardAlt = image ? "Kyde" : indexed ? indexed.title : `Kyde: ${fallback.title}`;
+const card = indexed ? cardText(indexed) : undefined;
+const cardAlt = image ? "Kyde" : card ? [card.title, card.sub].filter(Boolean).join(". ") : `Kyde: ${fallback.title}`;
 
 // Language and its counterparts come from the URL and one shared table, not
 // from per-page props, so a page cannot claim a counterpart that does not

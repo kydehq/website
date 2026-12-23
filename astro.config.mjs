@@ -50,11 +50,11 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png?v=4' } },
         // Link preview card for every docs page, drawn by src/pages/og/[slug].png.ts.
         // Keep ?v= in step with OG_VERSION in src/data/content-index.ts.
-        { tag: 'meta', attrs: { property: 'og:image', content: 'https://kyde.com/og/docs.png?v=2' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://kyde.com/og/docs.png?v=3' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Kyde Documentation' } },
-        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://kyde.com/og/docs.png?v=2' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://kyde.com/og/docs.png?v=3' } },
         // Umami Cloud, same as Base.astro
         { tag: 'script', attrs: { defer: true, src: 'https://cloud.umami.is/script.js', 'data-website-id': 'f4e58da4-64fd-473c-9f90-29179942dd4d' } },
       ],

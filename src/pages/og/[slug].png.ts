@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { readFileSync } from "node:fs";
 import satori from "satori";
 import sharp from "sharp";
-import { CARD_PAGES, FALLBACK_CARDS, ogSlug } from "../../data/content-index";
+import { CARD_PAGES, FALLBACK_CARDS, cardText, ogSlug } from "../../data/content-index";
 
 // One card image per page, drawn at build time and written as a static PNG.
 // Uses the warm paper & ink ledger style of kyde.com (#F6F4EF / #141413).
@@ -36,7 +36,7 @@ export function getStaticPaths() {
   return [
     ...CARD_PAGES.map((entry) => ({
       params: { slug: ogSlug(entry.href) },
-      props: { title: entry.title, kind: entry.kind },
+      props: { ...cardText(entry), kind: entry.kind },
     })),
     ...Object.values(FALLBACK_CARDS).map(({ slug, title, kind }) => ({
       params: { slug },
@@ -46,7 +46,7 @@ export function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, kind } = props as { title: string; kind: string };
+  const { title, kind, sub } = props as { title: string; kind: string; sub?: string };
   const size = titleSize(title);
 
   const svg = await satori(
@@ -140,6 +140,24 @@ export const GET: APIRoute = async ({ props }) => {
               },
               title,
             ),
+            ...(sub
+              ? [
+                  el(
+                    "div",
+                    {
+                      display: "flex",
+                      fontFamily: "Schibsted Grotesk",
+                      fontWeight: 500,
+                      fontSize: 30,
+                      lineHeight: 1.3,
+                      color: INK2,
+                      marginTop: 26,
+                      maxWidth: 980,
+                    },
+                    sub,
+                  ),
+                ]
+              : []),
           ],
         ),
 

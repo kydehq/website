@@ -646,12 +646,24 @@ export const CARD_PAGES: IndexEntry[] = [...ALL_ENTRIES, ...DE_PAGES, ...CARD_ON
 // /og/<slug>.png like the rest; no page lives at /kyde/ or /kyde-de/.
 export const FALLBACK_CARDS = {
   en: { slug: "kyde", title: "Runtime Anomaly Detection for AI Agents", kind: "kyde.com" },
-  de: { slug: "kyde-de", title: "Anomalieerkennung für KI-Agenten zur Laufzeit", kind: "kyde.com · Deutsch" },
+  de: { slug: "kyde-de", title: "Ungewöhnliches Verhalten von KI-Agenten erkennen", kind: "kyde.com · Deutsch" },
 } as const;
+
+// Card text that differs from the index title, keyed by href. The index keeps
+// the page's own title for search and agents; the card carries a headline
+// written for a feed (Joerg via t39, 23.12.2026). `sub` is an optional second
+// line under the headline, set only once it is approved.
+export const CARD_TEXT: Record<string, { title: string; sub?: string }> = {
+  "/": { title: "Spot unusual AI agent behavior" },
+};
+
+/** Title and optional second line drawn on a page's card. */
+export const cardText = (entry: IndexEntry): { title: string; sub?: string } =>
+  CARD_TEXT[entry.href] ?? { title: entry.title };
 
 // Bumped whenever the cards change, so X and LinkedIn fetch them again instead
 // of showing the copy they cached for the old URL (about a week on X).
-export const OG_VERSION = 2;
+export const OG_VERSION = 3;
 
 // A path becomes a filename: "/" is home, everything else flattens its slashes.
 // Kept trivial and reversible on purpose — the card for a page has to be
