@@ -10,6 +10,14 @@
 // The collector keeps only tool name, MCP session, agent ID, status and a
 // salted recipient hash: no args digest (so no loop count) and no model name
 // (so no model change) on this path. Claims 4, 5, 11, 25, 33, 34.
+// Precision after the codex-2 review (t50 23.12.2026), checked against Score
+// origin/main: the collector deletes span events, status message, resource and
+// scope attributes and every span attribute outside its list; span links and
+// trace state are not touched (no statement for them), so the page says so.
+// evidence.py keeps an alarm unsigned when the signing key is unavailable.
+// call_records has no unique key per span, so a retried batch counts twice.
+// KYDE_LISTEN defaults to 127.0.0.1:4318; GET /score/v0/status answers 403
+// for an unknown key.
 import Base from "../../layouts/Base.astro";
 import SiteRail from "../../components/SiteRail.astro";
 import Footer from "../../components/Footer.astro";
@@ -32,15 +40,37 @@ frontendPolicies:
         has(mcp.tool.result) && mcp.tool.result != null ?
         (has(mcp.tool.result.isError) && mcp.tool.result.isError ? "true" : "false") : "unknown"`;
 
-const envLines = `export KYDE_INGEST=https://score.kyde.com
-export KYDE_KEY=<your-key>
-export KYDE_SALT=$(openssl rand -hex 32)   # create once, keep it, never change it
-export KYDE_LISTEN=0.0.0.0:4318           # inside your private container network; do not publish this port (use 127.0.0.1:4318 on shared localhost)`;
+const saltLines = `# Once: store your key and create the salt. Keep both files.
+mkdir -p ~/.kyde && chmod 700 ~/.kyde
+cat > ~/.kyde/key            # paste the key, press Enter, then Ctrl-D
+test -s ~/.kyde/salt || openssl rand -hex 32 > ~/.kyde/salt
+chmod 600 ~/.kyde/key ~/.kyde/salt`;
+
+const envLines = `# On every start: the same key and the same salt.
+export KYDE_INGEST=https://score.kyde.com
+export KYDE_KEY="$(cat ~/.kyde/key)"
+export KYDE_SALT="$(cat ~/.kyde/salt)"
+# KYDE_LISTEN defaults to 127.0.0.1:4318. Set 0.0.0.0:4318 only inside a
+# private container network, and do not publish that port.
+
+# Check the key before you start the Collector:
+curl -fsS -H "x-kyde-key: $KYDE_KEY" "$KYDE_INGEST/score/v0/status" && echo "key ok"
+# HTTP 403: the key is mistyped, revoked or expired.`;
+
+const debugYaml = `# debug.yaml, local check only: pass it as a second --config after
+# collector.yaml. It prints what would leave and sends nothing to Kyde.
+exporters:
+  debug:
+    verbosity: detailed
+service:
+  pipelines:
+    traces:
+      exporters: [debug]`;
 
 const fields = [
   ["Tool", "gen_ai.tool.name", "Which MCP tool was called"],
   ["Run", "mcp.session.id", "Calls of one MCP session belong to one run"],
-  ["Agent", "jwt.sub, else agentgateway.user", "Becomes the agent's name in Kyde"],
+  ["Agent", "jwt.sub, else agentgateway.user", "Becomes the agent's name in Kyde, so it has to be a technical ID"],
   ["Outcome", "kyde.error from the MCP result", "Tool errors count even when HTTP says 200"],
   ["Recipient", "SHA-256 of salt and the \"to\" argument", "A new recipient is visible, the address stays with you"],
 ];
@@ -53,8 +83,8 @@ const sees = [
 ];
 
 const faqs = [
-  { q: "Does Kyde block or stop calls through agentgateway?", a: "No. On this path Kyde reads the gateway's traces after the calls. It alerts a person and keeps a signed record. Any blocking stays with agentgateway's own policies." },
-  { q: "Does Kyde see prompts, tool arguments or results?", a: "No. The Collector keeps tool name, MCP session, agent ID, outcome and a salted recipient hash, and drops everything else before it leaves your network." },
+  { q: "Does Kyde block or stop calls through agentgateway?", a: "No. On this path Kyde reads the gateway's traces after the calls. It alerts a person and records the alert and the answer. Any blocking stays with agentgateway's own policies." },
+  { q: "Does Kyde see prompts, tool arguments or results?", a: "Not with this Collector configuration. Before export it deletes span events, the status message, all resource and scope attributes and every span attribute except tool name, MCP session, agent ID and the salted recipient hash; the outcome stays as the span status code. Standard trace and span IDs, timing, span links and trace state pass through unchanged. Tool names and session IDs go to Kyde as they are, so keep them technical." },
   { q: "Does Kyde count loops on this path?", a: "No. Kyde counts loops from a hash of the call arguments, which this Collector does not send. New tools, new recipients, shifts in the tool mix and errors are covered." },
   { q: "Which agentgateway version did you test?", a: `agentgateway v1.8.1, with Kyde v0.13.8, on ${TESTED}: a scripted test agent and a test MCP server, 7 calls in 2 MCP sessions, two tool errors behind HTTP 200, and salted recipient hashes.` },
 ];
@@ -106,7 +136,7 @@ const nav = [
         <p class="lg-cap"><a href="/integrations/">Integrations</a> · Tested {TESTED} with agentgateway v1.8.1</p>
         <h1 class="lg-h1">agentgateway with Kyde.</h1>
         <div class="lg-prose">
-          <p><a href="https://agentgateway.dev/">agentgateway</a> routes your agents' MCP traffic. Its traces go to an OpenTelemetry Collector in your network, and the Collector hands Kyde only what Kyde needs: which tool, which session, which agent, and whether it worked. Kyde learns each agent's normal work, alerts a person when an agent leaves it, and writes every alert and every answer into a signed record you can check offline.</p>
+          <p><a href="https://agentgateway.dev/">agentgateway</a> routes your agents' MCP traffic. Its traces go to an OpenTelemetry Collector in your network, and the Collector hands Kyde only what Kyde needs: which tool, which session, which agent, and whether it worked. Kyde learns each agent's normal work, alerts a person when an agent leaves it, and writes the alert and the person's answer into the agent's record. With signing active, these entries are signed and can be checked offline.</p>
           <p>Kyde only observes on this path. It does not block, stop or pause a call, and it does not sit between the gateway and your MCP servers.</p>
         </div>
       </section>
@@ -116,12 +146,12 @@ const nav = [
         <dl class="ag-grid">
           {sees.map((s) => (<div><dt>{s.h}</dt><dd>{s.p}</dd></div>))}
         </dl>
-        <p class="lg-small">An alert goes to a person by mail, webhook or Slack, with the reason in plain words. It becomes an entry in the agent's <a href="/record/">signed record</a>, and so does every answer to it.</p>
+        <p class="lg-small">An alert goes to a person by mail, webhook or Slack, with the reason in plain words. It becomes an entry in the agent's <a href="/record/">record</a>, and so does the answer to it. Entries are signed when signing is active. If the signing key cannot be loaded, Kyde keeps the alert without a signature, so scoring and the alert do not wait on signing.</p>
       </section>
 
       <section class="lg-sec" id="fields">
         <h2 class="lg-h2"><span class="lg-par">§ 2</span>What reaches Kyde.</h2>
-        <p class="lg-small">Five application-level fields per MCP tool call (alongside standard OpenTelemetry trace IDs and timing). Prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
+        <p class="lg-small">Five application-level fields per MCP tool call. Next to them: the standard OpenTelemetry trace and span IDs, start and end time, span kind and status code, and any span links or trace state, which the Collector passes on unchanged. The Collector deletes span events, the status message, all resource and scope attributes and every other span attribute, so prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
         <table class="ag-table">
           <thead><tr><th scope="col">Field</th><th scope="col">Taken from</th><th scope="col">Why</th></tr></thead>
           <tbody>
@@ -134,15 +164,19 @@ const nav = [
         <h2 class="lg-h2"><span class="lg-par">§ 3</span>Set it up.</h2>
         <ol class="ag-steps">
           <li>
-            <p><b>Name each agent.</b> Give every agent its own JWT subject at the gateway, as a technical ID such as <code>billing-agent</code>. It becomes the agent's name in Kyde. Never use an email address. The name grants no rights.</p>
+            <p><b>Name each agent.</b> Give every agent its own JWT subject at the gateway, as a technical ID such as <code>billing-agent</code>, and check the token on the route with agentgateway's <code>jwtAuth</code> in <code>mode: strict</code>, so <code>jwt.sub</code> is verified. It becomes the agent's name in Kyde. The name grants no rights. Without <code>jwt.sub</code> the Collector falls back to <code>agentgateway.user</code>; on a route where that could be a person's ID, require the JWT. Never use an email address or a person's name: the Collector drops calls whose name has characters other than letters, digits, <code>_</code>, <code>.</code> and <code>-</code>, so an address is not sent, and its calls are not counted.</p>
           </li>
           <li>
-            <p><b>Turn on tracing in agentgateway.</b> Two attributes read the recipient and the tool's outcome from the MCP call. Only your Collector sees the recipient in clear text.</p>
+            <p><b>Turn on tracing in agentgateway.</b> Two attributes read the recipient and the tool's outcome from the MCP call. The gateway sends the recipient in clear text to your Collector, which replaces it with the salted hash before export.</p>
             <pre class="lg-code"><code>{gatewayYaml}</code></pre>
           </li>
           <li>
-            <p><b>Run the Collector with the Kyde configuration.</b> It drops the gateway's duplicate client spans, names each call after its agent, keeps the five fields, and sends these five fields to Kyde. Use the OpenTelemetry Collector Contrib distribution.</p>
+            <p><b>Run the Collector with the Kyde configuration.</b> It keeps one server span per MCP tool call and drops the gateway's duplicate client spans, names each call after its agent, hashes the recipient with your salt, deletes the content listed in § 2 and sends the rest to Kyde. Use the OpenTelemetry Collector Contrib distribution.</p>
+            <p>Create the salt once and reuse it. A new salt on a restart changes every recipient hash, and every recipient looks new.</p>
+            <pre class="lg-code"><code>{saltLines}</code></pre>
             <pre class="lg-code"><code>{envLines}</code></pre>
+            <p>Added your own attributes or instrumentation? Run the Collector once locally with the <code>debug</code> exporter in place of Kyde's and read what would leave before you switch the export on.</p>
+            <pre class="lg-code"><code>{debugYaml}</code></pre>
             <details class="ag-yaml">
               <summary>collector.yaml, as tested with Kyde v0.13.8</summary>
               <pre class="lg-code"><code>{collectorYaml}</code></pre>
@@ -152,7 +186,7 @@ const nav = [
             <p><b>Check that calls arrive.</b> Run a few tool calls through the gateway and look at the agent in the dashboard at <a href="https://score.kyde.com">score.kyde.com</a>, or ask with the MCP tool <code>kyde_status</code>.</p>
           </li>
         </ol>
-        <p class="lg-small">No key yet? Start the <a href="/#start">14-day demo</a>, no credit card. Keep the salt: a new salt makes every recipient look new.</p>
+        <p class="lg-small">No key yet? Start the <a href="/#start">14-day demo</a>, no credit card.</p>
       </section>
 
       <section class="lg-sec" id="limits">
@@ -163,6 +197,9 @@ const nav = [
             <li>No model changes on this path. The gateway's MCP spans carry no model name.</li>
             <li>One recipient per call, from a single <code>to</code> argument as a string.</li>
             <li>Run the Collector in a private network, and do not add a second exporter for raw traces next to it: the gateway sends the recipient in clear text to the Collector.</li>
+            <li>Tool names and MCP session IDs reach Kyde as they are. Keep them technical, with no customer names or personal data in them.</li>
+            <li>Span links and trace state pass through the Collector unchanged. If your clients put their own data there, check it with the <code>debug</code> exporter first.</li>
+            <li>No exactly-once delivery. If the Collector sends a batch again after a timeout or error, its calls can be counted twice.</li>
             <li>Kyde sees what changes in an agent's calls. Wrong content inside a normal call looks normal.</li>
           </ul>
         </div>
@@ -195,6 +232,7 @@ const nav = [
   .ag-steps li { margin: 0 0 1.6rem; }
   .ag-steps p { line-height: 1.55; margin: 0 0 .8rem; }
   .ag-steps pre { overflow-x: auto; max-width: 100%; }
+  .ag-steps pre + p { margin-top: 1rem; }
   .ag-yaml summary { cursor: pointer; font-family: var(--font-mono); font-size: .8rem; margin: .4rem 0 .8rem; }
   .ag-list { padding-left: 1.2rem; max-width: 68ch; list-style: disc; }
   .ag-list li { margin: 0 0 .6rem; line-height: 1.5; }
