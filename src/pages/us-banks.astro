@@ -4,9 +4,16 @@
 // The framework is a resource for examiners, not a duty for banks, and its
 // tiers are illustrative; the page says so before it maps anything. Each OCC
 // section sits next to what Kyde does and what stays open.
-// NOT LIVE before task A (approved baseline in Score) is live, the t39 gate and
-// Joerg's go. The rows marked A below describe task A's "done when"; check
-// their wording against the released Score before publishing.
+// Task A is live as Score v0.13.12 (tag v0.13.12, 27c52a7): "Contract" in the
+// dashboard, the approved reference the framework calls a validated baseline.
+// Rows marked A checked against validation.py, validation_pages.py and
+// docs/releases/v0.13.12.md (t50 23.12.2026): test runs by form or JSON, report
+// hashed in the browser, approval as a version by the project owner once all
+// runs pass, every tool call compared with the Contract and with the learned
+// baseline, re-validation recommended on a tool outside the Contract, a stable
+// model switch or an operator-reported prompt, permission or tool-list change.
+// The Contract never feeds scoring and holds nothing. Export is JSON and OSCAL
+// (no PDF in Score). Still not live before the t39 gate and Joerg's go.
 // No "compliant", "audit-ready", "meets OCC requirements"; no superlatives;
 // no OCC logo or agency look; no benchmark numbers; category unchanged.
 import Base from "../layouts/Base.astro";
@@ -44,8 +51,8 @@ const rows = [
   {
     s: "2.5", h: "Model Risk Management Extensions",
     q: "“prompt changes, or vendor updates could alter behavior between periodic reviews and may justify more frequent monitoring or re-validation.”",
-    k: "Kyde scores every task with fixed statistics, no language model, so the same input gives the same score. It detects a model switch on the second run on the new model and tells a person once the new model has stayed for 24 hours. A change of model or tools comes with a recommendation to re-validate; the recommendation, its result and the new approval go into the record.",
-    o: "Kyde does not read prompts. A prompt change shows when it changes behavior, such as new tools or a different flow; small changes are not reliably detected. A vendor update under the same model name is not seen as a switch.",
+    k: "Kyde scores every task with fixed statistics and no language model, so the same record always gives the same score. It detects a model switch on the second run on the new model and tells a person once the new model has stayed for 24 hours. For an agent with an approved Contract, a switch of the main model, a tool the Contract does not list, or a prompt or permission change that the operator reports to Kyde opens a recommendation to re-validate. The recommendation, the new test result and the new approval are entries in the agent’s record.",
+    o: "Kyde does not read prompts or permissions. It learns of a change to them when the operator reports a new fingerprint. An unreported prompt change shows only when it changes behavior, such as new tools or a different flow; small changes are not reliably detected. A vendor update under the same model name is not seen as a switch.",
     a: true,
   },
   {
@@ -63,21 +70,21 @@ const rows = [
   {
     s: "2.12", h: "Performance Monitoring",
     q: "Monitoring should catch version changes, prompt and configuration changes, new tools and permissions. Thresholds can trigger “review, re-validation, reduced autonomy, or suspension.” The overview names the risk of “drifting from the validated baseline.”",
-    k: "Every task is scored against the approved baseline, and Kyde shows whether a deviation is from the approved version or from what it learned since. Alerts reach a person by email, Slack or webhook, each with its reason. The answer goes into the record with the person, their role and the reason.",
-    o: "Kyde prompts review and re-validation. Reduced autonomy or suspension needs Kyde Control. Prompt, configuration and permission changes reach Kyde when they change behavior.",
+    k: "Kyde compares every tool call with two references: the approved Contract and the baseline it learned since. The agent’s page shows both results apart, so a deviation from the validated version is not mixed up with a change against recent behavior. A tool outside the Contract, a model switch, or a reported prompt, permission or tool-list change leads to a re-validation recommendation in the record; the approved version stays active until a person approves a new one. Alerts reach a person by email, Slack or webhook, each with its reason. The answer goes into the record with the person, their role and the reason.",
+    o: "Kyde recommends review and re-validation; it does not run them. Reduced autonomy or suspension needs Kyde Control. Prompt and permission changes reach Kyde when the operator reports them, otherwise only when they change behavior. The Contract does not change how Kyde scores.",
     a: true,
   },
   {
     s: "2.13", h: "Testing",
     q: "Testing across the lifecycle; in production, “change testing, and re-validation.”",
-    k: "Kyde builds a baseline from runs before go-live, in a sandbox or in test scenarios, and attaches the test evidence. A person approves that baseline as a version: who, when, with which evidence. In production, Kyde compares against the approved version.",
-    o: "Kyde does not design or run your tests, and it does not judge whether outputs are right. It keeps the test runs as a baseline and holds the approval.",
+    k: "In the dashboard, a Contract holds the test runs before go-live: for each run the scenario, the tools it used, pass or fail and the SHA-256 of the test report. You enter them in a form or send them as JSON from your CI. The form hashes the report file in your browser; the file never leaves your machine. Once every run has passed, a person approves the Contract as a version: who, when, with which evidence. In production, Kyde compares against the approved version.",
+    o: "Kyde does not design or run your tests, and it does not check what a test report says. It keeps the fingerprints and the approval. A Contract rests on your own test evidence; it is not an independent certification.",
     a: true,
   },
   {
     s: "2.14", h: "Documentation & Auditability",
     q: "Tool calls, approvals and overrides as evidence to reconstruct what happened.",
-    k: "The Kyde Record keeps one record per agent: what it normally does, what it did and who decided what. Every decision carries the person, their role, the reason and your control ID. Every deviation carries when it happened and when Kyde saw it. Entries are signed into a chain, so a changed or deleted entry breaks it. Export as PDF, JSON and OSCAL.",
+    k: "The Kyde Record keeps one record per agent: what it normally does, what it did and who decided what. Every decision carries the person, their role, the reason and your control ID. Every deviation carries when it happened and when Kyde saw it. Entries are signed into a chain, so a changed or deleted entry breaks it. Export as JSON and OSCAL.",
     o: "Kyde keeps metadata: which tool, when, how often, with what outcome. It does not keep prompts, arguments or results, so the content of a step stays in your own logs. The person in a decision is the one declared in Kyde, not a checked identity.",
   },
   {
@@ -89,7 +96,7 @@ const rows = [
   {
     s: "Glossary", h: "Validation",
     q: "“Confirmation, through objective evidence, that an SI system or model meets requirements for a specific intended use … in its intended operational environment.”",
-    k: "The approved baseline ties the evidence (the test runs) to the use (the agent’s purpose) and to the environment (its tools and systems), together with the person who approved it.",
+    k: "The approved Contract, a validated baseline in the framework’s terms, ties the evidence (the fingerprints of the test runs) to the use (the agent’s purpose) and to the environment (its tools, model, and prompt and permission fingerprints), together with the person who approved it and when.",
     o: "Whether a system fits its intended use is for your validators to decide. Kyde keeps what they relied on and what they decided.",
     a: true,
   },
@@ -175,9 +182,9 @@ const faqSchema = {
       <!-- ══════════ § 2 WHERE TO START ══════════ -->
       <section class="lg-sec" id="start-here">
         <div class="lg-feature">
-          <h2 class="lg-h2"><span class="lg-par">§ 2 · Where to start</span>One agent, one baseline.</h2>
+          <h2 class="lg-h2"><span class="lg-par">§ 2 · Where to start</span>One agent, one Contract.</h2>
           <div class="lg-body">
-            <p>Pick one agent with a clear purpose, for example one that prepares payments or answers customers. Let Kyde build its baseline from your test runs, approve it, and watch production against it. Every alert, every answer and every new approval lands in its record.</p>
+            <p>Pick one agent with a clear purpose, for example one that prepares payments or answers customers. Enter its test runs as a Contract, approve it, and watch production against it. In Kyde, “Contract” is the name for the approved reference the framework calls a validated baseline. Every alert, every answer and every new approval lands in the agent’s record.</p>
             <p>If you need to stop calls as well, Kyde Control runs as a gateway in your own network.</p>
             <p class="lg-btns"><a href="/#start" class="lg-btn lg-btn-ink">Start the 14-day demo &rarr;</a> <a href="/control/" class="lg-btn">Kyde Control</a> <a href="/record/" class="lg-btn">The Kyde Record</a></p>
           </div>
@@ -200,6 +207,9 @@ const faqSchema = {
 </Base>
 
 <style>
+  /* .lg-page .lg-body a (ledger.css) outranks .lg-btn-ink and turned the demo button ink on ink. */
+  .lg-page .lg-body a.lg-btn { text-decoration: none; }
+  .lg-page .lg-body a.lg-btn-ink { color: var(--paper); }
   .ub-lead { font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.2; color: var(--ink-2); margin: 18px 0 0; max-width: 28ch; }
   .ub-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 5vw, 64px); }
   .lg-page .ub-intro p { font-size: 1.125rem; line-height: 1.5; margin: 0 0 14px; max-width: 44ch; }
