@@ -646,7 +646,7 @@ export const CARD_PAGES: IndexEntry[] = [...ALL_ENTRIES, ...DE_PAGES, ...CARD_ON
 // /og/<slug>.png like the rest; no page lives at /kyde/ or /kyde-de/.
 export const FALLBACK_CARDS = {
   en: { slug: "kyde", title: "Runtime Anomaly Detection for AI Agents", kind: "kyde.com" },
-  de: { slug: "kyde-de", title: "Ungewöhnliches Verhalten von KI-Agenten erkennen", kind: "kyde.com · Deutsch" },
+  de: { slug: "kyde-de", title: "Ungewöhnliches Verhalten von KI‑Agenten erkennen", kind: "kyde.com · Deutsch" },
 } as const;
 
 // Card text that differs from the index title, keyed by href. The index keeps

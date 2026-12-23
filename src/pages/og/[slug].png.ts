@@ -46,7 +46,14 @@ export function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { title, kind, sub } = props as { title: string; kind: string; sub?: string };
+  const raw = props as { title: string; kind: string; sub?: string };
+  // Schibsted Grotesk has no glyph for the non-breaking hyphen U+2011 and would
+  // draw a box. Draw a plain hyphen followed by a word joiner (U+2060), which
+  // keeps the same no-break rule: "KI\u2011Agenten" never splits after "KI-".
+  const nb = (text?: string) => text?.replace(/\u2011/g, "-\u2060");
+  const title = nb(raw.title) as string;
+  const sub = nb(raw.sub);
+  const { kind } = raw;
   const size = titleSize(title);
 
   const svg = await satori(
