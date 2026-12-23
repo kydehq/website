@@ -11,12 +11,12 @@
 // salted recipient hash: no args digest (so no loop count) and no model name
 // (so no model change) on this path. Claims 4, 5, 11, 25, 33, 34.
 // Precision after the codex-2 review (t50 23.12.2026). Collector copied 1:1
-// from Score 48e1488 (fix/agentgateway-hardening, codex-2 GO, md5
-// 1697151aea8ae917877c89cef57bcdeb): it drops outbound spans, span events,
-// links (with their attributes), trace state, status message, resource and
-// scope attributes, scope name and version, and every span attribute outside
-// its list. Only a verified jwt.sub names the agent; no agentgateway.user
-// fallback. Schema URLs, IDs, timing, flags and status code still travel.
+// from Score 07b7caa1 (fix/agentgateway-hardening, codex-2 GO plus the two t39
+// conditions): it drops outbound spans, span events, links (with their
+// attributes), trace state, status message, clears attributes and schema URLs
+// of resource and scope, scope name and version, and every span attribute
+// outside its list. Only a verified jwt.sub names the agent; no
+// agentgateway.user fallback. IDs, timing, flags and status code still travel.
 // evidence.py keeps an alarm unsigned when the signing key is unavailable.
 // call_records has no unique key per span, so a retried batch counts twice.
 // KYDE_LISTEN defaults to 127.0.0.1:4318; GET /score/v0/status answers 403
@@ -88,7 +88,7 @@ const sees = [
 
 const faqs = [
   { q: "Does Kyde block or stop calls through agentgateway?", a: "No. On this path Kyde reads the gateway's traces after the calls. It alerts a person and records the alert and the answer. Any blocking stays with agentgateway's own policies." },
-  { q: "Does Kyde see prompts, tool arguments or results?", a: "Not with this Collector configuration. Before export it drops the gateway's outbound copies, span events, span links with their attributes, trace state and the status message, clears resource and scope attributes and the scope name and version, and deletes every span attribute except tool name, MCP session and the salted recipient hash; the agent ID becomes the service name, the outcome the span status code. Trace and span IDs, timing, flags, status code and schema URLs still travel with the span. Tool names and session IDs go to Kyde as they are, so keep them technical." },
+  { q: "Does Kyde see prompts, tool arguments or results?", a: "Not with this Collector configuration. Before export it drops the gateway's outbound copies, span events, span links with their attributes, trace state and the status message, clears attributes and schema URLs on both the resource and the instrumentation scope and the scope name and version, and deletes every span attribute except tool name, MCP session and the salted recipient hash; the agent ID becomes the service name, the outcome the span status code. Trace and span IDs, timing, flags and status code can still travel with the span. Tool names and session IDs go to Kyde as they are, so keep them technical." },
   { q: "Does Kyde count loops on this path?", a: "No. Kyde counts loops from a hash of the call arguments, which this Collector does not send. New tools, new recipients, shifts in the tool mix and errors are covered." },
   { q: "Which agentgateway version did you test?", a: `agentgateway v1.8.1, with Kyde v0.13.8, on ${TESTED}: a scripted test agent and a test MCP server, 7 calls in 2 MCP sessions, two tool errors behind HTTP 200, and salted recipient hashes.` },
 ];
@@ -155,7 +155,7 @@ const nav = [
 
       <section class="lg-sec" id="fields">
         <h2 class="lg-h2"><span class="lg-par">§ 2</span>What reaches Kyde.</h2>
-        <p class="lg-small">Five application-level fields per MCP tool call. Next to them travel the standard OpenTelemetry trace and span IDs, start and end time, span kind, flags, status code and schema URLs. The Collector drops span events, span links with their attributes, trace state and the status message, clears resource and scope attributes and the scope name and version, and deletes every other span attribute, so prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
+        <p class="lg-small">Five application-level fields per MCP tool call. Next to them travel the standard OpenTelemetry trace and span IDs, start and end time, span kind, flags and status code. The Collector drops span events, span links with their attributes, trace state and the status message, clears attributes and schema URLs on both the resource and the instrumentation scope and the scope name and version, and deletes every other span attribute, so prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
         <table class="ag-table">
           <thead><tr><th scope="col">Field</th><th scope="col">Taken from</th><th scope="col">Why</th></tr></thead>
           <tbody>
@@ -182,7 +182,7 @@ const nav = [
             <p>New to this setup, or added your own attributes or instrumentation? Run the Collector once locally with the <code>debug</code> exporter in place of Kyde's, send synthetic calls through the gateway and read what would leave before you switch the export on.</p>
             <pre class="lg-code"><code>{debugLines}</code></pre>
             <details class="ag-yaml">
-              <summary>collector.yaml, Score commit 48e1488, OpenTelemetry Collector Contrib 0.167.0</summary>
+              <summary>collector.yaml, Score commit 07b7caa1, OpenTelemetry Collector Contrib 0.167.0</summary>
               <pre class="lg-code"><code>{collectorYaml}</code></pre>
             </details>
           </li>

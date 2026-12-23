@@ -26,9 +26,11 @@ processors:
       - context: resource
         statements:
           - keep_keys(resource.attributes, [])
+          - set(resource.schema_url, "")
       - context: scope
         statements:
           - keep_keys(scope.attributes, [])
+          - set(scope.schema_url, "")
           - set(scope.name, "")
           - set(scope.version, "")
       - context: span
