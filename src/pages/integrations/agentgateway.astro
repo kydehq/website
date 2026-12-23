@@ -10,10 +10,13 @@
 // The collector keeps only tool name, MCP session, agent ID, status and a
 // salted recipient hash: no args digest (so no loop count) and no model name
 // (so no model change) on this path. Claims 4, 5, 11, 25, 33, 34.
-// Precision after the codex-2 review (t50 23.12.2026), checked against Score
-// origin/main: the collector deletes span events, status message, resource and
-// scope attributes and every span attribute outside its list; span links and
-// trace state are not touched (no statement for them), so the page says so.
+// Precision after the codex-2 review (t50 23.12.2026). Collector copied 1:1
+// from Score 48e1488 (fix/agentgateway-hardening, codex-2 GO, md5
+// 1697151aea8ae917877c89cef57bcdeb): it drops outbound spans, span events,
+// links (with their attributes), trace state, status message, resource and
+// scope attributes, scope name and version, and every span attribute outside
+// its list. Only a verified jwt.sub names the agent; no agentgateway.user
+// fallback. Schema URLs, IDs, timing, flags and status code still travel.
 // evidence.py keeps an alarm unsigned when the signing key is unavailable.
 // call_records has no unique key per span, so a retried batch counts twice.
 // KYDE_LISTEN defaults to 127.0.0.1:4318; GET /score/v0/status answers 403
@@ -57,20 +60,21 @@ export KYDE_SALT="$(cat ~/.kyde/salt)"
 curl -fsS -H "x-kyde-key: $KYDE_KEY" "$KYDE_INGEST/score/v0/status" && echo "key ok"
 # HTTP 403: the key is mistyped, revoked or expired.`;
 
-const debugYaml = `# debug.yaml, local check only: pass it as a second --config after
-# collector.yaml. It prints what would leave and sends nothing to Kyde.
-exporters:
-  debug:
-    verbosity: detailed
-service:
-  pipelines:
-    traces:
-      exporters: [debug]`;
+const debugLines = `# Local check with synthetic traffic: the same Collector with the Kyde
+# exporter swapped for a debug exporter. Prints what would leave, sends nothing.
+local_config="$(mktemp)"
+awk '
+  /^exporters:/ { print "exporters:\\n  debug:\\n    verbosity: detailed"; skip=1 }
+  /^service:/ { skip=0 }
+  !skip { sub(/otlphttp\\/kyde/, "debug"); print }
+' collector.yaml > "$local_config"
+otelcol-contrib validate --config="file:$local_config" &&
+  otelcol-contrib --config="file:$local_config"`;
 
 const fields = [
   ["Tool", "gen_ai.tool.name", "Which MCP tool was called"],
   ["Run", "mcp.session.id", "Calls of one MCP session belong to one run"],
-  ["Agent", "jwt.sub, else agentgateway.user", "Becomes the agent's name in Kyde, so it has to be a technical ID"],
+  ["Agent", "jwt.sub, verified by the gateway", "Becomes the agent's name in Kyde, so it has to be a technical ID"],
   ["Outcome", "kyde.error from the MCP result", "Tool errors count even when HTTP says 200"],
   ["Recipient", "SHA-256 of salt and the \"to\" argument", "A new recipient is visible, the address stays with you"],
 ];
@@ -84,7 +88,7 @@ const sees = [
 
 const faqs = [
   { q: "Does Kyde block or stop calls through agentgateway?", a: "No. On this path Kyde reads the gateway's traces after the calls. It alerts a person and records the alert and the answer. Any blocking stays with agentgateway's own policies." },
-  { q: "Does Kyde see prompts, tool arguments or results?", a: "Not with this Collector configuration. Before export it deletes span events, the status message, all resource and scope attributes and every span attribute except tool name, MCP session, agent ID and the salted recipient hash; the outcome stays as the span status code. Standard trace and span IDs, timing, span links and trace state pass through unchanged. Tool names and session IDs go to Kyde as they are, so keep them technical." },
+  { q: "Does Kyde see prompts, tool arguments or results?", a: "Not with this Collector configuration. Before export it drops the gateway's outbound copies, span events, span links with their attributes, trace state and the status message, clears resource and scope attributes and the scope name and version, and deletes every span attribute except tool name, MCP session and the salted recipient hash; the agent ID becomes the service name, the outcome the span status code. Trace and span IDs, timing, flags, status code and schema URLs still travel with the span. Tool names and session IDs go to Kyde as they are, so keep them technical." },
   { q: "Does Kyde count loops on this path?", a: "No. Kyde counts loops from a hash of the call arguments, which this Collector does not send. New tools, new recipients, shifts in the tool mix and errors are covered." },
   { q: "Which agentgateway version did you test?", a: `agentgateway v1.8.1, with Kyde v0.13.8, on ${TESTED}: a scripted test agent and a test MCP server, 7 calls in 2 MCP sessions, two tool errors behind HTTP 200, and salted recipient hashes.` },
 ];
@@ -151,7 +155,7 @@ const nav = [
 
       <section class="lg-sec" id="fields">
         <h2 class="lg-h2"><span class="lg-par">§ 2</span>What reaches Kyde.</h2>
-        <p class="lg-small">Five application-level fields per MCP tool call. Next to them: the standard OpenTelemetry trace and span IDs, start and end time, span kind and status code, and any span links or trace state, which the Collector passes on unchanged. The Collector deletes span events, the status message, all resource and scope attributes and every other span attribute, so prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
+        <p class="lg-small">Five application-level fields per MCP tool call. Next to them travel the standard OpenTelemetry trace and span IDs, start and end time, span kind, flags, status code and schema URLs. The Collector drops span events, span links with their attributes, trace state and the status message, clears resource and scope attributes and the scope name and version, and deletes every other span attribute, so prompts, tool arguments, results, client addresses and URLs stay in your network.</p>
         <table class="ag-table">
           <thead><tr><th scope="col">Field</th><th scope="col">Taken from</th><th scope="col">Why</th></tr></thead>
           <tbody>
@@ -164,7 +168,7 @@ const nav = [
         <h2 class="lg-h2"><span class="lg-par">§ 3</span>Set it up.</h2>
         <ol class="ag-steps">
           <li>
-            <p><b>Name each agent.</b> Give every agent its own JWT subject at the gateway, as a technical ID such as <code>billing-agent</code>, and check the token on the route with agentgateway's <code>jwtAuth</code> in <code>mode: strict</code>, so <code>jwt.sub</code> is verified. It becomes the agent's name in Kyde. The name grants no rights. Without <code>jwt.sub</code> the Collector falls back to <code>agentgateway.user</code>; on a route where that could be a person's ID, require the JWT. Never use an email address or a person's name: the Collector drops calls whose name has characters other than letters, digits, <code>_</code>, <code>.</code> and <code>-</code>, so an address is not sent, and its calls are not counted.</p>
+            <p><b>Name each agent.</b> Give every agent its own JWT subject at the gateway, as a technical ID such as <code>billing-agent</code>, and check the token on the route with agentgateway's <code>jwtAuth</code> in <code>mode: strict</code>, so <code>jwt.sub</code> is verified. The Collector does not check tokens; it trusts the gateway. The verified <code>jwt.sub</code> becomes the agent's name in Kyde and grants no rights. There is no fallback: a call without a <code>jwt.sub</code>, or with one that has characters other than letters, digits, <code>_</code>, <code>.</code> and <code>-</code>, is dropped and not sent. Never use an email address or a person's name. The character check catches an address, not a name, so the choice of ID is yours. Need another identity source? Map it to technical IDs before the Collector.</p>
           </li>
           <li>
             <p><b>Turn on tracing in agentgateway.</b> Two attributes read the recipient and the tool's outcome from the MCP call. The gateway sends the recipient in clear text to your Collector, which replaces it with the salted hash before export.</p>
@@ -175,10 +179,10 @@ const nav = [
             <p>Create the salt once and reuse it. A new salt on a restart changes every recipient hash, and every recipient looks new.</p>
             <pre class="lg-code"><code>{saltLines}</code></pre>
             <pre class="lg-code"><code>{envLines}</code></pre>
-            <p>Added your own attributes or instrumentation? Run the Collector once locally with the <code>debug</code> exporter in place of Kyde's and read what would leave before you switch the export on.</p>
-            <pre class="lg-code"><code>{debugYaml}</code></pre>
+            <p>New to this setup, or added your own attributes or instrumentation? Run the Collector once locally with the <code>debug</code> exporter in place of Kyde's, send synthetic calls through the gateway and read what would leave before you switch the export on.</p>
+            <pre class="lg-code"><code>{debugLines}</code></pre>
             <details class="ag-yaml">
-              <summary>collector.yaml, as tested with Kyde v0.13.8</summary>
+              <summary>collector.yaml, Score commit 48e1488, OpenTelemetry Collector Contrib 0.167.0</summary>
               <pre class="lg-code"><code>{collectorYaml}</code></pre>
             </details>
           </li>
@@ -198,7 +202,7 @@ const nav = [
             <li>One recipient per call, from a single <code>to</code> argument as a string.</li>
             <li>Run the Collector in a private network, and do not add a second exporter for raw traces next to it: the gateway sends the recipient in clear text to the Collector.</li>
             <li>Tool names and MCP session IDs reach Kyde as they are. Keep them technical, with no customer names or personal data in them.</li>
-            <li>Span links and trace state pass through the Collector unchanged. If your clients put their own data there, check it with the <code>debug</code> exporter first.</li>
+            <li>The OTLP receiver has no client authentication. Let only the gateway reach it, and use one Collector and one export path with its own key per Kyde account.</li>
             <li>No exactly-once delivery. If the Collector sends a batch again after a timeout or error, its calls can be counted twice.</li>
             <li>Kyde sees what changes in an agent's calls. Wrong content inside a normal call looks normal.</li>
           </ul>
