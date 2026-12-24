@@ -9,6 +9,10 @@
 // `kyde ledger verify`, evidence export, Ed25519 in the enterprise edition,
 // Docker Compose in your network). Stop and quarantine: public-claims 4 (D-073).
 // Left out until live and documented: shadow AI discovery, replay.
+// Observe · Attest · Enforce (Joerg via t50, 24.12.2026): Control is the
+// Enforce stage; Kyde Control stays the name of its gateway, the URL stays.
+// "Enforced outside the agent" only for the gateway (and later card limits);
+// managed hooks and card limits are plans, marked as such.
 import Base from "../layouts/Base.astro";
 import Footer from "../components/Footer.astro";
 import LabNav from "../components/lab/LabNav.astro";
@@ -38,7 +42,7 @@ const deploy = [
 ---
 
 <Base
-  title="Kyde Control: the gateway in your network"
+  title="Enforce with Kyde Control: the gateway in your network"
   description="Kyde Control is the gateway in the data path of your AI. One line, its base URL. Rules before a call runs, stop and quarantine, a hash-chained ledger where a changed entry breaks the chain. Runs in your network."
 >
   <LabNav />
@@ -48,9 +52,9 @@ const deploy = [
     <section class="surface-rose hero">
       <div class="wrap p-hero">
         <div class="brackets hero-brackets p-hero-head">
-          <p class="mono label">Kyde Control · The gateway</p>
+          <p class="mono label">Enforce · Kyde Control, the gateway</p>
           <h1 class="hero-title">Stop it in your own network.</h1>
-          <p class="hero-line">Kyde Control sits in the data path of your AI. Every call crosses it, the rules are checked before it runs, and what does not fit stops at the line, before it reaches your systems.</p>
+          <p class="hero-line">Enforce is the third stage, after Observe and Attest. Kyde Control sits in the data path of your AI. Every call crosses it, the rules are checked before it runs, and what does not fit stops at the line, before it reaches your systems.</p>
           <div class="ctas">
             <button type="button" onclick="openModal()" class="btn btn-ink" data-umami-event="contact-open-control">Contact sales →</button>
             <a href="/pricing/" class="link-u mono">See pricing</a>
@@ -68,8 +72,9 @@ const deploy = [
         <div class="split">
           <div>
             <h2 class="h1">Kyde watches. Kyde Control is in the way.</h2>
-            <p class="sub">Kyde reads the OpenTelemetry your AI already sends, from the side, and tells you when it leaves its job. Kyde Control is the gateway every call passes through, so it can stop a call before it reaches a model, a tool or your systems.</p>
-            <p class="ctas"><a href="/" class="link-u mono">Kyde, hosted →</a></p>
+            <p class="sub">Observe reads the OpenTelemetry your AI already sends, from the side, and tells you when it leaves its job: detection and proof. Kyde Control is the gateway every call passes through, so it can stop a call before it reaches a model, a tool or your systems. What it stops is enforced outside the agent.</p>
+            <p class="note">Planned for Enforce: the agent's Contract carried into the gateway, into managed hooks inside the agent's client, which are an operational safeguard because a client can switch them off, and into card limits per agent. Today Enforce is the gateway, on request.</p>
+            <p class="ctas"><a href="/score/" class="link-u mono">Observe, hosted →</a> <a href="/pricing/" class="link-u mono">Observe, Attest, Enforce: pricing</a></p>
           </div>
           <div>
             <p class="mono label">One line · Point the base URL at the gateway</p>

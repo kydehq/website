@@ -14,6 +14,17 @@
 // D-157 (19.12.2026): no lasting free plan; new keys get a free 14-day demo
 // without a credit card (terms 1.4, 4.1 and 4.1a). The signed record stays free
 // to download and verify offline. Never "forever" or "permanently".
+// Observe · Attest · Enforce (Joerg via t50, 24.12.2026): the three stages
+// replace Score, Team and Control as names. Demo and Pro are Observe; Team is
+// Attest at the pilot price 299 € with 3 parties, 49 € per further party,
+// guests free (01_product/dev/2026-12-23-remote-client-tracking-product-plan.md);
+// Control is Enforce, and Kyde Control stays the name of its gateway. Live and
+// planned kept apart: the "Kept by Kyde · verify" seal is not in Score yet,
+// managed hooks and card limits are plans (01_product/dev/2026-12-24-control-
+// enforcement-architecture-strategy.md). "Enforced outside the agent" only for
+// the gateway and card limits; hooks are an "operational safeguard"; Observe
+// is "detection and proof". Plan ids and URLs stay; the request mail names
+// the new plan.
 import Base from "../layouts/Base.astro";
 import MarkBaseline from "../components/MarkBaseline.astro";
 import { PACKAGES, PACKAGES_NOTE } from "../data/packages";
@@ -27,7 +38,7 @@ const plans: {
   sub: string; items: string[]; note?: string; cta: { label: string; plan?: string; href?: string; event: string };
 }[] = [
   {
-    id: "free", tag: "Demo", line1: "Detect & alert when your AI changes.",
+    id: "free", tag: "Observe · Demo", line1: "Detect & alert when your AI changes.",
     price: "€0", per: "for 14 days", sub: "No credit card, no sign-up.",
     items: [
       "14 days · up to 5 agents · 100,000 records/day",
@@ -42,42 +53,44 @@ const plans: {
     cta: { label: "Start the 14-day demo →", href: "/#start", event: "pricing-free-key" },
   },
   {
-    id: "pro", tag: "Pro", line1: "More agents, longer history.",
-    price: "€49", sub: "For developers running several agents.",
+    id: "pro", tag: "Observe · Pro", line1: "More agents, longer history.",
+    price: "€49", sub: "Detection and proof for developers running several agents.",
     items: [
       "Everything in the demo",
       "Up to 20 agents",
       "90 days history",
     ],
-    cta: { label: "Request Pro access →", plan: "Pro", event: "plan-open-pro" },
+    cta: { label: "Request Observe Pro →", plan: "Observe Pro", event: "plan-open-pro" },
   },
   {
-    id: "team", tag: "Team", line1: "Share the evidence with customers and auditors.",
-    price: "€299", sub: "25 agents included, more in steps.",
+    id: "team", tag: "Attest", line1: "Share a signed record with customers and auditors.",
+    price: "€299", sub: "Pilot price. 3 parties included, €49 for each more. 25 agents.",
     items: [
-      "Everything in Pro",
-      "Share agent behavior with customers and auditors",
+      "Everything in Observe Pro",
+      "Share an agent's redacted, signed record with a customer, auditor or partner",
+      "They read it without a Kyde account, and a record file can be checked at kyde.com/verify",
       "Evidence of every alert and every decision",
       "1 year history",
     ],
-    note: "Included as they ship: multi-user access, PagerDuty, and EU AI Act Art. 12 evidence export",
-    cta: { label: "Request Team access →", plan: "Team", event: "plan-open-team" },
+    note: "Planned: your name on the shared view, with “Kept by Kyde · verify” at the foot. White label only on request. Included as they ship: multi-user access, PagerDuty, and EU AI Act Art. 12 evidence export",
+    cta: { label: "Request Attest →", plan: "Attest", event: "plan-open-team" },
   },
   {
-    id: "control", tag: "Control", line1: "Stop & quarantine inside your own network.",
+    id: "control", tag: "Enforce", line1: "Stop & quarantine inside your own network.",
     price: "€1,990", from: true, sub: "For AI you must stop and quarantine in your network.",
     items: [
-      "Self-hosted Kyde Gateway in your network",
+      "Kyde Control, the gateway in your network: enforced outside the agent",
       "Hard stop & quarantine until a human releases",
       "Signed, hash-chained audit record of every action",
       "Unlimited fleet size & custom retention",
     ],
+    note: "Planned: the agent's Contract carried into the gateway, into managed hooks (an operational safeguard inside the agent's client) and into card limits per agent",
     cta: { label: "Contact sales →", event: "contact-open-control" },
   },
 ];
 
 type Cell = string | true | "";
-const cols = ["Demo", "Pro", "Team", "Control"];
+const cols = ["Observe · Demo", "Observe · Pro", "Attest", "Enforce"];
 const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["Volume", "100k records/day", "100k records/day", "100k records/day", "Unlimited (self-hosted)"],
   ["Agents", "Up to 5", "Up to 20", "25, more in steps", "Your fleet"],
@@ -90,9 +103,14 @@ const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["History in the dashboard", "The 14 days", "90 days", "1 year", "Yours"],
   ["Call data kept", "90 days", "90 days", "90 days", "Yours"],
   ["Signed record, free to download and verify offline", true, true, true, "Yours"],
-  ["Share behavior and evidence with customers and auditors", "", "", true, true],
+  ["Share a signed record with customers and auditors", "", "", true, true],
+  ["Parties you share with", "", "", "3 included, €49 each more", "On request"],
+  ["People who read a shared record", "", "", "Free, no account", "Free, no account"],
+  ["Your name on the shared view, Kept by Kyde · verify", "", "", "Planned", "Planned"],
   ["Multi-user, PagerDuty, EU AI Act export", "", "", "Roadmap", "Roadmap"],
-  ["Gateway: hard stop & quarantine", "", "", "", true],
+  ["Gateway in your network: hard stop & quarantine, enforced outside the agent", "", "", "", true],
+  ["Same Contract in managed hooks (operational safeguard)", "", "", "", "Planned"],
+  ["Card limits per agent", "", "", "", "Planned"],
   ["Deployment", "Hosted (EU)", "Hosted (EU)", "Hosted (EU)", "Your network"],
 ];
 
@@ -105,12 +123,13 @@ const limits = [
 
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
-  { q: "Does Kyde stop my agents?", a: "Kyde detects, alerts and keeps the evidence. It does not step into a run, on any plan. To stop or quarantine an agent you need something in its path: Kyde Control, a gateway in your own network, or another gateway such as agentgateway." },
+  { q: "Does Kyde stop my agents?", a: "Observe and Attest detect, alert and keep the evidence. They do not step into a run. To stop or quarantine an agent you need something in its path: Enforce with Kyde Control, a gateway in your own network, or another gateway such as agentgateway. A gateway enforces outside the agent. Managed hooks inside the agent's client are planned for Enforce, as an operational safeguard: a client can switch them off." },
+  { q: "What is a party in Attest?", a: "A customer, auditor or partner you share an agent's record with. The pilot price of €299 a month includes 3 parties; each more is €49 a month. The people who read a shared record pay nothing and need no Kyde account. Prices may change after the pilots; we tell you before anything is billed." },
   { q: "What does \"detects from the first day\" mean?", a: "Without help, Kyde learns an agent from its first 30 tasks over at least 3 days before it scores. On every plan it can instead read in the agent's old sessions, or start from the baseline of a similar agent of yours once a person confirms it, so it knows what is normal on the first day." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
   { q: "What happens when I go over a limit?", a: "Kyde drops the extra records and marks the score as degraded so you know. It never returns an error that blocks or crashes your agent." },
   { q: "What happens after the 14 days?", a: "Kyde stops scoring new data under the key. The hook then adds no warnings and your agents keep running. To keep monitoring, write to hello@kyde.com and we switch your key over by hand on terms agreed with you. We never charge you automatically. Nothing is deleted when the demo ends: call data is kept 90 days, and your signed record stays free to download and verify offline until you revoke the key. Downloading it needs a confirmed email." },
-  { q: "How is Kyde Control priced?", a: "From €1,990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
+  { q: "How is Enforce priced?", a: "From €1,990/month, depending on fleet size and deployment environment. Tell us how many AI systems you run and what they touch, and you get a clear number on the first call." },
   { q: "Where does my data go?", a: "Kyde is hosted in the EU and scores call metadata only, payloads are dropped before storage. Kyde Control runs entirely inside your network, so nothing leaves it." },
 ];
 
@@ -127,8 +146,8 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 ---
 
 <Base
-  title="Pricing: Kyde and Kyde Control"
-  description="Flat pricing, no per-trace tax. Start with a free 14-day demo, no credit card. Pro €49 and Team €299 a month, Kyde Control from €1,990 a month."
+  title="Pricing: Observe, Attest and Enforce"
+  description="Flat pricing, no per-trace tax. Observe with a free 14-day demo, no credit card, then Pro at €49 a month. Attest from €299 a month with 3 parties. Enforce with Kyde Control from €1,990 a month."
 >
   <div class="lg lg-page kx">
     <SiteRail sections={nav} />
@@ -143,7 +162,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
         <p class="lg-cap">Pricing</p>
         <h1 class="lg-h1">Flat pricing. No per-trace tax.</h1>
         <div class="lg-prose">
-          <p>Start with a free 14-day demo for up to 5 agents, without a credit card. Pay when you want more agents and a longer history, to share the evidence with customers and auditors, or to stop agents in your own network.</p>
+          <p>Three stages. <b>Observe</b> your own agents: detection and proof, starting with a free 14-day demo for up to 5 agents, without a credit card. <b>Attest</b> to others: share a signed record with customers and auditors. <b>Enforce</b> in your own network: a gateway that can stop and quarantine an agent's calls.</p>
         </div>
       </section>
 

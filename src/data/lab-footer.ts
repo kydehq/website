@@ -8,7 +8,12 @@ const SKILL_REPO = "https://github.com/kydehq/kyde-score-skill";
 const GITHUB = "https://github.com/kydehq/behavioral-drift-detection";
 
 export const labFooterLinks = {
+  // Observe · Attest · Enforce (Joerg via t50, 24.12.2026): the three stages
+  // on their existing pages, so no URL changes.
   Products: [
+    { label: "Observe", href: "/score/" },
+    { label: "Attest", href: "/record/" },
+    { label: "Enforce", href: "/control/" },
     { label: "Pricing", href: "/pricing/" },
     { label: "Research", href: "/research/" },
   ],

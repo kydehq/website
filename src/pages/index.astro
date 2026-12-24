@@ -33,6 +33,18 @@ const pillars = [
   { n: "IV", step: "Transact", h: "Signed behavior statements", p: "When agents work across company boundaries, the other side wants proof. Another agent or a checkout can ask Kyde for a signed statement of how your agent behaves. Today you can export every agent's checks as OSCAL for your auditor. Inviting a customer or auditor to read an agent's record is available on request.", href: "/agent-identity-for-fintech/", link: "Agents at checkout" },
 ];
 
+// Observe · Attest · Enforce (Joerg via t50, 24.12.2026): the three stages
+// replace Score, Team and Control as names. Live and planned are kept apart:
+// the shared record is live (Attest, claim 50), the "Kept by Kyde · verify"
+// seal is not in Score yet; Kyde Control is the gateway on request, managed
+// hooks and card limits are plans. "Enforced outside the agent" only for the
+// gateway; hooks would be an "operational safeguard".
+const stages = [
+  { h: "Observe", sub: "Your own agents", p: "Kyde learns each agent's normal work and flags drift, loops, new tools and silent model switches, with the reason in plain words. Detection and proof, from the side: Kyde reads metadata and never steps into a run.", now: "Live, from the free 14-day demo.", href: "/score/", link: "How Observe works" },
+  { h: "Attest", sub: "For customers and auditors", p: "Share an agent's redacted, signed record with a customer, auditor or partner. They read it without a Kyde account, and a record file can be checked at kyde.com/verify.", now: "Live from €299 a month with 3 parties. Planned: your name on the shared view, with “Kept by Kyde · verify”.", href: "/record/", link: "The Kyde Record" },
+  { h: "Enforce", sub: "In your own network", p: "Kyde Control, a gateway in your network, checks calls before they run and holds what does not fit until a person releases it. What the gateway stops is enforced outside the agent.", now: "On request. Planned: the agent's Contract in managed hooks, as an operational safeguard, and as card limits per agent.", href: "/control/", link: "Kyde Control" },
+];
+
 const register = [
   { h: "Drift", p: "The agent executes the same job differently over time, often after a silent model or prompt update." },
   { h: "Loop", p: "The agent repeats the same tool call with the same parameters, burning tokens and stalling the workflow. With a fingerprint per call, Kyde flags the repetition without seeing the content." },
@@ -63,6 +75,7 @@ const nav = [
   { label: "Preamble", href: "#preamble" },
   { label: "Start", href: "#start" },
   { label: "Architecture", href: "#architecture" },
+  { label: "Stages", href: "#stages" },
   { label: "Failures", href: "#failures" },
   { label: "Predictive", href: "#predictive" },
   { label: "Method", href: "#method" },
@@ -148,11 +161,27 @@ const nav = [
         </div>
       </section>
 
-      <!-- ══════════ § 2 FAILURES ══════════ -->
+      <!-- ══════════ § 2 STAGES ══════════ -->
+      <section class="lg-sec" id="stages">
+        <h2 class="lg-h2"><span class="lg-par">§ 2 · Three stages</span>Observe. Attest. Enforce.</h2>
+        <ol class="lg-stages">
+          {stages.map((x) => (
+            <li>
+              <p class="lg-cap">{x.sub}</p>
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+              <p class="lg-now">{x.now} <a href={x.href}>{x.link}</a></p>
+            </li>
+          ))}
+        </ol>
+        <p class="lg-small"><a href="/pricing/">Prices for each stage</a></p>
+      </section>
+
+      <!-- ══════════ § 3 FAILURES ══════════ -->
       <section class="lg-sec" id="failures">
         <div class="lg-feature">
           <div>
-            <h2 class="lg-h3"><span class="lg-par">§ 2</span>Three anomalies Kyde detects.</h2>
+            <h2 class="lg-h3"><span class="lg-par">§ 3</span>Three anomalies Kyde detects.</h2>
             <ul class="lg-fails">
               {register.map((r) => <li><h3>{r.h}</h3><p>{r.p}</p></li>)}
             </ul>
@@ -164,22 +193,22 @@ const nav = [
         </div>
       </section>
 
-      <!-- ══════════ § 3 PREDICTIVE MAINTENANCE (Joerg 16.12.: own section, no image).
+      <!-- ══════════ § 4 PREDICTIVE MAINTENANCE (Joerg 16.12.: own section, no image).
            Announced, not built; the pricing page says "on request". ══════════ -->
       <section class="lg-sec" id="predictive">
         <div class="lg-feature">
-          <h2 class="lg-h3"><span class="lg-par">§ 3 · Add-on package</span>{pm.name}.</h2>
+          <h2 class="lg-h3"><span class="lg-par">§ 4 · Add-on package</span>{pm.name}.</h2>
           <div class="lg-pm">
             <p class="lg-small">Optionally, {pm.line}</p>
           </div>
         </div>
       </section>
 
-      <!-- ══════════ § 4 METHOD ══════════ -->
+      <!-- ══════════ § 5 METHOD ══════════ -->
       <section class="lg-sec" id="method">
         <div class="lg-feature lg-feature-r">
           <div>
-            <h2 class="lg-h3"><span class="lg-par">§ 4</span>Deterministic math. Zero LLM calls.</h2>
+            <h2 class="lg-h3"><span class="lg-par">§ 5</span>Deterministic math. Zero LLM calls.</h2>
             <p class="lg-small">Watching a probabilistic model with another LLM is slow, costly and adds its own uncertainty. Kyde makes zero LLM calls. It learns each agent's <BaselineMark />baseline over its first 30 tasks and at least 3 days, then scores every following task with statistics: CUSUM catches abrupt shifts, Jensen-Shannon divergence gradual drift. Every score cites its baseline and method version, so anyone can recompute it.</p>
             <p class="lg-btns"><a href="/research/" class="lg-btn">Read the method</a></p>
           </div>
@@ -190,9 +219,9 @@ const nav = [
       <!-- ══════════ WORKS WITH ══════════ -->
       <p class="lg-row lg-works"><span class="lg-cap">Works with</span><span>{harnesses.filter((h) => h.c === "Tested").map((h) => h.n).join(" and ")} tested; {harnesses.filter((h) => h.c === "In test").map((h) => h.n).join(", ")} in test; more coming.</span><a href="/integrations/">All integrations →</a></p>
 
-      <!-- ══════════ § 5 RESEARCH ══════════ -->
+      <!-- ══════════ § 6 RESEARCH ══════════ -->
       <section class="lg-sec" id="research">
-        <h2 class="lg-h2"><span class="lg-par">§ 5 · Kyde Research</span>Empirical studies on agent behavior.</h2>
+        <h2 class="lg-h2"><span class="lg-par">§ 6 · Kyde Research</span>Empirical studies on agent behavior.</h2>
         <ol class="lg-studies">
           {shown.map((s, i) => (
             <li>
@@ -208,9 +237,9 @@ const nav = [
         <p class="lg-btns"><a href="/research/" class="lg-btn">All research</a></p>
 </section>
 
-      <!-- ══════════ § 6 PHILOSOPHY (Joerg 16.12.: acceleration and coexistence) ══════════ -->
+      <!-- ══════════ § 7 PHILOSOPHY (Joerg 16.12.: acceleration and coexistence) ══════════ -->
       <section class="lg-sec" id="philosophy">
-        <h2 class="lg-h2"><span class="lg-par">§ 6 · Philosophy</span>How humans and autonomous machines live together.</h2>
+        <h2 class="lg-h2"><span class="lg-par">§ 7 · Philosophy</span>How humans and autonomous machines live together.</h2>
         <ol class="lg-phil">
           <li><p class="lg-cap">Acceleration</p><p>Every era that unleashed autonomous forces faced the same temptation: lock them down. Slowing machines to the speed of human review defeats the purpose of building them. Aviation scaled through radar and telemetry. Autonomy grows where it can be observed.</p></li>
           <li><p class="lg-cap">Legibility</p><p>When millions of agents act in parallel, trust cannot rest on one black box watching another. A second probabilistic model inherits the blind spots of the first. Coexistence at machine scale needs deterministic math: clear <BaselineMark />baselines, measurable continuity and results anyone can recompute.</p></li>
@@ -309,6 +338,13 @@ const nav = [
   .lg-small { font-size: .9375rem; line-height: 1.55; color: var(--ink-2); max-width: 36ch; margin: 18px 0 0; }
 
   .lg-arch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .lg-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 40px); }
+  .lg-stages li { border-top: 1px solid var(--ink); padding: 16px 0 8px; }
+  .lg-stages h3 { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; margin: 6px 0 10px; }
+  .lg-stages p { font-size: 1rem; line-height: 1.5; color: var(--ink-2); margin: 0 0 12px; }
+  .lg-stages .lg-now { font-size: .875rem; color: var(--ink-3); }
+  .lg-stages a, #stages .lg-small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  @media (max-width: 900px) { .lg-stages { grid-template-columns: minmax(0, 1fr); } }
   .lg-four { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
   .lg-four h3 { font-family: var(--serif); font-weight: 500; font-size: 1.1875rem; margin: 6px 0 6px; font-variation-settings: "opsz" 24; }
   .lg-four p:last-child { font-size: .875rem; line-height: 1.55; color: var(--ink-2); margin: 0; }
