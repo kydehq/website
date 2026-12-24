@@ -72,14 +72,14 @@ const plans: {
       "Evidence of every alert and every decision",
       "1 year history",
     ],
-    note: "Planned: your name on the shared view, with “Kept by Kyde · verify” at the foot. White label only on request. Included as they ship: multi-user access, PagerDuty, and EU AI Act Art. 12 evidence export",
+    note: "Planned: your name on the shared view, with “Kept by Kyde · verify” at the foot. White label is planned only on request, at extra cost. Included as they ship: multi-user access, PagerDuty, and EU AI Act Art. 12 evidence export",
     cta: { label: "Request Attest →", plan: "Attest", event: "plan-open-team" },
   },
   {
     id: "control", tag: "Enforce", line1: "Stop & quarantine inside your own network.",
     price: "€1,990", from: true, sub: "For AI you must stop and quarantine in your network.",
     items: [
-      "Kyde Control, the gateway in your network: enforced outside the agent",
+      "Kyde Control, the gateway in your network: enforced outside the agent, for every call routed through it",
       "Hard stop & quarantine until a human releases",
       "Signed, hash-chained audit record of every action",
       "Unlimited fleet size & custom retention",
@@ -108,7 +108,7 @@ const matrix: [string, Cell, Cell, Cell, Cell][] = [
   ["People who read a shared record", "", "", "Free, no account", "Free, no account"],
   ["Your name on the shared view, Kept by Kyde · verify", "", "", "Planned", "Planned"],
   ["Multi-user, PagerDuty, EU AI Act export", "", "", "Roadmap", "Roadmap"],
-  ["Gateway in your network: hard stop & quarantine, enforced outside the agent", "", "", "", true],
+  ["Gateway in your network: hard stop & quarantine, enforced outside the agent for every call routed through it", "", "", "", true],
   ["Same Contract in managed hooks (operational safeguard)", "", "", "", "Planned"],
   ["Card limits per agent", "", "", "", "Planned"],
   ["Deployment", "Hosted (EU)", "Hosted (EU)", "Hosted (EU)", "Your network"],
@@ -123,7 +123,7 @@ const limits = [
 
 const faq = [
   { q: "Why flat pricing with no per-trace fee?", a: "A tool that runs an LLM to watch your LLM pays for every trace it reads, so it has to charge you per trace. Kyde runs deterministic statistics on call metadata, no LLM calls, no token cost per score. That lets us offer flat pricing with generous daily limits." },
-  { q: "Does Kyde stop my agents?", a: "Observe and Attest detect, alert and keep the evidence. They do not step into a run. To stop or quarantine an agent you need something in its path: Enforce with Kyde Control, a gateway in your own network, or another gateway such as agentgateway. A gateway enforces outside the agent. Managed hooks inside the agent's client are planned for Enforce, as an operational safeguard: a client can switch them off." },
+  { q: "Does Kyde stop my agents?", a: "Observe and Attest detect, alert and keep the evidence. They do not step into a run. To stop or quarantine an agent you need something in its path: Enforce with Kyde Control, a gateway in your own network, or another gateway such as agentgateway. A gateway enforces outside the agent, for every call routed through it. Managed hooks inside the agent's client are planned for Enforce, as an operational safeguard: a client can switch them off." },
   { q: "What is a party in Attest?", a: "A customer, auditor or partner you share an agent's record with. The pilot price of €299 a month includes 3 parties; each more is €49 a month. The people who read a shared record pay nothing and need no Kyde account. Prices may change after the pilots; we tell you before anything is billed." },
   { q: "What does \"detects from the first day\" mean?", a: "Without help, Kyde learns an agent from its first 30 tasks over at least 3 days before it scores. On every plan it can instead read in the agent's old sessions, or start from the baseline of a similar agent of yours once a person confirms it, so it knows what is normal on the first day." },
   { q: "What counts as an agent?", a: "One OpenTelemetry service.name. Give each agent its own name and Kyde builds a dedicated baseline for it." },
@@ -147,7 +147,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
 
 <Base
   title="Pricing: Observe, Attest and Enforce"
-  description="Flat pricing, no per-trace tax. Observe with a free 14-day demo, no credit card, then Pro at €49 a month. Attest from €299 a month with 3 parties. Enforce with Kyde Control from €1,990 a month."
+  description="Flat pricing, no per-trace tax. Observe with a free 14-day demo, no credit card, then Pro at €49 a month. Attest at a pilot price of €299 a month with 3 parties. Enforce with Kyde Control from €1,990 a month."
 >
   <div class="lg lg-page kx">
     <SiteRail sections={nav} />
@@ -187,7 +187,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
             </article>
           ))}
         </div>
-        <p class="mono p-draft">All prices per month, excl. VAT. Hosted plans run in the EU. We never charge you automatically.</p>
+        <p class="mono p-draft">All prices per month, excl. VAT. Hosted plans run in the EU. We never charge you automatically. Kyde keeps and signs the record. It does not certify or audit.</p>
       </section>
 
       <!-- ══════════ § 1 PLANS IN DETAIL ══════════ -->
@@ -311,6 +311,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .plan-cta { align-self: flex-start; font-size: 0.875rem; padding: 12px 16px; }
     .plan-list:has(+ .plan-note) { flex: 0 0 auto; }
     .plan-note { flex: 1; margin: -12px 0 28px; padding-top: 12px; border-top: 1px solid var(--color-line-0); font-size: 0.8125rem; font-style: italic; color: var(--color-ink-2); line-height: 1.4; }
+    .plan-dark .plan-note { color: #D4D1CB; border-top-color: #3a3a3a; }
     .p-close-sub { margin: 12px 0 0; color: var(--color-ink-2); }
     .btn-neon { background: var(--color-neon); color: var(--color-ink); }
     .btn-neon:hover { background: var(--color-paper); }
@@ -343,7 +344,7 @@ const show = (c: Cell) => c === true ? "yes" : c === "" ? "no" : "text";
     .p-faq summary { cursor: pointer; list-style: none; padding: 18px 32px 18px 0; font-size: 1.1875rem; letter-spacing: -0.015em; position: relative; }
     .p-faq summary::-webkit-details-marker { display: none; }
     .p-faq summary::after { content: "+"; position: absolute; right: 0; top: 16px; font-family: var(--font-mono); }
-    .p-faq details[open] summary::after { content: "–"; }
+    .p-faq details[open] summary::after { content: "−"; }
     .p-faq details p { margin: 0 0 20px; color: var(--color-ink-2); max-width: 64ch; line-height: 1.5; }
 
     .p-close { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
